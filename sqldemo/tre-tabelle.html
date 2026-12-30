@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il collegamento molti a molti</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Uno studente segue <strong>più corsi</strong> e un corso è seguito da <strong>più studenti</strong>: non basta una chiave esterna in una delle due tabelle.</p>
+    <p>Serve una <strong>tabella di collegamento</strong>, qui <code>Iscrizioni</code>, con due chiavi esterne: una riga per ogni coppia studente-corso. Può contenere anche dati propri della coppia, come il voto.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Una JOIN alla volta</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Con tre tabelle si fanno <strong>due JOIN</strong>, una dopo l'altra: la seconda lavora sul risultato della prima.</p>
+    <p>In generale servono tante <code>JOIN</code> quante sono le tabelle, meno una. Ogni <code>ON</code> collega la tabella nuova a una di quelle già unite.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "corsi",
+    concetti: [{ popup: "pop-1", testo: `Molti a molti` }, { popup: "pop-2", testo: `Una JOIN alla volta` }],
+    teoria: ["join"], vedi: ["inner-join.html", "query-completa.html"],
+    casi: [
+    {
+      id: "base",
+      frase: `Vogliamo i nomi degli studenti con i corsi che seguono. Il collegamento passa da una terza tabella. Premi <strong>▶</strong> oppure <kbd>→</kbd>.`,
+      sql: `SELECT s.nome, s.cognome, c.nome AS corso
+FROM Studenti AS s
+INNER JOIN Iscrizioni AS i ON i.studente_id = s.id
+INNER JOIN Corsi AS c ON i.corso_id = c.id;`,
+      ricorda: `
+        <p>Per passare da <code>Studenti</code> a <code>Corsi</code> bisogna <strong>attraversare</strong> <code>Iscrizioni</code>: è lì che si trovano le due chiavi esterne.</p>
+        <p>Ogni riga del risultato è un'iscrizione: chi segue due corsi compare due volte.</p>`
+    },
+    {
+      id: "salto",
+      nome: `Un errore tipico`,
+      nota: `si salta la tabella <code>Iscrizioni</code>`,
+      frase: `E se unissimo direttamente <code>Studenti</code> e <code>Corsi</code>? Guarda che corso viene abbinato a Maria Verdi. Premi <strong>▶</strong>.`,
+      sql: `SELECT s.nome, s.cognome, c.nome AS corso
+FROM Studenti AS s
+INNER JOIN Corsi AS c ON s.id = c.id;`,
+      ricorda: `
+        <p>Tra <code>Studenti</code> e <code>Corsi</code> <strong>non c'è un collegamento diretto</strong>: il numero di uno studente e quello di un corso non c'entrano niente l'uno con l'altro. MySQL non dà errore, ma gli abbinamenti sono inventati.</p>`
+    },
+    {
+      id: "filtro",
+      nome: `Con un filtro`,
+      nota: `i voti di Basi di dati, dal più alto`,
+      frase: `Chi segue Basi di dati, e con che voto? Premi <strong>▶</strong>.`,
+      sql: `SELECT s.nome, s.cognome, i.voto
+FROM Studenti AS s
+INNER JOIN Iscrizioni AS i ON i.studente_id = s.id
+INNER JOIN Corsi AS c ON i.corso_id = c.id
+WHERE c.nome = '«@c:Basi di dati»'
+ORDER BY i.voto DESC;`,
+      ricorda: `
+        <p>Le tabelle servono anche se non si mostrano: qui <code>Corsi</code> è nella query solo per il <strong>filtro</strong> sul nome.</p>`
+    },
+    {
+      id: "tutti",
+      nome: `Anche chi non ha corsi`,
+      nota: `due <code>LEFT JOIN</code>`,
+      frase: `Marco Gialli non segue nessun corso. Come si fa a vederlo lo stesso? Premi <strong>▶</strong>.`,
+      sql: `SELECT s.nome, s.cognome, c.nome AS corso
+FROM Studenti AS s
+LEFT JOIN Iscrizioni AS i ON i.studente_id = s.id
+LEFT JOIN Corsi AS c ON i.corso_id = c.id;`,
+      ricorda: `
+        <p>Per tenere anche chi non segue corsi servono <strong>due LEFT JOIN</strong>. Se la seconda fosse <code>INNER</code>, Marco Gialli sparirebbe: il suo <code>corso_id</code> è <code>NULL</code> e non trova nessun corso.</p>`
+    },
+    {
+      id: "conta",
+      nome: `Quanti iscritti per corso`,
+      nota: `due tabelle bastano`,
+      frase: `Il numero di iscritti e il voto medio di ogni corso, anche se nessuno lo segue. Premi <strong>▶</strong>.`,
+      sql: `SELECT c.nome AS corso, COUNT(i.id) AS Iscritti, AVG(i.voto) AS VotoMedio
+FROM Corsi AS c
+LEFT JOIN Iscrizioni AS i ON i.corso_id = c.id
+GROUP BY c.id, c.nome;`,
+      ricorda: `
+        <p>Si uniscono <strong>solo le tabelle che servono</strong>: per contare gli iscritti i nomi degli studenti non servono.</p>
+        <p>Con la <code>LEFT JOIN</code> si usa <code>COUNT(i.id)</code> e non <code>COUNT(*)</code>: per Reti di calcolatori c'è comunque una riga, piena di <code>NULL</code>, e <code>COUNT(*)</code> la conterebbe.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

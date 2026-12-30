@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Il ciclo for</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-tre-parti">Le tre parti del <code>for</code> <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-piu">Che cosa vuol dire <code>i++</code>? <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Il ciclo for</h1>
+  <p class="domanda">Come si stampano tutti i numeri da un valore a un altro?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">numeri.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-prova="while" data-variante-scelta>
+          <strong>Lo stesso con il <code>while</code></strong>
+          <small>le tre parti del <code>for</code> su tre righe diverse</small>
+        </button>
+        <button class="scelta" type="button" data-prova="for" data-variante-scelta>
+          <strong>Con il <code>for</code></strong>
+          <small>i numeri da 5 a 10, un passo alla volta</small>
+        </button>
+        <button class="scelta" type="button" data-prova="passo" data-variante-scelta>
+          <strong>Con passo 2</strong>
+          <small>i numeri dispari: <code>i += 2</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="contrario" data-variante-scelta>
+          <strong>Al contrario</strong>
+          <small>da 10 a 1 con <code>i--</code>, poi "Buon anno!"</small>
+        </button>
+        <button class="scelta" type="button" data-vai-campo="a">
+          <strong>Cambia gli estremi</strong>
+          <small>scrivi nel codice da dove parte e dove arriva, poi premi Invio</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="for passo contrario">
+      <p>Il <code>for</code> ha tre parti: <strong>inizializzazione</strong> (da dove si parte), <strong>condizione</strong> (fino a quando si continua) e <strong>incremento</strong> (di quanto si cambia a ogni giro). La condizione si controlla <strong>prima</strong> di ogni giro: quando è falsa il ciclo finisce.</p>
+    </div>
+    <div data-variante="for">
+      <p>Con <code>i &lt;= 10</code> anche il 10 viene stampato; con <code>i &lt; 10</code> ci si fermerebbe al 9.</p>
+    </div>
+    <div data-variante="passo">
+      <p>Per stampare un numero ogni due si cambia l'incremento: <code>i += 2</code> vuol dire <code>i = i + 2</code>.</p>
+    </div>
+    <div data-variante="contrario">
+      <p>Per contare all'indietro cambiano tutte e tre le parti: si parte dal numero più grande, la condizione diventa <code>i &gt;= 1</code> e l'incremento <code>i--</code> (diminuisce di 1).</p>
+    </div>
+    <div data-variante="while">
+      <p>Il <code>while</code> fa la stessa cosa del <code>for</code>, con le tre parti su tre righe diverse: <code>let i = 5;</code> prima del ciclo, la condizione nel <code>while</code>, <code>i++</code> in fondo al blocco. Il <code>for</code> le raccoglie in una riga sola.</p>
+      <p>Differenza: dichiarata prima del <code>while</code>, <code>i</code> esiste ancora dopo il ciclo (vale 11); con il <code>for</code> sparisce.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap5-for"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap5-while.html"></a>
+      <a data-esempio="cap6-stampa.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-tre-parti">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le tre parti del <code>for</code></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <pre>for (let i = 5; i &lt;= 10; i++) { … }</pre>
+    <dl class="tre-parti">
+      <dt><code>let i = 5</code></dt><dd><strong>inizializzazione</strong>: si esegue una volta sola, all'inizio</dd>
+      <dt><code>i &lt;= 10</code></dt><dd><strong>condizione</strong>: si controlla prima di ogni giro; se è falsa il ciclo finisce</dd>
+      <dt><code>i++</code></dt><dd><strong>incremento</strong>: si esegue alla fine di ogni giro, poi si torna alla condizione</dd>
+    </dl>
+    <p>Per sapere quali numeri stampa un <code>for</code> bisogna guardare tutte e tre: da dove parte, dove si ferma e di quanto aumenta.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-piu">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Che cosa vuol dire <code>i++</code>?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <dl class="tre-parti">
+      <dt><code>i++</code></dt><dd><code>i = i + 1</code>: aumenta di 1</dd>
+      <dt><code>i--</code></dt><dd><code>i = i - 1</code>: diminuisce di 1</dd>
+      <dt><code>i += 2</code></dt><dd><code>i = i + 2</code>: aumenta di 2</dd>
+    </dl>
+    <p>Nei diagrammi di flusso si scriveva <code>i = i + 1</code>: in JavaScript si usa la forma breve.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Qui compaiono le variabili che esistono <strong>in quel momento</strong>. Ogni variabile è un <strong>contenitore</strong> con un nome: dentro c'è il suo valore. In <span style="background:var(--cambiato);padding:0 4px">giallo</span> quella appena creata o cambiata, con il valore che c'era prima.</p>
+    <p><code>i</code> dichiarata nel <code>for</code> esiste solo dentro il ciclo: alla fine sparisce.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Codice del libro (cap. 5.2, "Il ciclo definito" e esercizi di stampa dei numeri).
+     variante: "for" (da 5 a 10) | "while" (lo stesso con il while) | "passo" (i += 2)
+               | "contrario" (i--, poi "Buon anno!")
+     Gli estremi si cambiano nel codice (campi "da" e "a").
+     ===================================================== */
+  const ESTREMI = { for: [5, 10], while: [5, 10], passo: [1, 20], contrario: [10, 1] };
+  const MAX_GIRI = 12;
+
+  function programma(variante, da, a, introduzione) {
+    const giu = variante === "contrario";
+    const passo = variante === "passo" ? 2 : giu ? -1 : 1;
+    const op = giu ? ">=" : "<=";
+    const opHtml = giu ? "&gt;=" : "&lt;=";
+    const inc = variante === "passo" ? "i += 2" : giu ? "i--" : "i++";
+    const W = variante === "while";
+    const righe = W ? [
+      "«init:let i = «@da:" + da + "»»;",
+      "while («cond:i " + op + " «@a:" + a + "»») {",
+      "    console.log(«log:i»);",
+      "    «inc:" + inc + "»;",
+      "}"
+    ] : [
+      "for («init:let i = «@da:" + da + "»»; «cond:i " + op + " «@a:" + a + "»»; «inc:" + inc + "») {",
+      "    console.log(«log:i»);",
+      "}"
+    ];
+    if (giu) righe.push('console.log(«fine:"Buon anno!"»);');
+    const R = W ? { init: 1, cond: 2, log: 3, inc: 4, chiusa: 5 } : { init: 1, cond: 1, log: 2, inc: 1, chiusa: 3, fine: 4 };
+
+    const passi = [];
+    const uscita = [];
+    const mem = i => (i === undefined ? [] : [{ nome: "i", valore: i }]);
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>, oppure <kbd>→</kbd> per eseguirlo un'istruzione alla volta. Gli estremi si possono cambiare nel codice.",
+      memoria: [], console: []
+    });
+    let i = da;
+    passi.push({
+      riga: R.init, frammento: "init",
+      didascalia: W
+        ? "Prima del ciclo si crea <code>i</code> e parte da <strong>" + da + "</strong> (inizializzazione)."
+        : "Inizializzazione: <code>let i = " + da + "</code>. Si esegue <strong>una volta sola</strong>, all'inizio.",
+      memoria: mem(i), cambiate: ["i"], console: []
+    });
+    let giri = 0;
+    while (true) {
+      const vera = giu ? i >= a : i <= a;
+      passi.push({
+        riga: R.cond, frammento: "cond",
+        valuta: { su: "cond", esito: vera, righe: [
+          { testo: "i " + op + " " + a },
+          { testo: "«" + i + "» " + op + " " + a, nota: "i vale " + i },
+          { testo: String(vera), nota: vera ? "vero: si esegue il blocco" : "falso: il ciclo finisce" }
+        ] },
+        didascalia: vera
+          ? "<code>" + i + " " + opHtml + " " + a + "</code> è vero: si esegue il blocco."
+          : "<code>" + i + " " + opHtml + " " + a + "</code> è falso: il ciclo finisce. Il blocco è stato eseguito " + giri + (giri === 1 ? " volta." : " volte."),
+        memoria: mem(i), console: uscita.slice()
+      });
+      if (!vera) break;
+      uscita.push(String(i));
+      passi.push({
+        riga: R.log, frammento: "log",
+        valuta: { su: "log", righe: [{ testo: "i" }, { testo: String(i), nota: "i vale " + i + " → va nella console" }] },
+        didascalia: "Si stampa il valore di <code>i</code>: <strong>" + i + "</strong>.",
+        memoria: mem(i), console: uscita.slice()
+      });
+      const prima = i;
+      i = i + passo;
+      passi.push({
+        riga: R.inc, frammento: "inc",
+        valuta: { su: "inc", righe: [
+          { testo: passo === 1 ? "i + 1" : passo === -1 ? "i - 1" : "i + 2", nota: inc + (passo === 1 ? " aumenta i di 1" : passo === -1 ? " diminuisce i di 1" : " aumenta i di 2") },
+          { testo: "«" + prima + "» " + (passo < 0 ? "- 1" : "+ " + passo), nota: "i vale " + prima },
+          { testo: String(i), nota: "→ va in i" }
+        ] },
+        didascalia: "Incremento: <code>" + inc + "</code>, ora <code>i</code> vale <strong>" + i + "</strong>." + (W ? " Si torna al <code>while</code>." : " Si torna alla condizione."),
+        memoria: mem(i), cambiate: ["i"], console: uscita.slice()
+      });
+      giri++;
+    }
+    if (giu) {
+      uscita.push("Buon anno!");
+      passi.push({
+        riga: R.fine, frammento: "fine",
+        didascalia: "Fuori dal ciclo <code>i</code> non esiste più. Si stampa <strong>Buon anno!</strong>",
+        memoria: [], console: uscita.slice()
+      });
+    } else {
+      passi.push({
+        riga: R.chiusa,
+        didascalia: W
+          ? "Il ciclo è finito. <code>i</code> è stata dichiarata <strong>prima</strong> del <code>while</code>: esiste ancora e vale " + i + ", il primo valore che ha reso falsa la condizione."
+          : "Il ciclo è finito. <code>i</code> era dichiarata nel <code>for</code>: fuori dal ciclo <strong>non esiste più</strong>.",
+        memoria: W ? mem(i) : [], console: uscita.slice()
+      });
+    }
+    return { nome: variante, righe: righe, passi: passi };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { variante: "for", da: 5, a: 10 };
+  function carica(frase) {
+    Esempio.carica(programma(stato.variante, stato.da, stato.a, frase));
+    document.querySelectorAll("[data-variante-scelta]").forEach(b => { b.hidden = b.dataset.prova === stato.variante; });
+  }
+  function giri(variante, da, a) {
+    if (variante === "contrario") return da >= a ? da - a + 1 : 0;
+    const passo = variante === "passo" ? 2 : 1;
+    return a >= da ? Math.floor((a - da) / passo) + 1 : 0;
+  }
+
+  Esempio.avvia({
+    alCampo: function (nome, testo) {
+      const t = testo.trim();
+      if (!/^-?\d+$/.test(t)) return "«" + testo + "» non è un numero intero.";
+      const v = Number(t);
+      if (Math.abs(v) > 99) return "Usa numeri tra -99 e 99.";
+      const da = nome === "da" ? v : stato.da, a = nome === "a" ? v : stato.a;
+      if (giri(stato.variante, da, a) > MAX_GIRI) return "Così il ciclo farebbe " + giri(stato.variante, da, a) + " giri: al massimo " + MAX_GIRI + ", per non allungare troppo l'esecuzione.";
+      stato.da = da; stato.a = a;
+      const n = giri(stato.variante, da, a);
+      carica("Hai cambiato gli estremi. Quanti numeri verranno stampati? " + (n === 0 ? "(Attenzione: forse nessuno!) " : "") + "Premi <strong>▶</strong>.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  const FRASI = {
+    for: "Di nuovo il <code>for</code>, da 5 a 10. Premi <strong>▶</strong>.",
+    while: "Lo stesso programma con il <code>while</code>: cerca le tre parti del <code>for</code>, ora sono su tre righe. Premi <strong>▶</strong>.",
+    passo: "Ora l'incremento è <code>i += 2</code>: si parte da 1. Quali numeri verranno stampati? Premi <strong>▶</strong>.",
+    contrario: "Conto alla rovescia: si parte da 10 e <code>i</code> diminuisce. Premi <strong>▶</strong>."
+  };
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      stato.variante = prova;
+      [stato.da, stato.a] = ESTREMI[prova];
+      carica(FRASI[prova]);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

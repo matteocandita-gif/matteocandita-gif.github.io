@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>I tipi di dato più usati</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li><code>INT</code>: numero intero</li>
+      <li><code>DECIMAL(6,2)</code>: numero con 2 decimali e 6 cifre in tutto, adatto ai prezzi</li>
+      <li><code>VARCHAR(60)</code>: testo di al massimo 60 caratteri</li>
+      <li><code>DATE</code>: data, nella forma <code>'2026-03-15'</code></li>
+      <li><code>YEAR</code>: anno</li>
+    </ul>
+    <p>Un numero di telefono o un CAP sono <strong>testi</strong>: con <code>INT</code> si perderebbe lo zero iniziale.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>I vincoli</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>I <strong>vincoli</strong> sono regole che il DBMS fa rispettare a ogni riga:</p>
+    <ul>
+      <li><code>NOT NULL</code>: il valore è obbligatorio</li>
+      <li><code>UNIQUE</code>: due righe non possono avere lo stesso valore</li>
+      <li><code>DEFAULT</code>: il valore da usare se non viene dato</li>
+      <li><code>PRIMARY KEY</code>: identifica la riga; ce n'è una sola per tabella</li>
+      <li><code>FOREIGN KEY</code>: il valore deve esistere in un'altra tabella</li>
+    </ul>
+    <p><code>AUTO_INCREMENT</code> non è un vincolo: dice a MySQL di scegliere lui il numero, uno in più a ogni riga.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "vuoto",
+    concetti: [{ popup: "pop-1", testo: `I tipi più usati` }, { popup: "pop-2", testo: `I vincoli` }],
+    teoria: ["ddl", "integrita"], vedi: ["vincoli.html", "chiave-esterna.html"],
+    casi: [
+    {
+      id: "base",
+      frase: `Il database è vuoto. Una riga alla volta, vediamo come nasce la tabella <code>Autori</code>. Premi <strong>▶</strong> oppure <kbd>→</kbd>.`,
+      sql: `CREATE TABLE Autori (
+  ID INT AUTO_INCREMENT,
+  Nome VARCHAR(60) NOT NULL,
+  Cognome VARCHAR(60) NOT NULL,
+  DataNascita DATE,
+  PRIMARY KEY (ID)
+);`,
+      ricorda: `
+        <p>Per ogni colonna si decidono il <strong>nome</strong>, il <strong>tipo</strong> e i <strong>vincoli</strong>. Le voci sono separate da virgole; dopo l'ultima la virgola non ci va.</p>
+        <p><code>CREATE TABLE</code> crea solo la <strong>struttura</strong>: la tabella nasce vuota.</p>`
+    },
+    {
+      id: "libri",
+      nome: `Con la chiave esterna`,
+      nota: `la tabella <code>Libri</code>, collegata ad <code>Autori</code>`,
+      frase: `La tabella <code>Autori</code> c'è già. Ora si crea <code>Libri</code>, che le è collegata. Premi <strong>▶</strong>.`,
+      db: "libreria", solo: ["Autori"],
+      sql: `CREATE TABLE Libri (
+  ISBN VARCHAR(20) NOT NULL,
+  Titolo VARCHAR(100) NOT NULL,
+  AnnoPubblicazione YEAR,
+  Prezzo DECIMAL(6,2),
+  ID_Autore INT,
+  PRIMARY KEY (ISBN),
+  FOREIGN KEY (ID_Autore) REFERENCES Autori (ID)
+);`,
+      ricorda: `
+        <p>La <code>FOREIGN KEY</code> dice <strong>quale colonna</strong> è la chiave esterna e <strong>a quale chiave primaria</strong> si riferisce. Le due colonne devono avere lo stesso tipo.</p>
+        <p><code>ID_Autore</code> non ha <code>NOT NULL</code>: un libro può restare senza autore.</p>`
+    },
+    {
+      id: "ordine",
+      nome: `Nell'ordine sbagliato`,
+      nota: `<code>Libri</code> prima di <code>Autori</code>`,
+      frase: `La stessa istruzione, ma il database è vuoto: <code>Autori</code> non esiste ancora. Premi <strong>▶</strong>.`,
+      sql: `CREATE TABLE Libri (
+  ISBN VARCHAR(20) NOT NULL,
+  Titolo VARCHAR(100) NOT NULL,
+  AnnoPubblicazione YEAR,
+  Prezzo DECIMAL(6,2),
+  ID_Autore INT,
+  PRIMARY KEY (ISBN),
+  FOREIGN KEY (ID_Autore) REFERENCES Autori (ID)
+);`,
+      ricorda: `
+        <p>Prima si crea la tabella <strong>a cui ci si riferisce</strong> (<code>Autori</code>), poi quella con la chiave esterna (<code>Libri</code>).</p>
+        <p>Il messaggio di XAMPP non dice qual è la tabella che manca: parla solo di una chiave esterna «scritta male».</p>`
+    },
+    {
+      id: "virgola",
+      nome: `Un errore tipico`,
+      nota: `una virgola dopo l'ultima voce`,
+      frase: `C'è un errore di scrittura. Riesci a trovarlo prima di premere <strong>▶</strong>?`,
+      sql: `CREATE TABLE Autori (
+  ID INT AUTO_INCREMENT,
+  Nome VARCHAR(60) NOT NULL,
+  Cognome VARCHAR(60) NOT NULL,
+  DataNascita DATE,
+  PRIMARY KEY (ID),
+);`,
+      ricorda: `
+        <p>Le virgole <strong>separano</strong> le voci: ce n'è una tra una voce e l'altra, nessuna dopo l'ultima.</p>
+        <p>MySQL segnala l'errore vicino alla parentesi: la virgola sbagliata è <strong>subito prima</strong>.</p>`
+    },
+    {
+      id: "vincoli",
+      nome: `UNIQUE e DEFAULT`,
+      nota: `la tabella <code>Clienti</code>`,
+      frase: `Una tabella con altri due vincoli: <code>UNIQUE</code> e <code>DEFAULT</code>. Premi <strong>▶</strong>.`,
+      sql: `CREATE TABLE Clienti (
+  ID INT AUTO_INCREMENT,
+  Nome VARCHAR(20) NOT NULL,
+  Email VARCHAR(60) NOT NULL UNIQUE,
+  Citta VARCHAR(40) DEFAULT 'Bologna',
+  Telefono VARCHAR(15),
+  PRIMARY KEY (ID)
+);`,
+      ricorda: `
+        <p>Una colonna può avere <strong>più vincoli</strong>, uno dopo l'altro e senza virgole: <code>NOT NULL UNIQUE</code>.</p>
+        <p>Nella pagina «I vincoli in azione» si prova a inserire righe in questa tabella.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

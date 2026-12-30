@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7 · Il codice mysqli — Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-zoom">Dentro il lato server <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Il codice mysqli passo passo</h1>
+  <p class="domanda">Cosa c'è davvero al posto dello pseudocodice?</p>
+
+  <!-- ===== Scena: il codice che viene eseguito ===== -->
+  <section class="scena codice-vivo" aria-label="Esecuzione del file insegnanti.php, riga per riga">
+
+    <!-- Il file PHP vero -->
+    <div class="file-php">
+      <div class="file-php-barra">
+        htdocs/insegnanti.php <span class="file-php-nota">· il blocco &lt;?php … ?&gt;</span>
+        <button class="info" data-popup="pop-fasi" aria-label="Le 5 fasi nel codice">i</button>
+      </div>
+      <ol class="codice-vero" id="codice">
+        <li data-evidenzia-se="riga=1"><span class="num">1</span><span></span><span><span class="fn">mysqli_report</span>(MYSQLI_REPORT_OFF);  <button class="info" data-popup="pop-report" aria-label="Perché serve mysqli_report?">i</button></span></li>
+        <li data-evidenzia-se="riga=2"><span class="num">2</span><span class="fase">1</span><span><span class="var">$connessione</span> = <span class="fn">mysqli_connect</span>(<span class="str">"127.0.0.1"</span>, <span class="str">"root"</span>, <span class="str">""</span>, <span class="str">"dbscuolaphp"</span>)</span></li>
+        <li data-evidenzia-se="riga=3"><span class="num">3</span><span></span><span>  or <span class="fn">die</span>(<span class="str">"Impossibile stabilire una connessione al DB"</span>);</span></li>
+        <li data-evidenzia-se="riga=4"><span class="num">4</span><span class="fase">2</span><span><span class="var">$query</span> = <span class="str">"SELECT Cognome, Nome, Materia FROM <span data-testo="tabella" class="nome-tabella">Insegnanti</span>"</span>;</span></li>
+        <li data-evidenzia-se="riga=5"><span class="num">5</span><span class="fase">3</span><span><span class="var">$risultato</span> = <span class="fn">mysqli_query</span>(<span class="var">$connessione</span>, <span class="var">$query</span>)</span></li>
+        <li data-evidenzia-se="riga=6"><span class="num">6</span><span></span><span>  or <span class="fn">die</span>(<span class="str">"Errore nella query: "</span> . <span class="fn">mysqli_error</span>(<span class="var">$connessione</span>));</span></li>
+        <li data-evidenzia-se="riga=7"><span class="num">7</span><span class="fase">4</span><span><span class="fn">mysqli_close</span>(<span class="var">$connessione</span>);</span></li>
+        <li data-evidenzia-se="riga=8"><span class="num">8</span><span class="fase">5</span><span>if (<span class="fn">mysqli_num_rows</span>(<span class="var">$risultato</span>) == 0) {</span></li>
+        <li data-evidenzia-se="riga=9"><span class="num">9</span><span></span><span>  echo <span class="str">"&lt;p&gt;Nessun insegnante trovato&lt;/p&gt;"</span>;</span></li>
+        <li data-evidenzia-se="riga=10"><span class="num">10</span><span></span><span>} else {</span></li>
+        <li data-evidenzia-se="riga=11"><span class="num">11</span><span></span><span>  echo <span class="str">"&lt;table&gt;&lt;tr&gt;&lt;th&gt;Cognome&lt;/th&gt;&lt;th&gt;Nome&lt;/th&gt;&lt;th&gt;Materia&lt;/th&gt;&lt;/tr&gt;"</span>;</span></li>
+        <li data-evidenzia-se="riga=12"><span class="num">12</span><span></span><span>  while (<span class="var">$riga</span> = <span class="fn">mysqli_fetch_array</span>(<span class="var">$risultato</span>)) {  <button class="info" data-popup="pop-while" aria-label="Come funziona il while?">i</button></span></li>
+        <li data-evidenzia-se="riga=13"><span class="num">13</span><span></span><span>    echo <span class="str">"&lt;tr&gt;&lt;td&gt;<span class="var">$riga[Cognome]</span>&lt;/td&gt;&lt;td&gt;<span class="var">$riga[Nome]</span>&lt;/td&gt;&lt;td&gt;<span class="var">$riga[Materia]</span>&lt;/td&gt;&lt;/tr&gt;"</span>;</span></li>
+        <li data-evidenzia-se="riga=14"><span class="num">14</span><span></span><span>  }</span></li>
+        <li data-evidenzia-se="riga=15"><span class="num">15</span><span></span><span>  echo <span class="str">"&lt;/table&gt;"</span>;</span></li>
+        <li data-evidenzia-se="riga=16"><span class="num">16</span><span></span><span>}</span></li>
+      </ol>
+    </div>
+
+    <!-- Variabili, collegamento con il DBMS, output -->
+    <div class="pannello-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili di PHP <button class="info" data-popup="pop-variabili" aria-label="Le variabili di PHP">i</button></div>
+        <table class="variabili">
+          <tr data-evidenzia-se="nuova=conn"><th>$connessione</th><td id="v-conn"></td></tr>
+          <tr data-evidenzia-se="nuova=query"><th>$query</th><td id="v-query"></td></tr>
+          <tr data-evidenzia-se="nuova=ris"><th>$risultato</th><td id="v-ris"></td></tr>
+          <tr data-evidenzia-se="nuova=riga"><th>$riga</th><td id="v-riga"></td></tr>
+        </table>
+      </div>
+
+      <div class="striscia">
+        <div class="mini-attore" data-attore="php"><strong>PHP</strong></div>
+        <div class="ponte-mini">
+          <div class="corsia" data-corsia="query" data-tipo="query" data-verso="avanti">
+            <span class="corsia-etichetta">query <span class="freccia-testo">→</span></span>
+          </div>
+          <div class="corsia" data-corsia="risultato" data-tipo="risultato" data-verso="indietro">
+            <span class="corsia-etichetta"><span class="freccia-testo">←</span> risultato</span>
+          </div>
+        </div>
+        <div class="mini-attore" data-attore="dbms" data-evidenzia-se="dbmsLavora=si" data-spento-se="dbms=spento">
+          <strong>DBMS</strong>
+          <small data-se="dbms=acceso">Insegnanti: 4 righe</small>
+          <small data-se="dbms=vuoto">Insegnanti: 0 righe</small>
+          <small data-se="dbms=spento">⏻ spento</small>
+        </div>
+      </div>
+
+      <div class="riquadro">
+        <div class="riquadro-titolo">Output: va al browser <button class="info" data-popup="pop-output" aria-label="Cos'è l'output?">i</button></div>
+        <pre class="output" id="output"></pre>
+      </div>
+    </div>
+
+    <div class="pacchetto" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Da ricordare (compare alla fine) ===== -->
+  <aside class="da-ricordare" data-se="finale=si">
+    <h2>Da ricordare <span class="caso" data-caso></span></h2>
+    <p data-se="situazione=normale">Le 5 fasi sono sempre le stesse: cambiano la query e il modo di usare il risultato. <code>mysqli_fetch_array</code> legge <strong>una riga alla volta</strong> e il <code>while</code> si ripete finché ci sono righe.</p>
+    <p data-se="situazione=spento">Se la connessione fallisce, <code>mysqli_connect</code> restituisce <strong>false</strong> e <code>or die</code> ferma lo script: tutto quello che viene dopo non viene eseguito.</p>
+    <p data-se="situazione=query">Se la query è sbagliata, <code>mysqli_query</code> restituisce <strong>false</strong>. Con <code>mysqli_error</code> il messaggio dice che cosa non va: utile per correggere.</p>
+    <p data-se="situazione=vuota">0 righe non è un errore: <code>mysqli_num_rows</code> restituisce 0 e si entra nel ramo <code>if</code>, che scrive un messaggio al posto della tabella.</p>
+  </aside>
+
+  <!-- Riapre il menu con le scelte (compare dopo la prima chiusura) -->
+  <button class="bottone altri-casi" id="btn-altri-casi" type="button" hidden>Prova con casi diversi…</button>
+
+  <!-- ===== Sicurezza: prima solo il titolo, i dettagli dopo la prima simulazione ===== -->
+  <section class="sicurezza">
+    <h2>⚠ Attenzione: va bene per imparare, non per un sito vero</h2>
+    <p data-dopo-la-fine hidden>Questo codice è semplice apposta. Su un sito pubblicato ha tre problemi.</p>
+    <table class="tabella-sicurezza" data-dopo-la-fine hidden>
+      <thead><tr><th>Problema</th><th>Qui</th><th>In un sito vero</th></tr></thead>
+      <tbody>
+        <tr>
+          <th>Credenziali</th>
+          <td>Utente <code>root</code> senza password, scritto nel file.</td>
+          <td>Un utente con pochi permessi e una password robusta, in un file di configurazione fuori da <code>htdocs</code>.</td>
+        </tr>
+        <tr>
+          <th>Messaggi di errore</th>
+          <td><code>or die</code> mostra a tutti i messaggi interni del DBMS, che rivelano nomi di tabelle e dettagli del sistema.</td>
+          <td>Si gestiscono le eccezioni (<code>try/catch</code>), l'errore si registra in un file di log e l'utente vede una pagina generica.</td>
+        </tr>
+        <tr>
+          <th>Dati dell'utente nella query</th>
+          <td>Qui la query è fissa. Ma se ci si mettono dentro i dati di un form (tappa 8), chi scrive nel form può modificarla: è la <strong>SQL injection</strong>.</td>
+          <td>Si usano le <strong>prepared statement</strong>: la query e i dati viaggiano separati, e i dati non vengono mai eseguiti come SQL.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== Dietro le quinte ===== -->
+  <details class="dettaglio compare" data-dopo-la-fine hidden>
+    <summary><strong>Dietro le quinte</strong> · le funzioni mysqli usate in questa pagina</summary>
+    <div class="dettaglio-corpo">
+      <table class="tabella-funzioni">
+        <thead><tr><th>Funzione</th><th>Cosa fa</th><th>Restituisce</th></tr></thead>
+        <tbody>
+          <tr><td><code>mysqli_report(MYSQLI_REPORT_OFF)</code></td><td>Dice a mysqli di segnalare gli errori restituendo <code>false</code></td><td>—</td></tr>
+          <tr><td><code>mysqli_connect(host, utente, password, database)</code></td><td>Apre la connessione con il DBMS</td><td>la connessione, oppure <code>false</code></td></tr>
+          <tr><td><code>mysqli_query(connessione, query)</code></td><td>Fa eseguire la query al DBMS</td><td>il risultato (per una SELECT), oppure <code>false</code></td></tr>
+          <tr><td><code>mysqli_error(connessione)</code></td><td>Legge il messaggio dell'ultimo errore</td><td>un testo</td></tr>
+          <tr><td><code>mysqli_close(connessione)</code></td><td>Chiude la connessione</td><td>—</td></tr>
+          <tr><td><code>mysqli_num_rows(risultato)</code></td><td>Conta le righe del risultato</td><td>un numero</td></tr>
+          <tr><td><code>mysqli_fetch_array(risultato)</code></td><td>Prende la prossima riga del risultato</td><td>un array con i valori della riga, oppure <code>null</code> quando le righe sono finite</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+</main>
+
+<!-- ===== Piè di pagina: teoria e prossima tappa ===== -->
+<footer class="piede">
+  <nav class="testata-interno" aria-label="Teoria e prossima tappa">
+    <a class="piede-teoria" data-teoria="mysqli">
+      <small>Teoria</small>
+      <span class="titolo-teoria"></span>
+    </a>
+    <a class="piede-prossima" id="prossima">
+      <small>Prossima tappa</small>
+      <span class="titolo-tappa"></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</footer>
+
+<!-- ===== Menu di fine simulazione ===== -->
+<div class="fine" id="fine" role="dialog" aria-modal="true" aria-labelledby="fine-titolo" hidden>
+  <div class="fine-scheda">
+    <div class="fine-testa">
+      <h2 id="fine-titolo">
+        <span data-solo-fine>✓ Simulazione finita</span>
+        <span data-solo-riapertura hidden>Prova con casi diversi</span>
+      </h2>
+      <button class="bottone primario" type="button" data-chiudi-fine>← Torna alla scena</button>
+    </div>
+
+    <p class="fine-esito" data-solo-fine>Nell'output, che arriva al browser: <strong data-testo="esito-codice"></strong></p>
+    <div class="fine-ricorda" data-solo-fine></div>
+
+    <p class="fine-oppure"><span data-solo-fine>Oppure prova: cosa succede se qualcosa va storto?</span><span data-solo-riapertura hidden>Cosa succede se qualcosa va storto?</span>
+      <span class="fine-nota">Il codice è sempre lo stesso: segui quali righe vengono eseguite e che cosa finisce nell'output.</span></p>
+    <div class="prove">
+      <button class="prova-scheda" type="button" data-situazione="spento">
+        <strong>Spegni il DBMS</strong>
+        <small>la connessione fallisce: scatta il primo <code>or die</code></small>
+      </button>
+      <button class="prova-scheda" type="button" data-situazione="query">
+        <strong>Sbaglia la query</strong>
+        <small>un errore di battitura nel nome della tabella</small>
+      </button>
+      <button class="prova-scheda" type="button" data-situazione="vuota">
+        <strong>Svuota la tabella</strong>
+        <small>la query funziona, ma restituisce 0 righe</small>
+      </button>
+    </div>
+    <p class="fine-torna"><button class="bottone" type="button" data-situazione="normale" data-torna-partenza hidden>↺ Tutto normale: DBMS acceso, query giusta, 4 insegnanti</button></p>
+  </div>
+</div>
+
+
+<!-- =====================================================
+     POPUP DI APPROFONDIMENTO
+     ===================================================== -->
+
+<dialog class="popup" id="pop-zoom">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Dentro il lato server</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>È la stessa richiesta della tappa 6, vista più da vicino: il file <code>insegnanti.php</code>, il database <code>dbscuolaphp</code>, la tabella <code>Insegnanti</code>.</p>
+    <p>Il browser qui non c'è: tutto quello che vedi avviene <strong>sul server</strong>, tra PHP e DBMS. Il browser riceverà solo l'output, alla fine.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-fasi">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le 5 fasi nel codice</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>I numeri a sinistra del codice sono le fasi della tappa 6:</p>
+    <ol>
+      <li><strong>connessione</strong>: <code>mysqli_connect</code>;</li>
+      <li><strong>scrittura della query</strong>: una stringa in <code>$query</code>;</li>
+      <li><strong>esecuzione</strong>: <code>mysqli_query</code>;</li>
+      <li><strong>chiusura</strong>: <code>mysqli_close</code>;</li>
+      <li><strong>elaborazione dei risultati</strong>: <code>mysqli_num_rows</code> e il ciclo con <code>mysqli_fetch_array</code>.</li>
+    </ol>
+    <p>Nel libro ogni fase è preceduta da un commento, per esempio <code>// 1. Connessione al database</code>. Qui li abbiamo tolti per far stare il codice nello schermo.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-report">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Perché mysqli_report?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>or die</code> funziona così: se la funzione a sinistra restituisce <code>false</code>, esegue <code>die</code>, che stampa il messaggio e ferma lo script.</p>
+    <p>Dalla versione 8.1 di PHP, però, in caso di errore mysqli non restituisce più <code>false</code>: ferma subito lo script con un errore suo (un'<em>eccezione</em>), e il messaggio di <code>or die</code> non compare mai.</p>
+    <p>La riga <code>mysqli_report(MYSQLI_REPORT_OFF);</code> rimette mysqli nel vecchio comportamento, così <code>or die</code> torna a funzionare.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-while">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il ciclo while</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>A ogni giro, <code>mysqli_fetch_array($risultato)</code> prende <strong>la prossima riga</strong> del risultato e la mette in <code>$riga</code>.</p>
+    <ul>
+      <li>Se c'è ancora una riga, la condizione è vera: si esegue l'<code>echo</code> e si ricomincia.</li>
+      <li>Quando le righe sono finite restituisce <code>null</code>: la condizione è falsa e il ciclo termina.</li>
+    </ul>
+    <p><code>$riga</code> è un array associativo: <code>$riga[Cognome]</code> è il valore della colonna <code>Cognome</code> in quella riga.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-variabili">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili di PHP</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Qui vedi il valore delle variabili mentre lo script viene eseguito. La riga gialla è la variabile appena cambiata.</p>
+    <p>Le variabili esistono solo finché lo script è in esecuzione: a fine pagina spariscono. È per questo che, per conservare i dati, serve un database.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-output">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'output</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Tutto quello che PHP stampa con <code>echo</code> (o con <code>die</code>) finisce nell'output. A fine script l'output diventa il corpo della risposta HTTP: è la pagina che il browser riceve, come nella tappa 6.</p>
+    <p>In realtà gli <code>echo</code> scrivono tutto di seguito, sulla stessa riga: qui li mandiamo a capo per leggerli meglio. Per il browser non cambia nulla.</p>
+  </div>
+</dialog>
+
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/scena.js"></script>
+<script>
+  /* =====================================================
+     I DATI (gli stessi della tappa 6)
+     ===================================================== */
+  const INSEGNANTI = [
+    ["Rossi", "Mario", "Informatica"],
+    ["Bianchi", "Laura", "Matematica"],
+    ["Verdi", "Anna", "Economia"],
+    ["Neri", "Paolo", "Inglese"]
+  ];
+  const MESSAGGIO_CONNESSIONE = "Impossibile stabilire una connessione al DB";
+  const MESSAGGIO_QUERY = "Errore nella query: Table 'dbscuolaphp.insegnati' doesn't exist";
+
+  let situazione = "normale";   // normale | spento | query | vuota
+
+  function testoSicuro(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  /* Riempie un contenitore con tante varianti, ognuna visibile per un valore dello stato.
+     varianti = { valore: html } → <span data-se="chiave=valore">html</span> */
+  function varianti(id, chiave, elenco) {
+    document.getElementById(id).innerHTML = Object.keys(elenco).map(v =>
+      '<span data-se="' + chiave + '=' + v + '">' + elenco[v] + "</span>").join("");
+  }
+
+  /* =====================================================
+     COSTRUZIONE DEI PASSI
+     Stato usato dalla pagina:
+       riga    = riga del codice in esecuzione (si illumina)
+       spenti  = righe da attenuare (non eseguite), es. "4,7"
+       errore  = riga in cui lo script si ferma
+       vConn, vQuery, vRis, vRiga = valori delle variabili
+       nuova   = variabile appena cambiata (si evidenzia)
+       out     = quante righe di output sono già state scritte
+     ===================================================== */
+  function creaScenario(sit) {
+    const righe = sit === "vuota" ? [] : INSEGNANTI;
+    const tabella = sit === "query" ? "Insegnati" : "Insegnanti";
+
+    // --- l'output che lo script produrrà in questa situazione ---
+    let output;
+    if (sit === "spento") output = ['<span class="messaggio-die">' + MESSAGGIO_CONNESSIONE + "</span>"];
+    else if (sit === "query") output = ['<span class="messaggio-die">' + testoSicuro(MESSAGGIO_QUERY) + "</span>"];
+    else if (sit === "vuota") output = [testoSicuro("<p>Nessun insegnante trovato</p>")];
+    else output = [testoSicuro("<table><tr><th>Cognome</th><th>Nome</th><th>Materia</th></tr>")]
+      .concat(righe.map(r => testoSicuro("<tr><td>" + r.join("</td><td>") + "</td></tr>")))
+      .concat([testoSicuro("</table>")]);
+
+    // riga k dell'output visibile quando out >= k
+    const max = output.length;
+    document.getElementById("output").innerHTML =
+      '<span class="vuoto" data-se="out=0">(ancora vuoto)</span>' +
+      output.map(function (h, i) {
+        const valori = [];
+        for (let v = i + 1; v <= max; v++) valori.push(v);
+        return '<span data-se="out=' + valori.join("|") + '">' + h + "</span>";
+      }).join("");
+
+    // --- i valori delle variabili ---
+    const vuoto = '<span class="vuoto">— (non ancora creata)</span>';
+    varianti("v-conn", "vConn", {
+      "": vuoto,
+      aperta: "connessione aperta con dbscuolaphp",
+      falsa: '<span class="falso">false</span> (connessione fallita)',
+      chiusa: "connessione chiusa"
+    });
+    varianti("v-query", "vQuery", {
+      "": vuoto,
+      si: testoSicuro('"SELECT Cognome, Nome, Materia FROM ' + tabella + '"')
+    });
+    varianti("v-ris", "vRis", {
+      "": vuoto,
+      righe: righe.length + (righe.length === 1 ? " riga" : " righe") + " ricevute dal DBMS",
+      falsa: '<span class="falso">false</span> (la query non è andata)'
+    });
+    const elencoRiga = { "": vuoto, fine: '<span class="falso">null</span> (righe finite)' };
+    righe.forEach(function (r, i) {
+      elencoRiga[String(i + 1)] = "Cognome ⇒ " + r[0] + ", Nome ⇒ " + r[1] + ", Materia ⇒ " + r[2];
+    });
+    varianti("v-riga", "vRiga", elencoRiga);
+
+    // --- i passi comuni all'inizio ---
+    const passi = [
+      { didascalia: {
+          normale: "Premi <strong>▶ Riproduci</strong> per eseguire <code>insegnanti.php</code> una riga alla volta.",
+          spento: "Il DBMS è <strong>spento</strong>. Il codice è lo stesso: premi <strong>▶</strong> e guarda quali righe vengono eseguite.",
+          query: "Nella riga 4 c'è un <strong>errore di battitura</strong>: <code>Insegnati</code>. Premi <strong>▶</strong> e guarda cosa succede.",
+          vuota: "La tabella <code>Insegnanti</code> è <strong>vuota</strong>. Il codice è lo stesso: premi <strong>▶</strong> e guarda cosa succede."
+        }[sit], attivo: "" },
+      { didascalia: "Prima di tutto <code>mysqli_report</code>: con PHP 8 serve perché <code>or die</code> funzioni. Il perché è nella <strong>(i)</strong>.",
+        stato: { riga: "1" } }
+    ];
+
+    // --- fase 1: connessione ---
+    if (sit === "spento") {
+      passi.push({ didascalia: "<strong>Fase 1</strong>: <code>mysqli_connect</code> prova a collegarsi al DBMS con indirizzo, utente, password e database…",
+        attivo: "collegamento", stato: { riga: "2" },
+        pacchetto: { corsia: "query", da: "php", a: "dbms", titolo: "connessione", etichetta: "root · dbscuolaphp" } });
+      passi.push({ didascalia: "…ma il DBMS è spento e non risponde: <code>mysqli_connect</code> restituisce <strong>false</strong>. Allora scatta <code>or die</code>.",
+        stato: { riga: "3", vConn: "falsa", nuova: "conn" } });
+      passi.push({ didascalia: "<code>die</code> scrive il messaggio nell'output e <strong>ferma lo script</strong>: le righe da 4 in poi non vengono eseguite.",
+        stato: { riga: "3", out: "1", nuova: "", errore: "3", spenti: "4-17" } });
+      passi.push({ didascalia: "Fine. Al browser arriva solo il messaggio di <code>die</code>.",
+        stato: { riga: "", finale: "si" } });
+      return confeziona(sit, tabella, passi);
+    }
+
+    passi.push({ didascalia: "<strong>Fase 1</strong>: <code>mysqli_connect</code> si collega al DBMS. Il collegamento riesce e finisce nella variabile <code>$connessione</code>.",
+      stato: { riga: "2", vConn: "aperta", nuova: "conn" },
+      sequenza: [
+        { stato: { vConn: "", nuova: "" }, attivo: "collegamento", durata: 1100,
+          pacchetto: { corsia: "query", da: "php", a: "dbms", titolo: "connessione", etichetta: "root · dbscuolaphp" } },
+        { stato: { vConn: "", nuova: "" }, attivo: "collegamento", durata: 1100,
+          pacchetto: { corsia: "risultato", da: "dbms", a: "php", titolo: "connessione", etichetta: "OK" } }
+      ] });
+    passi.push({ didascalia: "La connessione è riuscita, quindi la parte dopo <code>or</code> (riga 3) <strong>non viene eseguita</strong>.",
+      stato: { riga: "3", nuova: "", spenti: "3" } });
+
+    // --- fase 2 e 3: query ---
+    passi.push({ didascalia: "<strong>Fase 2</strong>: la query SQL è solo una <strong>stringa</strong> dentro <code>$query</code>. Non è ancora partito niente.",
+      stato: { riga: "4", vQuery: "si", nuova: "query" } });
+    passi.push({ didascalia: "<strong>Fase 3</strong>: <code>mysqli_query</code> manda la query al DBMS, usando la connessione aperta.",
+      attivo: "collegamento", stato: { riga: "5", nuova: "", dbmsLavora: "si" },
+      pacchetto: { corsia: "query", da: "php", a: "dbms", titolo: "query SQL", etichetta: "SELECT …" } });
+
+    if (sit === "query") {
+      passi.push({ didascalia: "Il DBMS non trova la tabella <code>Insegnati</code> e risponde con un <strong>errore</strong>: <code>mysqli_query</code> restituisce <strong>false</strong>.",
+        attivo: "collegamento", stato: { riga: "5", vRis: "falsa", nuova: "ris", dbmsLavora: "" },
+        pacchetto: { corsia: "risultato", da: "dbms", a: "php", titolo: "errore", etichetta: "tabella inesistente" } });
+      passi.push({ didascalia: "Scatta <code>or die</code>: <code>mysqli_error</code> legge il messaggio del DBMS e <code>die</code> lo scrive nell'output.",
+        stato: { riga: "6", out: "1", nuova: "", errore: "6", spenti: "3,7-17" } });
+      passi.push({ didascalia: "Lo script si ferma alla riga 6. La connessione, rimasta aperta, si chiude da sola a fine script.",
+        stato: { riga: "", finale: "si" } });
+      return confeziona(sit, tabella, passi);
+    }
+
+    passi.push({ didascalia: righe.length
+        ? "Il DBMS esegue la query e rimanda il <strong>risultato</strong>: " + righe.length + " righe, che finiscono in <code>$risultato</code>."
+        : "Il DBMS esegue la query e rimanda un risultato <strong>vuoto</strong>: 0 righe. Non è un errore!",
+      attivo: "collegamento", stato: { vRis: "righe", nuova: "ris", dbmsLavora: "" },
+      pacchetto: { corsia: "risultato", da: "dbms", a: "php", titolo: "risultato", etichetta: righe.length + " righe" } });
+
+    // --- fase 4: chiusura ---
+    passi.push({ didascalia: "<strong>Fase 4</strong>: <code>mysqli_close</code> chiude la connessione. Le righe sono già in <code>$risultato</code>: il DBMS non serve più.",
+      stato: { riga: "7", vConn: "chiusa", nuova: "conn", spenti: "3,6" } });
+
+    // --- fase 5: elaborazione ---
+    if (!righe.length) {
+      passi.push({ didascalia: "<strong>Fase 5</strong>: <code>mysqli_num_rows</code> conta le righe: sono <strong>0</strong>, quindi la condizione dell'<code>if</code> è vera.",
+        stato: { riga: "8", nuova: "" } });
+      passi.push({ didascalia: "Si esegue il ramo <code>if</code>: l'<code>echo</code> scrive il messaggio nell'output. Il ramo <code>else</code> viene saltato.",
+        stato: { riga: "9", out: "1", spenti: "3,6,10-16" } });
+      passi.push({ didascalia: "Fine dello script. Al browser arriva la pagina con il messaggio, come nella tappa 6.",
+        stato: { riga: "", finale: "si" } });
+      return confeziona(sit, tabella, passi);
+    }
+
+    passi.push({ didascalia: "<strong>Fase 5</strong>: <code>mysqli_num_rows</code> conta le righe: sono " + righe.length + ", non 0. La condizione è falsa: si va all'<code>else</code>.",
+      stato: { riga: "8", nuova: "" } });
+    passi.push({ didascalia: "L'<code>echo</code> scrive nell'output l'inizio della tabella HTML, con la riga delle intestazioni.",
+      stato: { riga: "11", out: "1", spenti: "3,6,9" } });
+    passi.push({ didascalia: "Il <code>while</code>: <code>mysqli_fetch_array</code> prende la <strong>prima riga</strong> del risultato e la mette in <code>$riga</code>.",
+      stato: { riga: "12", vRiga: "1", nuova: "riga" } });
+    passi.push({ didascalia: "L'<code>echo</code> usa i valori di <code>$riga</code> e scrive una riga della tabella HTML.",
+      stato: { riga: "13", out: "2", nuova: "" } });
+
+    // gli altri giri del ciclo, in una sequenza rapida
+    const giri = [];
+    for (let i = 2; i <= righe.length; i++) {
+      giri.push({ stato: { riga: "12", vRiga: String(i), nuova: "riga", out: String(i) }, durata: 700 });
+      giri.push({ stato: { riga: "13", vRiga: String(i), nuova: "", out: String(i + 1) }, durata: 700 });
+    }
+    passi.push({ didascalia: "Il ciclo ricomincia: stessa cosa per le altre righe, una alla volta.",
+      stato: { riga: "13", vRiga: String(righe.length), out: String(righe.length + 1), nuova: "" },
+      sequenza: giri, durata: 700 * giri.length * 1.8 + 2500 });   // tempo per vedere tutti i giri anche a velocità normale
+    passi.push({ didascalia: "Le righe sono finite: <code>mysqli_fetch_array</code> restituisce <strong>null</strong>, la condizione è falsa e il ciclo termina.",
+      stato: { riga: "12", vRiga: "fine", nuova: "riga" } });
+    passi.push({ didascalia: "L'ultimo <code>echo</code> chiude la tabella.",
+      stato: { riga: "15", out: String(righe.length + 2), nuova: "" } });
+    passi.push({ didascalia: "Fine dello script. L'output è esattamente la pagina che il browser riceve nella tappa 6.",
+      stato: { riga: "", finale: "si" } });
+    return confeziona(sit, tabella, passi);
+  }
+
+  function confeziona(sit, tabella, passi) {
+    const esito = {
+      normale: "la tabella HTML con i 4 insegnanti",
+      spento: MESSAGGIO_CONNESSIONE,
+      query: MESSAGGIO_QUERY,
+      vuota: "<p>Nessun insegnante trovato</p>"
+    }[sit];
+    return {
+      chiave: sit,                                  // identifica il caso (menu di fine)
+      caso: { normale: "tutto normale", spento: "DBMS spento", query: "query sbagliata", vuota: "tabella vuota" }[sit],
+      statoIniziale: {
+        riga: "", spenti: "", errore: "", vConn: "", vQuery: "", vRis: "", vRiga: "",
+        nuova: "", out: "0", finale: "no", dbmsLavora: "", situazione: sit,
+        dbms: { spento: "spento", vuota: "vuoto" }[sit] || "acceso"
+      },
+      testi: { tabella: tabella, "esito-codice": esito },
+      passi: passi
+    };
+  }
+
+  /* =====================================================
+     AGGIORNAMENTI A OGNI PASSO: righe non eseguite e riga dell'errore
+     ===================================================== */
+  function numeriDa(elenco) {   // "4,8-18" → [4, 8, 9, ..., 18]
+    const n = [];
+    String(elenco || "").split(",").filter(Boolean).forEach(function (parte) {
+      const [a, b] = parte.split("-").map(Number);
+      for (let i = a; i <= (b || a); i++) n.push(i);
+    });
+    return n;
+  }
+  function aggiornaCodice(numero, stato) {
+    const spenti = numeriDa(stato.spenti);
+    document.querySelectorAll("#codice li").forEach(function (li, i) {
+      li.classList.toggle("spento", spenti.includes(i + 1));
+      li.classList.toggle("errore", String(i + 1) === stato.errore);
+    });
+    document.querySelector("#codice .nome-tabella").classList.toggle("refuso", stato.situazione === "query");
+    document.querySelectorAll("[data-situazione]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.situazione === situazione && situazione !== "normale" ? "true" : "false");
+    });
+  }
+
+  /* =====================================================
+     AVVIO E INTERAZIONI
+     ===================================================== */
+  Scena.avvia({ scenari: { esecuzione: creaScenario("normale") }, alPasso: aggiornaCodice });
+
+  // L'output scorre da solo fino all'ultima riga scritta
+  const boxOutput = document.getElementById("output");
+  new MutationObserver(() => { boxOutput.scrollTop = boxOutput.scrollHeight; })
+    .observe(boxOutput, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+
+  // Sperimenta: si cambia situazione, la simulazione resta al passo 1
+  document.querySelectorAll("[data-situazione]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      situazione = b.dataset.situazione;
+      Scena.mostra("esecuzione", creaScenario(situazione), false);
+      document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+</script>
+</body>
+</html>

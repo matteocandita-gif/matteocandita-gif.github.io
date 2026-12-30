@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conteggio con condizione</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-contatore">Il contatore <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-piu">Che cosa vuol dire <code>conta++</code>? <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Conteggio con condizione</h1>
+  <p class="domanda">Come si conta quanti elementi di un array rispettano una condizione?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena codice-largo" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">conteggio.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-prova="sufficienze" id="scelta-sufficienze">
+          <strong>Conta le sufficienze</strong>
+          <small>cambia solo la condizione: <code>voti[i] &gt;= 6</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="insufficienze" id="scelta-insufficienze" hidden>
+          <strong>Conta le insufficienze</strong>
+          <small>torna alla condizione <code>voti[i] &lt; 6</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="tutti">
+          <strong>Nessuna insufficienza</strong>
+          <small>voti tutti da 6 in su: quanto varrà <code>conta</code>?</small>
+        </button>
+        <button class="scelta" type="button" data-prova="dentro">
+          <strong>Un errore tipico</strong>
+          <small><code>console.log</code> dentro il ciclo</small>
+        </button>
+        <button class="scelta" type="button" data-vai-campo="valori">
+          <strong>Cambia i voti</strong>
+          <small>scrivili direttamente nel codice, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-prova="partenza" id="scelta-ripristina" hidden>
+          <strong>Torna all'esempio di partenza</strong>
+          <small>i voti del libro e le insufficienze</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="normale">
+      <p>Il conteggio ha tre momenti: <strong>prima</strong> del ciclo il contatore parte da 0 (<code>let conta = 0</code>); <strong>dentro</strong> il ciclo aumenta di 1 (<code>conta++</code>) solo quando la condizione dell'<code>if</code> è vera; <strong>dopo</strong> il ciclo contiene il risultato e si stampa.</p>
+      <p>Lo schema è lo stesso della somma: cambia solo che si aggiunge <strong>1</strong> invece del valore della cella.</p>
+    </div>
+    <div data-variante="sufficienze">
+      <p>Per contare altre celle basta cambiare la <strong>condizione</strong> dell'<code>if</code>: il resto del codice resta identico. Sufficienze e insufficienze insieme fanno tutti i voti (<code>voti.length</code>).</p>
+    </div>
+    <div data-variante="zero">
+      <p>Se la condizione non è mai vera, <code>conta++</code> non si esegue mai e <code>conta</code> resta al valore di partenza: <strong>0</strong>. Per questo il contatore deve partire da 0.</p>
+    </div>
+    <div data-variante="dentro">
+      <p>Con <code>console.log</code> dentro il ciclo il risultato si stampa <strong>a ogni giro</strong>, anche quando il conteggio non è finito. Il risultato si stampa una volta sola, <strong>dopo</strong> la <code>}</code> del ciclo.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap6-conteggio"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+      <a class="piede-teoria" data-teoria="cap5-conteggio"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap6-somma.html"></a>
+      <a data-esempio="cap6-massimo.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-contatore">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il contatore</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Un contatore è una variabile che tiene il conto di <strong>quante volte</strong> succede qualcosa. Come un tabellone del punteggio: parte da 0 e ogni volta che succede l'evento si aggiunge 1.</p>
+    <dl class="tre-parti">
+      <dt>prima del ciclo</dt><dd><code>let conta = 0;</code> si parte da zero</dd>
+      <dt>dentro il ciclo</dt><dd><code>if (…) { conta++; }</code> si aggiunge 1 solo quando la condizione è vera</dd>
+      <dt>dopo il ciclo</dt><dd><code>console.log(… conta …);</code> il conteggio è finito</dd>
+    </dl>
+    <p>Nella scena le celle già contate hanno l'etichetta <span style="background:var(--segno);color:#fff;border-radius:999px;padding:0 6px;font-size:.85em;font-weight:700">+1</span>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-piu">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Che cosa vuol dire <code>conta++</code>?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>conta++</code> è un modo breve di scrivere <code>conta = conta + 1</code>: si prende il valore di <code>conta</code>, si aggiunge 1 e il risultato torna in <code>conta</code>.</p>
+    <p>È lo stesso <code>++</code> che si usa per <code>i</code> nel ciclo <code>for</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Qui compaiono le variabili che esistono <strong>in quel momento</strong>. Ogni variabile è un <strong>contenitore</strong> con un nome: dentro c'è il suo valore. In <span style="background:var(--cambiato);padding:0 4px">giallo</span> quella appena creata o cambiata, con il valore che c'era prima.</p>
+    <p>Nell'array, l'etichetta blu <code>i = …</code> indica la cella che si sta controllando; le etichette <span style="background:var(--segno);color:#fff;border-radius:999px;padding:0 6px;font-size:.85em;font-weight:700">+1</span> le celle già contate.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Codice del libro (cap. 6, "Conteggio di valori che rispondono a un requisito").
+     variante: "normale" (insufficienze, voti[i] < 6) | "sufficienze" (voti[i] >= 6)
+               | "dentro" (errore tipico: console.log dentro il ciclo)
+     ===================================================== */
+  const VOTI_INIZIALI = [6, 6.5, 7, 4, 3];
+  const TUTTI_SUFFICIENTI = [7, 6, 8, 6.5];
+
+  function programma(voti, variante, condizione, introduzione) {
+    const n = voti.length;
+    const suff = condizione === "sufficienze";
+    const op = suff ? ">=" : "<";
+    const opHtml = suff ? "&gt;=" : "&lt;";
+    const cosa = suff ? "sufficienze" : "insufficienze";
+    const prova = v => (suff ? v >= 6 : v < 6);
+    const dentro = variante === "dentro";
+    const log = '«log:"Abbiamo trovato " + conta + " ' + cosa + '"»';
+    const righe = [
+      "let voti = [«@valori:" + voti.join(", ") + "»];",
+      "let conta = 0;",
+      "",
+      "for («init:let i = 0»; «cond:i < voti.length»; «inc:i++») {",
+      "    if («se:voti[i] " + op + " 6») {",
+      "        «conta:conta++»;",
+      "    }"
+    ];
+    if (dentro) righe.push("    console.log(" + log + ");", "}");
+    else righe.push("}", "console.log(" + log + ");");
+    const rigaLog = dentro ? 8 : 9;
+
+    const passi = [];
+    const vArr = { nome: "voti", valore: voti };
+    const contate = [];
+    const seg = () => contate.map(k => ({ array: "voti", indice: k, etichetta: "+1" }));
+    const mem = (c, i) => {
+      const r = [vArr, { nome: "conta", valore: c }];
+      if (i !== undefined) r.push({ nome: "i", valore: i });
+      return r;
+    };
+    const uscita = [];
+    const frase = c => "Abbiamo trovato " + c + " " + cosa;
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>, oppure <kbd>→</kbd> per eseguirlo un'istruzione alla volta. I voti si possono cambiare direttamente nel codice.",
+      memoria: [], console: []
+    });
+    passi.push({
+      riga: 1,
+      didascalia: "Si crea l'array <code>voti</code> con " + n + (n === 1 ? " elemento." : " elementi."),
+      memoria: [vArr], cambiate: ["voti"], console: []
+    });
+    let c = 0;
+    passi.push({
+      riga: 2,
+      didascalia: "Il <strong>contatore</strong> <code>conta</code> parte da <strong>0</strong>: per ora non abbiamo contato niente.",
+      memoria: mem(c), cambiate: ["conta"], console: []
+    });
+    passi.push({
+      riga: 4, frammento: "init",
+      didascalia: "Inizia il ciclo: <code>let i = 0</code>. Ora si controlla ogni cella.",
+      memoria: mem(c, 0), cambiate: ["i"], console: []
+    });
+
+    for (let i = 0; ; i++) {
+      const vera = i < n;
+      passi.push({
+        riga: 4, frammento: "cond", lunghezza: "voti",
+        valuta: { su: "cond", esito: vera, righe: [
+          { testo: "i < voti.length" },
+          { testo: "«" + i + "» < «" + n + "»", nota: "i vale " + i + ", voti.length vale " + n },
+          { testo: String(vera), nota: vera ? "vero: si entra nel ciclo" : "falso: il ciclo finisce" }
+        ] },
+        didascalia: vera
+          ? "<code>" + i + " &lt; " + n + "</code> è vero: si esegue il corpo del ciclo."
+          : "<code>" + i + " &lt; " + n + "</code> è falso: il ciclo finisce. Tutte le celle sono state controllate.",
+        memoria: mem(c, i), segnata: seg(), console: uscita.slice()
+      });
+      if (!vera) break;
+
+      const v = voti[i];
+      const entra = prova(v);
+      passi.push({
+        riga: 5, frammento: "se", letta: { array: "voti", indice: i },
+        valuta: { su: "se", esito: entra, righe: [
+          { testo: "voti[i] " + op + " 6" },
+          { testo: "voti[«" + i + "»] " + op + " 6", nota: "i vale " + i },
+          { testo: "«" + v + "» " + op + " 6", nota: "nella cella " + i + " c'è " + v },
+          { testo: String(entra), nota: entra ? "vero: si entra nell'if" : "falso: si salta l'if" }
+        ] },
+        didascalia: entra
+          ? "<code>" + v + " " + opHtml + " 6</code> è vero: questa cella va <strong>contata</strong>."
+          : "<code>" + v + " " + opHtml + " 6</code> è falso: la cella non si conta, <code>conta</code> <strong>non cambia</strong>.",
+        memoria: mem(c, i), segnata: seg(), console: uscita.slice()
+      });
+      if (entra) {
+        c++;
+        contate.push(i);
+        passi.push({
+          riga: 6, frammento: "conta",
+          valuta: { su: "conta", righe: [
+            { testo: "conta + 1", nota: "conta++ aumenta conta di 1" },
+            { testo: "«" + (c - 1) + "» + 1", nota: "conta vale " + (c - 1) },
+            { testo: String(c), nota: "→ va in conta" }
+          ] },
+          didascalia: "<code>conta++</code>: il contatore aumenta di 1 e vale <strong>" + c + "</strong>. Sulla cella " + i + " compare l'etichetta <strong>+1</strong>.",
+          memoria: mem(c, i), cambiate: ["conta"], segnata: seg(), console: uscita.slice()
+        });
+      }
+      if (dentro) {
+        uscita.push(frase(c));
+        passi.push({
+          riga: 8, frammento: "log",
+          valuta: { su: "log", righe: [
+            { testo: '"Abbiamo trovato " + conta + " ' + cosa + '"' },
+            { testo: '"Abbiamo trovato " + «' + c + '» + " ' + cosa + '"', nota: "conta vale " + c },
+            { testo: '"' + frase(c) + '"', nota: "→ va nella console" }
+          ] },
+          didascalia: i === 0
+            ? "La stampa è <strong>dentro</strong> il ciclo: si esegue già al primo giro, quando il conteggio è appena cominciato."
+            : "Di nuovo la stampa, a ogni giro: nella console ci sono già " + (i + 1) + " righe.",
+          memoria: mem(c, i), segnata: seg(), console: uscita.slice()
+        });
+      }
+      passi.push({
+        riga: 4, frammento: "inc",
+        didascalia: "<code>i++</code>: <code>i</code> aumenta di 1 e vale <strong>" + (i + 1) + "</strong>. Si torna a controllare la condizione.",
+        memoria: mem(c, i + 1), cambiate: ["i"], segnata: seg(), console: uscita.slice()
+      });
+    }
+
+    if (!dentro) {
+      uscita.push(frase(c));
+      passi.push({
+        riga: rigaLog, frammento: "log",
+        valuta: { su: "log", righe: [
+          { testo: '"Abbiamo trovato " + conta + " ' + cosa + '"' },
+          { testo: '"Abbiamo trovato " + «' + c + '» + " ' + cosa + '"', nota: "conta vale " + c },
+          { testo: '"' + frase(c) + '"', nota: "testo + numero: si uniscono" }
+        ] },
+        didascalia: c === 0
+          ? "Il ciclo è finito e <code>conta</code> è rimasto a <strong>0</strong>: nessuna cella rispettava la condizione."
+          : "Il ciclo è finito: il conteggio è completo e si stampa <strong>" + frase(c) + "</strong>.",
+        memoria: mem(c), segnata: seg(), console: uscita.slice()
+      });
+    } else {
+      passi.push({
+        riga: 9,
+        didascalia: "Il ciclo è finito. Nella console ci sono <strong>" + n + " righe</strong>: solo l'ultima ha il risultato giusto.",
+        memoria: mem(c), segnata: seg(), console: uscita.slice()
+      });
+    }
+
+    const etichette = [variante === "dentro" ? "dentro" : suff ? "sufficienze" : "normale"];
+    if (c === 0) etichette.push("zero");
+    return { nome: etichette.join(" "), righe: righe, passi: passi };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { voti: VOTI_INIZIALI, variante: "normale", condizione: "insufficienze" };
+  const ripristina = document.getElementById("scelta-ripristina");
+
+  function carica(frase) {
+    Esempio.carica(programma(stato.voti, stato.variante, stato.condizione, frase));
+    ripristina.hidden = stato.variante === "normale" && stato.condizione === "insufficienze" &&
+                        stato.voti.join("|") === VOTI_INIZIALI.join("|");
+    document.getElementById("scelta-sufficienze").hidden = stato.condizione === "sufficienze";
+    document.getElementById("scelta-insufficienze").hidden = stato.condizione !== "sufficienze";
+  }
+
+  Esempio.avvia({
+    puntatori: { voti: "i" },
+    alCampo: function (nome, testo) {
+      const pezzi = testo.split(",").map(x => x.trim());
+      const vuoto = pezzi.length === 1 && pezzi[0] === "";
+      if (!vuoto && pezzi.some(x => x === "")) return "C'è un elemento vuoto: controlla le virgole.";
+      const voti = vuoto ? [] : pezzi.map(Number);
+      const sbagliato = pezzi.find((x, k) => !vuoto && isNaN(voti[k]));
+      if (sbagliato !== undefined) return "«" + sbagliato + "» non è un numero (per i decimali si usa il punto: 6.5).";
+      if (voti.length > 8) return "Al massimo 8 voti, così le celle entrano nello schermo.";
+      stato.voti = voti;
+      carica("Hai cambiato i voti: ora sono " + voti.length + ". Prima di partire: quanto varrà <code>conta</code> alla fine? Premi <strong>▶</strong>.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      let frase;
+      if (prova === "sufficienze") {
+        stato.condizione = "sufficienze"; stato.variante = "normale";
+        frase = "Ora si contano le <strong>sufficienze</strong>: cambia solo la condizione dell'<code>if</code> (<code>&gt;= 6</code>). Premi <strong>▶</strong>.";
+      } else if (prova === "insufficienze") {
+        stato.condizione = "insufficienze"; stato.variante = "normale";
+        frase = "Di nuovo le <strong>insufficienze</strong> (<code>&lt; 6</code>). Premi <strong>▶</strong>.";
+      } else if (prova === "tutti") {
+        stato.voti = TUTTI_SUFFICIENTI; stato.condizione = "insufficienze"; stato.variante = "normale";
+        frase = "Ora i voti sono tutti da 6 in su. Quante insufficienze troverà il programma? Premi <strong>▶</strong>.";
+      } else if (prova === "dentro") {
+        stato.variante = "dentro";
+        frase = "Ora <code>console.log</code> è <strong>dentro</strong> il ciclo, prima della <code>}</code>. Guarda la console. Premi <strong>▶</strong>.";
+      } else {
+        stato.voti = VOTI_INIZIALI; stato.variante = "normale"; stato.condizione = "insufficienze";
+        frase = "Il programma è tornato quello di partenza. Premi <strong>▶ Riproduci</strong>.";
+      }
+      carica(frase);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Che cosa si può scrivere nel SELECT</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Con il <code>GROUP BY</code> ogni gruppo diventa <strong>una riga</strong>. Quindi nel <code>SELECT</code> ha senso mettere solo ciò che ha <strong>un unico valore per gruppo</strong>:</p>
+    <ul>
+      <li>le colonne scritte nel <code>GROUP BY</code>;</li>
+      <li>le funzioni di aggregazione.</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Quando serve GROUP BY</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Spesso la richiesta contiene <strong>«per ogni»</strong> o <strong>«per ciascuno»</strong>: il totale <em>per ogni categoria</em>, il numero di impiegati <em>per ciascun reparto</em>.</p>
+    <p>La colonna del <code>GROUP BY</code> è quella che viene dopo «per ogni».</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "vendite",
+    concetti: [{ popup: "pop-1", testo: `Che cosa va nel SELECT` }, { popup: "pop-2", testo: `Quando serve` }],
+    teoria: ["aggregate"], vedi: ["having.html", "aggregazione.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `SELECT Categoria, COUNT(*) AS NumeroVendite, SUM(Importo) AS TotaleFatturato
+FROM Vendite
+GROUP BY Categoria;`,
+      ricorda: `
+        <p><code>GROUP BY</code> mette insieme le righe con lo stesso valore; le funzioni di aggregazione si calcolano <strong>gruppo per gruppo</strong>. Il risultato ha <strong>una riga per ogni gruppo</strong>.</p>`
+    },
+    {
+      id: "where",
+      nome: `Prima un WHERE`,
+      nota: `solo le vendite sopra i 300 euro`,
+      frase: `Prima si scartano le vendite piccole, poi si raggruppa. Quante categorie resteranno? Premi <strong>▶</strong>.`,
+      sql: `SELECT Categoria, COUNT(*) AS NumeroVendite
+FROM Vendite
+WHERE Importo > «@i:300»
+GROUP BY Categoria;`,
+      ricorda: `
+        <p>Il <code>WHERE</code> si esegue <strong>prima</strong> del <code>GROUP BY</code>: le righe scartate non entrano nei gruppi. Una categoria senza righe <strong>non compare</strong>, nemmeno con zero.</p>`
+    },
+    {
+      id: "ordinati",
+      nome: `In ordine`,
+      nota: `la media per categoria, dalla più alta`,
+      frase: `La media di ogni categoria, dalla più alta alla più bassa. Premi <strong>▶</strong>.`,
+      sql: `SELECT Categoria, AVG(Importo) AS ImportoMedio
+FROM Vendite
+GROUP BY Categoria
+ORDER BY ImportoMedio DESC;`,
+      ricorda: `
+        <p><code>ORDER BY</code> si esegue alla fine, sulle righe dei gruppi: si può ordinare per il risultato di una funzione, usando il suo nome.</p>`
+    },
+    {
+      id: "prodotto",
+      nome: `Un errore tipico`,
+      nota: `<code>Prodotto</code> nel <code>SELECT</code>, ma non nel <code>GROUP BY</code>`,
+      frase: `Abbiamo aggiunto <code>Prodotto</code>. Nel gruppo Elettronica i prodotti sono tre: quale comparirà? Premi <strong>▶</strong>.`,
+      sql: `SELECT Categoria, Prodotto, SUM(Importo) AS TotaleFatturato
+FROM Vendite
+GROUP BY Categoria;`,
+      ricorda: `
+        <p>Nel gruppo Elettronica ci sono tre prodotti, ma la riga del risultato è una sola: quello che si vede in <code>Prodotto</code> <strong>non ha significato</strong>.</p>
+        <p>Nel <code>SELECT</code> si mettono solo le colonne del <code>GROUP BY</code> e le funzioni di aggregazione.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

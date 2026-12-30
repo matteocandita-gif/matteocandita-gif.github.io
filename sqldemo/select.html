@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Selezione e proiezione</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Una <code>SELECT</code> sceglie due cose:</p>
+    <ul>
+      <li>quali <strong>righe</strong> tenere, con il <code>WHERE</code>: si chiama <strong>selezione</strong>;</li>
+      <li>quali <strong>colonne</strong> mostrare, con l'elenco dopo <code>SELECT</code>: si chiama <strong>proiezione</strong>.</li>
+    </ul>
+    <p>Attenzione ai nomi: la <em>selezione</em> la fa il <code>WHERE</code>, non il <code>SELECT</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'ordine di esecuzione</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>La query si scrive in un ordine e si esegue in un altro:</p>
+    <ol>
+      <li><code>FROM</code>: da quale tabella si parte;</li>
+      <li><code>WHERE</code>: quali righe restano;</li>
+      <li><code>SELECT</code>: quali colonne si mostrano.</li>
+    </ol>
+    <p>Per questo nel <code>WHERE</code> si può usare anche una colonna che poi non viene mostrata.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "libreria",
+    concetti: [{ popup: "pop-1", testo: `Selezione e proiezione` }, { popup: "pop-2", testo: `L'ordine di esecuzione` }],
+    teoria: ["select"], vedi: ["and-or.html", "campi-calcolati.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `SELECT Titolo, AnnoPubblicazione, Prezzo
+FROM Libri
+WHERE AnnoPubblicazione > «@anno:2000»;`,
+      ricorda: `
+        <p>La query si <strong>scrive</strong> <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, ma si <strong>esegue</strong> <code>FROM</code>, <code>WHERE</code>, <code>SELECT</code>.</p>
+        <p>Il <code>WHERE</code> controlla le righe <strong>una alla volta</strong>: resta solo chi rende vera la condizione.</p>`
+    },
+    {
+      id: "senza-where",
+      nome: `Senza WHERE`,
+      nota: `<code>SELECT Titolo FROM Libri;</code>`,
+      frase: `Questa volta non c'è il <code>WHERE</code>. Prima di partire: quante righe avrà il risultato? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo
+FROM Libri;`,
+      ricorda: `
+        <p>Senza <code>WHERE</code> restano <strong>tutte le righe</strong>: c'è la proiezione, ma non la selezione.</p>`
+    },
+    {
+      id: "asterisco",
+      nome: `Tutte le colonne`,
+      nota: `<code>SELECT *</code> con due condizioni`,
+      frase: `L'asterisco vuol dire «tutte le colonne». Segui come si controllano le due condizioni. Premi <strong>▶</strong>.`,
+      sql: `SELECT *
+FROM Libri
+WHERE AnnoPubblicazione = «@anno:2011» AND ID_Autore = «@autore:1»;`,
+      ricorda: `
+        <p>L'asterisco vuol dire <strong>tutte le colonne</strong>: c'è la selezione, ma non la proiezione.</p>
+        <p>Con <code>AND</code> la riga resta solo se <strong>tutte e due</strong> le condizioni sono vere.</p>`
+    },
+    {
+      id: "virgola",
+      nome: `Un errore tipico`,
+      nota: `<code>SELECT Titolo Prezzo</code>, senza la virgola`,
+      frase: `Tra <code>Titolo</code> e <code>Prezzo</code> manca la virgola. MySQL darà errore? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo Prezzo
+FROM Libri;`,
+      ricorda: `
+        <p>Tra una colonna e l'altra ci vuole la <strong>virgola</strong>. Se manca, MySQL <strong>non dà errore</strong>: legge la seconda parola come il nuovo nome (alias) della prima colonna.</p>
+        <p>Se nel risultato manca una colonna, o i valori non c'entrano con il titolo, controlla le virgole.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

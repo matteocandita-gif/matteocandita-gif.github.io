@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ricerca della posizione</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-meno-uno">Perché <code>pos = -1</code>? <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-indice">Posizione o valore? <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Ricerca della posizione</h1>
+  <p class="domanda">Come si scopre in quale posizione si trova un valore?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena codice-largo" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">posizione.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-prova="assente">
+          <strong>Un nome che non c'è</strong>
+          <small>si cerca <code>"Paolo"</code>: che cosa resta in <code>pos</code>?</small>
+        </button>
+        <button class="scelta" type="button" data-prova="ripetuto">
+          <strong>Un nome ripetuto</strong>
+          <small><code>"Giovanni"</code> compare due volte: quale posizione si salva?</small>
+        </button>
+        <button class="scelta" type="button" data-vai-campo="cercato">
+          <strong>Cambia il nome cercato</strong>
+          <small>scrivilo nel codice, tra le virgolette, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-vai-campo="valori">
+          <strong>Cambia i nomi</strong>
+          <small>scrivili direttamente nel codice, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-prova="partenza" id="scelta-ripristina" hidden>
+          <strong>Torna all'esempio di partenza</strong>
+          <small>i nomi del libro e la ricerca di <code>"Giovanni"</code></small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="normale">
+      <p>Per sapere <strong>dove</strong> si trova un valore si salva l'<strong>indice</strong> <code>i</code> della cella (non il suo valore): <code>pos = i</code>. <code>pos</code> parte da <code>-1</code>, un indice che non esiste: se alla fine vale ancora <code>-1</code>, il valore non c'è.</p>
+    </div>
+    <div data-variante="assente">
+      <p>Se nessuna cella è uguale al valore cercato, <code>pos = i</code> non si esegue mai e <code>pos</code> resta <strong>-1</strong>: è il segnale "non trovato".</p>
+    </div>
+    <div data-variante="ripetuto">
+      <p>Se il valore compare più volte, <code>pos</code> viene <strong>sovrascritto</strong> a ogni cella uguale: alla fine contiene la posizione dell'<strong>ultima</strong>. Il ciclo non si ferma alla prima.</p>
+    </div>
+    <div data-variante="maiuscole">
+      <p>Il confronto tra testi distingue maiuscole e minuscole: <code>"giovanni" == "Giovanni"</code> è <code>false</code>.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap6-ricerca"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap6-ricerca.html"></a>
+      <a data-esempio="cap6-massimo.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-meno-uno">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Perché <code>pos = -1</code>?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Le posizioni di un array vanno da <code>0</code> a <code>length - 1</code>: <code>-1</code> non è la posizione di nessuna cella. Per questo è un buon valore di partenza: se alla fine <code>pos</code> vale ancora <code>-1</code>, siamo sicuri che il valore non è stato trovato.</p>
+    <p>Partire da <code>0</code> sarebbe un errore: <code>0</code> è la posizione della prima cella, e non si capirebbe se il valore è lì o se non c'è.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-indice">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Posizione o valore?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <dl class="tre-parti">
+      <dt><code>i</code></dt><dd>la <strong>posizione</strong> (l'indice) della cella: 0, 1, 2…</dd>
+      <dt><code>nomi[i]</code></dt><dd>il <strong>valore</strong> che c'è in quella cella: "Marco", "Mara"…</dd>
+    </dl>
+    <p>Qui si vuole sapere <strong>dove</strong> si trova il nome, quindi si salva <code>i</code>: <code>pos = i</code>. Salvare <code>nomi[i]</code> darebbe solo il nome che già conosciamo.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Qui compaiono le variabili che esistono <strong>in quel momento</strong>. Ogni variabile è un <strong>contenitore</strong> con un nome: dentro c'è il suo valore. In <span style="background:var(--cambiato);padding:0 4px">giallo</span> quella appena creata o cambiata, con il valore che c'era prima.</p>
+    <p>Nell'array, l'etichetta blu <code>i = …</code> indica la cella che si sta confrontando; l'etichetta <span style="background:var(--segno);color:#fff;border-radius:999px;padding:0 6px;font-size:.85em;font-weight:700">pos</span> la cella la cui posizione è salvata in <code>pos</code>.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Codice del libro (cap. 6, "Ricerca di un elemento", con salvataggio della posizione).
+     I nomi e il nome cercato si cambiano nel codice; "variante" serve solo per il Da ricordare.
+     ===================================================== */
+  const NOMI_INIZIALI = ["Marco", "Mara", "Giovanni", "Luca", "Sandra"];
+  const CERCATO_INIZIALE = "Giovanni";
+  const NOMI_RIPETUTI = ["Mara", "Giovanni", "Luca", "Giovanni"];
+
+  function programma(nomi, cercato, introduzione) {
+    const n = nomi.length;
+    const q = s => '"' + s + '"';
+    const SI = "Il valore cercato è nella posizione ", NO = "Il valore cercato non è stato trovato";
+    const righe = [
+      "let pos = -1;",
+      "let nomi = [«@valori:" + nomi.map(q).join(", ") + "»];",
+      "for («init:let i = 0»; «cond:i < nomi.length»; «inc:i++») {",
+      '    if («se:nomi[i] == "«@cercato:' + cercato + '»"») {',
+      "        «pos:pos = i»;",
+      "    }",
+      "}",
+      "if («fine:pos == -1») {",
+      '    console.log(«no:"' + NO + '"»);',
+      "} else {",
+      '    console.log(«si:"' + SI + '" + pos»);',
+      "}"
+    ];
+
+    const passi = [];
+    const vArr = { nome: "nomi", valore: nomi };
+    let pos = -1;
+    let trovate = 0;
+    const seg = () => (pos === -1 ? undefined : { array: "nomi", indice: pos, etichetta: "pos" });
+    const mem = (i, conArr) => {
+      const r = [{ nome: "pos", valore: pos }];
+      if (conArr !== false) r.push(vArr);
+      if (i !== undefined) r.push({ nome: "i", valore: i });
+      return r;
+    };
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>, oppure <kbd>→</kbd> per eseguirlo un'istruzione alla volta. I nomi e il nome cercato si possono cambiare nel codice.",
+      memoria: [], console: []
+    });
+    passi.push({
+      riga: 1,
+      didascalia: "<code>pos</code> parte da <strong>-1</strong>: non è la posizione di nessuna cella, quindi vuol dire \"non ancora trovato\".",
+      memoria: mem(undefined, false), cambiate: ["pos"], console: []
+    });
+    passi.push({
+      riga: 2,
+      didascalia: "Si crea l'array <code>nomi</code> con " + n + (n === 1 ? " elemento." : " elementi."),
+      memoria: mem(), cambiate: ["nomi"], console: []
+    });
+    passi.push({
+      riga: 3, frammento: "init",
+      didascalia: "Inizia il ciclo: <code>let i = 0</code>. Si confronta ogni nome con <code>" + q(cercato) + "</code>.",
+      memoria: mem(0), cambiate: ["i"], console: []
+    });
+
+    for (let i = 0; ; i++) {
+      const vera = i < n;
+      passi.push({
+        riga: 3, frammento: "cond", lunghezza: "nomi",
+        valuta: { su: "cond", esito: vera, righe: [
+          { testo: "i < nomi.length" },
+          { testo: "«" + i + "» < «" + n + "»", nota: "i vale " + i + ", nomi.length vale " + n },
+          { testo: String(vera), nota: vera ? "vero: si entra nel ciclo" : "falso: il ciclo finisce" }
+        ] },
+        didascalia: vera
+          ? "<code>" + i + " &lt; " + n + "</code> è vero: si esegue il corpo del ciclo."
+          : "<code>" + i + " &lt; " + n + "</code> è falso: il ciclo finisce. Tutti i nomi sono stati confrontati.",
+        memoria: mem(i), segnata: seg(), console: []
+      });
+      if (!vera) break;
+
+      const v = nomi[i];
+      const uguale = v === cercato;
+      passi.push({
+        riga: 4, frammento: "se", letta: { array: "nomi", indice: i },
+        valuta: { su: "se", esito: uguale, righe: [
+          { testo: "nomi[i] == " + q(cercato) },
+          { testo: "nomi[«" + i + "»] == " + q(cercato), nota: "i vale " + i },
+          { testo: "«" + q(v) + "» == " + q(cercato), nota: "nella cella " + i + " c'è " + q(v) },
+          { testo: String(uguale), nota: uguale ? "vero: si entra nell'if" : "falso: si salta l'if" }
+        ] },
+        didascalia: uguale
+          ? "<code>" + q(v) + " == " + q(cercato) + "</code> è vero: il nome è nella cella <strong>" + i + "</strong>."
+          : "<code>" + q(v) + " == " + q(cercato) + "</code> è falso: <code>pos</code> <strong>non cambia</strong>.",
+        memoria: mem(i), segnata: seg(), console: []
+      });
+      if (uguale) {
+        const prima = pos;
+        pos = i; trovate++;
+        passi.push({
+          riga: 5, frammento: "pos",
+          valuta: { su: "pos", righe: [
+            { testo: "i" },
+            { testo: String(i), nota: "si salva la posizione, non il nome → va in pos" + (prima !== -1 ? " (al posto di " + prima + ")" : "") }
+          ] },
+          didascalia: prima === -1
+            ? "<code>pos = i</code>: in <code>pos</code> si salva la <strong>posizione</strong> " + i + ", non il nome. L'etichetta <strong>pos</strong> segna la cella."
+            : "Di nuovo uguale: <code>pos</code> passa da " + prima + " a <strong>" + i + "</strong>. La posizione di prima viene <strong>sovrascritta</strong>.",
+          memoria: mem(i), cambiate: ["pos"], segnata: seg(), console: []
+        });
+      }
+      passi.push({
+        riga: 3, frammento: "inc",
+        didascalia: "<code>i++</code>: <code>i</code> aumenta di 1 e vale <strong>" + (i + 1) + "</strong>." +
+                    (pos !== -1 && uguale && i < n - 1 ? " Il nome è già stato trovato, ma il ciclo continua fino alla fine." : " Si torna a controllare la condizione."),
+        memoria: mem(i + 1), cambiate: ["i"], segnata: seg(), console: []
+      });
+    }
+
+    const assente = pos === -1;
+    passi.push({
+      riga: 8, frammento: "fine",
+      valuta: { su: "fine", esito: assente, righe: [
+        { testo: "pos == -1" },
+        { testo: "«" + pos + "» == -1", nota: "pos vale " + pos },
+        { testo: String(assente), nota: assente ? "vero: non è stato trovato" : "falso: si va all'else" }
+      ] },
+      didascalia: "Fuori dal ciclo <code>i</code> non esiste più. <code>pos</code> vale <strong>" + pos + "</strong>" +
+                  (assente ? ": è ancora il valore di partenza." : ": è una posizione vera."),
+      memoria: mem(), segnata: seg(), console: []
+    });
+    const stampa = assente ? NO : SI + pos;
+    passi.push(assente ? {
+      riga: 9, frammento: "no",
+      didascalia: "Si stampa <strong>" + NO + "</strong>.",
+      memoria: mem(), segnata: seg(), console: [stampa]
+    } : {
+      riga: 11, frammento: "si",
+      valuta: { su: "si", righe: [
+        { testo: q(SI) + " + pos" },
+        { testo: q(SI) + " + «" + pos + "»", nota: "pos vale " + pos },
+        { testo: q(stampa), nota: "testo + numero: si uniscono" }
+      ] },
+      didascalia: "Si stampa <strong>" + stampa + "</strong>." + (trovate > 1 ? " È la posizione dell'<strong>ultimo</strong> " + q(cercato) + " trovato." : ""),
+      memoria: mem(), segnata: seg(), console: [stampa]
+    });
+
+    const etichette = [assente ? "assente" : trovate > 1 ? "ripetuto" : "normale"];
+    if (assente && nomi.some(x => x.toLowerCase() === cercato.toLowerCase())) etichette.push("maiuscole");
+    return { nome: etichette.join(" "), righe: righe, passi: passi };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { nomi: NOMI_INIZIALI, cercato: CERCATO_INIZIALE };
+  const ripristina = document.getElementById("scelta-ripristina");
+
+  function carica(frase) {
+    Esempio.carica(programma(stato.nomi, stato.cercato, frase));
+    ripristina.hidden = stato.cercato === CERCATO_INIZIALE && stato.nomi.join("|") === NOMI_INIZIALI.join("|");
+  }
+  const pulisci = x => x.replace(/^["'`]+|["'`]+$/g, "").replace(/["'`\\]/g, "").trim();
+
+  Esempio.avvia({
+    puntatori: { nomi: "i" },
+    alCampo: function (nome, testo) {
+      if (nome === "cercato") {
+        const t = pulisci(testo);
+        if (t === "") return "Scrivi il nome da cercare.";
+        if (t.length > 10) return "Al massimo 10 lettere.";
+        stato.cercato = t;
+        carica("Ora si cerca <code>\"" + t + "\"</code>. In che posizione lo troverà? Premi <strong>▶</strong>.");
+        return null;
+      }
+      const pezzi = testo.split(",").map(x => x.trim());
+      if (pezzi.length === 1 && pezzi[0] === "") pezzi.length = 0;
+      if (pezzi.some(x => x === "")) return "C'è un elemento vuoto: controlla le virgole.";
+      const nomi = pezzi.map(pulisci);
+      if (nomi.some(x => x === "")) return "C'è un testo vuoto: \"\" non è un nome.";
+      if (nomi.length > 6) return "Al massimo 6 nomi, così le celle entrano nello schermo.";
+      const lungo = nomi.find(x => x.length > 10);
+      if (lungo) return "«" + lungo + "» è troppo lungo: al massimo 10 lettere.";
+      stato.nomi = nomi;
+      carica("Hai cambiato i nomi. Il nome cercato resta <code>\"" + stato.cercato + "\"</code>. Premi <strong>▶</strong>.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      let frase;
+      if (prova === "assente") {
+        stato.cercato = "Paolo";
+        frase = "Ora si cerca <code>\"Paolo\"</code>, che tra i nomi non c'è. Che cosa resterà in <code>pos</code>? Premi <strong>▶</strong>.";
+      } else if (prova === "ripetuto") {
+        stato.nomi = NOMI_RIPETUTI; stato.cercato = "Giovanni";
+        frase = "Ora <code>\"Giovanni\"</code> compare <strong>due volte</strong> (celle 1 e 3). Quale posizione finirà in <code>pos</code>? Premi <strong>▶</strong>.";
+      } else {
+        stato.nomi = NOMI_INIZIALI; stato.cercato = CERCATO_INIZIALE;
+        frase = "Il programma è tornato quello di partenza. Premi <strong>▶ Riproduci</strong>.";
+      }
+      carica(frase);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

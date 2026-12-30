@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body class="home">
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Tutti i siti</a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Primo schermo: una frase, lo schema, un pulsante ===== -->
+  <section class="eroe">
+    <h1>Il web dietro le quinte</h1>
+    <p class="eroe-frase">Cosa succede davvero quando apri una pagina web.</p>
+
+    <div class="schema" aria-label="I tre livelli: browser, web server con PHP, DBMS">
+      <div class="schema-attore browser"><strong>Browser</strong><small>il client</small></div>
+      <div class="schema-freccia" aria-hidden="true"><span>⇄</span><small>HTTP</small></div>
+      <div class="schema-attore server"><strong>Web server</strong><small>le pagine del sito</small><span class="schema-php">+ PHP</span></div>
+      <div class="schema-freccia" aria-hidden="true"><span>⇄</span><small>SQL</small></div>
+      <div class="schema-attore dbms"><strong>DBMS</strong><small>i dati</small></div>
+    </div>
+
+    <div class="eroe-azione">
+      <a class="bottone primario" id="btn-inizia" href="1-statica.html">Inizia il percorso →</a>
+      <small id="sotto-pulsante">8 tappe, una cosa nuova alla volta</small>
+    </div>
+
+    <a class="verso-il-basso" href="#percorso-home">↓ Le tappe del percorso</a>
+  </section>
+
+  <!-- ===== Secondo schermo: il percorso (costruito dallo script in fondo) ===== -->
+  <section class="percorso-home" id="percorso-home">
+    <h2>Le tappe del percorso</h2>
+    <div class="linea" id="linea"></div>
+    <p class="schede-riga">Schede di riferimento:
+      <a data-pagina="scheda-form.html">Il form in HTML</a> ·
+      <a data-pagina="3b-campi-vuoti.html">Campi vuoti e isset</a>
+    </p>
+  </section>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <p class="home-nota">Tutto è simulato: le pagine funzionano anche aperte direttamente dal computer, senza server e senza PHP.</p>
+  </div>
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script>
+  /* =====================================================
+     IL PERCORSO
+     I titoli e lo stato "pronta" vengono da config.js (PERCORSO);
+     qui ci sono solo i gruppi e la domanda di ogni tappa
+     (compare passando sopra la tappa).
+     ===================================================== */
+  const GRUPPI = [
+    { titolo: "Browser e server", livelli: "2 livelli", da: 1, a: 2 },
+    { titolo: "Dal form a PHP", livelli: "2 livelli", da: 3, a: 5 },
+    { titolo: "Il database", livelli: "3 livelli", da: 6, a: 8 }
+  ];
+  const DOMANDE = {
+    "1-statica.html": "Cosa succede quando apri una pagina .html?",
+    "2-dinamica.html": "Cosa succede quando apri una pagina .php?",
+    "3-get.html": "Come arrivano a PHP i dati scritti in un form?",
+    "4-post.html": "Stesso form, un altro metodo: dove finiscono i dati?",
+    "5-get-o-post.html": "Che cosa cambia, e quando usare l'uno o l'altro?",
+    "6-database.html": "Da dove arrivano i dati dell'elenco degli insegnanti?",
+    "7-mysqli.html": "Cosa c'è davvero al posto dello pseudocodice?",
+    "8-tutto-insieme.html": "Cosa succede quando un form salva dei dati nel database?"
+  };
+
+  function testoSicuro(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function disegnaPercorso() {
+    const viste = tappeViste();
+    const prossima = PERCORSO.findIndex(p => p.pronta && !viste.includes(p.file));
+    const linea = document.getElementById("linea");
+    let html = "";
+    GRUPPI.forEach(function (g, n) {
+      html += '<div class="gruppo g' + (n + 1) + '">' + g.titolo + "<small>" + g.livelli + "</small></div>";
+      for (let i = g.da - 1; i < g.a; i++) {
+        const t = PERCORSO[i];
+        const vista = viste.includes(t.file);
+        const evidenzia = viste.length > 0 && i === prossima;
+        const classi = "fermata" + (vista ? " vista" : "") + (evidenzia ? " prossima" : "") + (t.pronta ? "" : " in-arrivo");
+        const stato = vista ? "✓ vista" : (evidenzia ? "la prossima" : "");
+        html += '<a class="' + classi + '"' + (t.pronta ? ' href="' + t.file + '"' : "") + ">" +
+          '<span class="fermata-num">' + (i + 1) + "</span>" +
+          '<span class="fermata-testo">' +
+            '<span class="fermata-titolo">' + testoSicuro(t.titolo) + "</span>" +
+            '<span class="fermata-stato">' + stato + "</span>" +
+            '<span class="fermata-domanda">' + testoSicuro(DOMANDE[t.file] || "") + "</span>" +
+          "</span></a>";
+      }
+    });
+    linea.innerHTML = html;
+    posizionaLinea();
+
+    // Il pulsante principale: inizia, continua o ricomincia
+    const inizia = document.getElementById("btn-inizia");
+    const sotto = document.getElementById("sotto-pulsante");
+    const quante = PERCORSO.filter(p => viste.includes(p.file)).length;
+    if (quante === 0) {
+      inizia.textContent = "Inizia il percorso →";
+      inizia.href = PERCORSO[0].file;
+      sotto.textContent = PERCORSO.length + " tappe, una cosa nuova alla volta";
+    } else {
+      if (prossima >= 0) {
+        inizia.textContent = "Continua dalla tappa " + (prossima + 1) + " →";
+        inizia.href = PERCORSO[prossima].file;
+      } else {
+        inizia.textContent = "Ricomincia dalla tappa 1 →";
+        inizia.href = PERCORSO[0].file;
+      }
+      sotto.innerHTML = "Hai visto " + quante + (quante === 1 ? " tappa" : " tappe") + " su " + PERCORSO.length +
+        ' · <button type="button" class="link-azzera" id="azzera">azzera</button>';
+      document.getElementById("azzera").addEventListener("click", function () {
+        azzeraVisite();
+        disegnaPercorso();
+      });
+    }
+  }
+
+  // La linea passa esattamente al centro dei pallini (solo su schermo largo)
+  function posizionaLinea() {
+    const linea = document.getElementById("linea");
+    const primo = linea.querySelector(".fermata-num");
+    if (!primo) return;
+    const y = primo.getBoundingClientRect().top - linea.getBoundingClientRect().top + primo.offsetHeight / 2 - 1.5;
+    linea.style.setProperty("--linea-y", y + "px");
+  }
+  window.addEventListener("resize", posizionaLinea);
+
+  disegnaPercorso();
+</script>
+</body>
+</html>

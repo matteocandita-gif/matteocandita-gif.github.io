@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Che cosa si scrive in ON</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>In <code>ON</code> si scrive il collegamento tra le due tabelle: la <strong>chiave esterna</strong> di una uguale alla <strong>chiave primaria</strong> dell'altra.</p>
+    <pre>ON p.studente_id = s.id</pre>
+    <p>L'ordine non conta: <code>s.id = p.studente_id</code> è la stessa condizione. La parola <code>INNER</code> si può anche non scrivere.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>I nomi brevi delle tabelle</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>Progetti AS p</code> dà alla tabella un <strong>alias</strong>: da lì in poi nella query si chiama <code>p</code>.</p>
+    <p>Con due tabelle serve dire da dove viene ogni colonna: <code>id</code> c'è in tutte e due, quindi si scrive <code>p.id</code> oppure <code>s.id</code>.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "universita",
+    concetti: [{ popup: "pop-1", testo: `Che cosa si scrive in ON` }, { popup: "pop-2", testo: `p. e s.` }],
+    teoria: ["join"], vedi: ["left-join.html", "cross-join.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `SELECT p.titolo, s.nome, s.cognome
+FROM Progetti AS p
+INNER JOIN Studenti AS s ON p.studente_id = s.id;`,
+      ricorda: `
+        <p>La <code>INNER JOIN</code> unisce le righe che hanno la chiave esterna uguale alla chiave primaria. Chi <strong>non ha un collegamento</strong>, da una parte o dall'altra, resta fuori.</p>
+        <p>Uno studente con due progetti compare in <strong>due righe</strong>.</p>`
+    },
+    {
+      id: "where",
+      nome: `Con un filtro`,
+      nota: `<code>WHERE</code> dopo la <code>JOIN</code>`,
+      frase: `I progetti degli studenti di Lettere: prima si uniscono le tabelle, poi si filtra. Premi <strong>▶</strong>.`,
+      sql: `SELECT p.titolo, s.cognome, s.corso_di_laurea
+FROM Progetti AS p
+INNER JOIN Studenti AS s ON p.studente_id = s.id
+WHERE s.corso_di_laurea = '«@c:Lettere»';`,
+      ricorda: `
+        <p><code>ON</code> dice <strong>come sono collegate</strong> le tabelle; <code>WHERE</code> dice <strong>quali righe interessano</strong>. Il <code>WHERE</code> lavora sulla tabella già unita, quindi può usare le colonne di tutte e due.</p>`
+    },
+    {
+      id: "on-sbagliato",
+      nome: `Un errore tipico`,
+      nota: `<code>ON p.id = s.id</code>`,
+      frase: `In <code>ON</code> ora ci sono due colonne che si chiamano <code>id</code>. A chi verrà assegnato il <em>Progetto IoT</em>, che non ha nessuno studente? Premi <strong>▶</strong>.`,
+      sql: `SELECT p.titolo, s.nome, s.cognome
+FROM Progetti AS p
+INNER JOIN Studenti AS s ON p.id = s.id;`,
+      ricorda: `
+        <p>La query funziona, ma gli abbinamenti sono <strong>sbagliati</strong>: <code>p.id</code> è il numero del progetto e non ha niente a che fare con il numero dello studente. MySQL non se ne può accorgere.</p>
+        <p>In <code>ON</code> ci va la <strong>chiave esterna</strong>: <code>p.studente_id = s.id</code>.</p>`
+    },
+    {
+      id: "ambigua",
+      nome: `Quale id?`,
+      nota: `<code>SELECT id</code>, senza dire di quale tabella`,
+      frase: `<code>id</code> c'è in tutte e due le tabelle. MySQL quale prenderà? Premi <strong>▶</strong>.`,
+      sql: `SELECT id, titolo, cognome
+FROM Progetti AS p
+INNER JOIN Studenti AS s ON p.studente_id = s.id;`,
+      ricorda: `
+        <p>La colonna <code>id</code> c'è in <strong>tutte e due</strong> le tabelle: bisogna scrivere <code>p.id</code> oppure <code>s.id</code>.</p>
+        <p><code>titolo</code> e <code>cognome</code> invece stanno in una tabella sola: funzionano anche senza prefisso, ma con il prefisso la query si legge meglio.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Sinistra e destra</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>La tabella di <strong>sinistra</strong> è quella scritta <strong>prima</strong> della parola <code>LEFT JOIN</code>. Le sue righe restano <strong>tutte</strong>.</p>
+    <pre>FROM Progetti LEFT JOIN Studenti   →  tutti i progetti
+FROM Studenti LEFT JOIN Progetti   →  tutti gli studenti</pre>
+    <p>Esiste anche <code>RIGHT JOIN</code>, che tiene tutte le righe della tabella di destra: basta però scambiare l'ordine delle tabelle e usare <code>LEFT JOIN</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Trovare chi non è collegato</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Dove manca il collegamento la <code>LEFT JOIN</code> mette dei <code>NULL</code>. Per trovare quelle righe basta cercarli:</p>
+    <pre>WHERE s.id IS NULL</pre>
+    <p>Si controlla la <strong>chiave primaria</strong> dell'altra tabella: non può mai essere <code>NULL</code> per conto suo, quindi se lo è manca il collegamento.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "universita",
+    concetti: [{ popup: "pop-1", testo: `Sinistra e destra` }, { popup: "pop-2", testo: `Solo chi non è collegato` }],
+    teoria: ["join"], vedi: ["inner-join.html", "null.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `SELECT p.titolo, s.nome, s.cognome
+FROM Progetti AS p
+LEFT JOIN Studenti AS s ON p.studente_id = s.id;`,
+      ricorda: `
+        <p>La <code>LEFT JOIN</code> tiene <strong>tutte le righe della tabella di sinistra</strong>. Dove non c'è un collegamento, le colonne dell'altra tabella sono <code>NULL</code>.</p>`
+    },
+    {
+      id: "senza-studente",
+      nome: `Solo i progetti senza studente`,
+      nota: `<code>WHERE s.id IS NULL</code>`,
+      frase: `Quali progetti non hanno uno studente? Premi <strong>▶</strong>.`,
+      sql: `SELECT p.id, p.titolo
+FROM Progetti AS p
+LEFT JOIN Studenti AS s ON p.studente_id = s.id
+WHERE s.id IS NULL;`,
+      ricorda: `
+        <p>Prima la <code>LEFT JOIN</code> tiene tutti i progetti, poi il <code>WHERE</code> sceglie quelli rimasti <strong>senza studente</strong>. Con una <code>INNER JOIN</code> il risultato sarebbe vuoto: quelle righe non ci sarebbero più.</p>`
+    },
+    {
+      id: "scambiate",
+      nome: `Scambio le tabelle`,
+      nota: `<code>Studenti LEFT JOIN Progetti</code>`,
+      frase: `Ora a sinistra ci sono gli studenti. Chi comparirà con dei <code>NULL</code>? Premi <strong>▶</strong>.`,
+      sql: `SELECT s.nome, s.cognome, p.titolo
+FROM Studenti AS s
+LEFT JOIN Progetti AS p ON p.studente_id = s.id;`,
+      ricorda: `
+        <p>Scambiando le tabelle cambia chi resta: ora ci sono <strong>tutti gli studenti</strong>, anche quelli senza progetti, e il progetto senza studente non compare.</p>`
+    },
+    {
+      id: "senza-progetti",
+      nome: `Gli studenti senza progetti`,
+      nota: `<code>WHERE p.id IS NULL</code>`,
+      frase: `Quali studenti non hanno nessun progetto? Premi <strong>▶</strong>.`,
+      sql: `SELECT s.nome, s.cognome
+FROM Studenti AS s
+LEFT JOIN Progetti AS p ON p.studente_id = s.id
+WHERE p.id IS NULL;`,
+      ricorda: `
+        <p>Per sapere chi <strong>non ha</strong> qualcosa: la tabella che interessa va a sinistra, poi si cercano i <code>NULL</code> nell'altra.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

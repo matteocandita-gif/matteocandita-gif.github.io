@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>WHERE e HAVING</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Filtrano tutti e due, ma in momenti diversi:</p>
+    <ul>
+      <li><code>WHERE</code> filtra le <strong>righe</strong>, <strong>prima</strong> del raggruppamento;</li>
+      <li><code>HAVING</code> filtra i <strong>gruppi</strong>, <strong>dopo</strong> il raggruppamento, e può usare <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>…</li>
+    </ul>
+    <p>Per scegliere: la condizione riguarda una singola riga (l'importo di una vendita) o il gruppo intero (quante vendite ha la categoria)?</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'alias in HAVING</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>In MySQL si può scrivere anche <code>HAVING NumeroVendite &gt;= 2</code>, con il nome dato nel <code>SELECT</code>. La forma con <code>COUNT(*)</code> funziona in tutti i DBMS.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "vendite",
+    concetti: [{ popup: "pop-1", testo: `WHERE e HAVING` }, { popup: "pop-2", testo: `L'alias in HAVING` }],
+    teoria: ["aggregate"], vedi: ["group-by.html", "query-completa.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `SELECT Categoria, COUNT(*) AS NumeroVendite, SUM(Importo) AS TotaleFatturato
+FROM Vendite
+GROUP BY Categoria
+HAVING COUNT(*) >= «@n:2»;`,
+      ricorda: `
+        <p><code>HAVING</code> controlla i <strong>gruppi già formati</strong>: se la condizione è falsa, tutto il gruppo viene scartato.</p>`
+    },
+    {
+      id: "where-count",
+      nome: `Un errore tipico`,
+      nota: `<code>WHERE COUNT(*) &gt;= 2</code>`,
+      frase: `La stessa condizione, ma nel <code>WHERE</code>. Guarda i numeri nei pallini: si può contare un gruppo prima di averlo formato? Premi <strong>▶</strong>.`,
+      sql: `SELECT Categoria, COUNT(*) AS NumeroVendite
+FROM Vendite
+WHERE COUNT(*) >= 2
+GROUP BY Categoria;`,
+      ricorda: `
+        <p>Il <code>WHERE</code> si esegue <strong>prima</strong> del <code>GROUP BY</code>: i gruppi non ci sono ancora, quindi non si possono contare. MySQL dà errore.</p>
+        <p>Una condizione su <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>… va sempre in <code>HAVING</code>.</p>`
+    },
+    {
+      id: "insieme",
+      nome: `Tutti e due`,
+      nota: `<code>WHERE</code> sulle vendite, <code>HAVING</code> sui gruppi`,
+      frase: `Prima si tolgono le vendite sotto i 200 euro, poi si contano. L'Arredamento resterà? Premi <strong>▶</strong>.`,
+      sql: `SELECT Categoria, COUNT(*) AS NumeroVendite, SUM(Importo) AS TotaleFatturato
+FROM Vendite
+WHERE Importo >= «@i:200»
+GROUP BY Categoria
+HAVING COUNT(*) >= «@n:2»;`,
+      ricorda: `
+        <p>Nella stessa query possono esserci tutti e due: il <code>WHERE</code> toglie le <strong>vendite</strong> sotto i 200 euro, l'<code>HAVING</code> toglie le <strong>categorie</strong> rimaste con meno di 2 vendite.</p>
+        <p>L'Arredamento aveva 2 vendite, ma una costa 150 euro: tolta quella, il gruppo non basta più.</p>`
+    },
+    {
+      id: "somma",
+      nome: `Sul totale`,
+      nota: `<code>HAVING SUM(Importo) &gt; 300</code>`,
+      frase: `Le categorie con un totale sopra i 300 euro. Premi <strong>▶</strong>.`,
+      sql: `SELECT Categoria, SUM(Importo) AS TotaleFatturato
+FROM Vendite
+GROUP BY Categoria
+HAVING SUM(Importo) > «@t:300»;`,
+      ricorda: `
+        <p>In <code>HAVING</code> va bene qualsiasi funzione di aggregazione, anche una che <strong>non è</strong> nel <code>SELECT</code>.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

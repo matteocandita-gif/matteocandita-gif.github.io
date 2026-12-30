@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le funzioni di aggregazione</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Una <strong>funzione di aggregazione</strong> prende tanti valori e ne restituisce uno solo.</p>
+    <ul>
+      <li><code>COUNT(*)</code>: quante righe; <code>COUNT(colonna)</code>: quanti valori non <code>NULL</code></li>
+      <li><code>SUM(colonna)</code>: la somma; <code>AVG(colonna)</code>: la media</li>
+      <li><code>MIN(colonna)</code> e <code>MAX(colonna)</code>: il minimo e il massimo (anche di testi e date)</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>I NULL nelle funzioni di aggregazione</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Le funzioni <strong>ignorano i <code>NULL</code></strong>, tranne <code>COUNT(*)</code> che conta le righe.</p>
+    <p>Per questo la media dei salari si divide per 3 e non per 4: Giulia non ha un salario registrato, e non vale come zero.</p>
+    <p>In phpMyAdmin la media compare con più decimali (30000.0000): qui gli zeri finali sono tolti.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "azienda",
+    concetti: [{ popup: "pop-1", testo: `Le cinque funzioni` }, { popup: "pop-2", testo: `E i NULL?` }],
+    teoria: ["aggregate"], vedi: ["group-by.html", "having.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `SELECT COUNT(*) AS TotDipendenti, COUNT(Salario) AS DipConSalario
+FROM Impiegati;`,
+      ricorda: `
+        <p>Senza <code>GROUP BY</code> tutta la tabella è <strong>un unico gruppo</strong>: il risultato ha una riga sola.</p>
+        <p><code>COUNT(*)</code> conta le righe, <code>COUNT(Salario)</code> solo quelle in cui il salario c'è.</p>`
+    },
+    {
+      id: "somma-media",
+      nome: `Somma e media`,
+      nota: `<code>SUM</code> e <code>AVG</code>`,
+      frase: `Gli impiegati sono 4, ma di Giulia manca il salario. La media si divide per 4 o per 3? Premi <strong>▶</strong>.`,
+      sql: `SELECT SUM(Salario) AS SommaSalari, AVG(Salario) AS SalarioMedio
+FROM Impiegati;`,
+      ricorda: `
+        <p>Somma e media <strong>saltano</strong> i <code>NULL</code>: la media è 90000 / 3, non 90000 / 4.</p>`
+    },
+    {
+      id: "min-max",
+      nome: `Minimo e massimo`,
+      nota: `<code>MIN</code> e <code>MAX</code>`,
+      frase: `Due funzioni nella stessa query: quante righe avrà il risultato? Premi <strong>▶</strong>.`,
+      sql: `SELECT MIN(Salario) AS SalMinimo, MAX(Salario) AS SalMassimo
+FROM Impiegati;`,
+      ricorda: `
+        <p>In una query si possono usare <strong>più funzioni</strong> di aggregazione insieme: il risultato resta di una riga.</p>`
+    },
+    {
+      id: "nome-min",
+      nome: `Un errore tipico`,
+      nota: `<code>SELECT Nome, MIN(Salario)</code>`,
+      frase: `Chi ha il salario più basso? Proviamo a mettere <code>Nome</code> accanto a <code>MIN(Salario)</code>. Controlla se il nome è quello giusto. Premi <strong>▶</strong>.`,
+      sql: `SELECT Nome, MIN(Salario) AS SalMinimo
+FROM Impiegati;`,
+      ricorda: `
+        <p><code>Nome</code> ha un valore diverso per ogni riga, <code>MIN(Salario)</code> uno solo per tutta la tabella: metterli insieme <strong>non dice chi ha il salario minimo</strong>.</p>
+        <p>Per saperlo, di solito si ordina: <code>SELECT Nome, Salario FROM Impiegati WHERE Salario IS NOT NULL ORDER BY Salario LIMIT 1</code>.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

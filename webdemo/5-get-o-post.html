@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5 · GET o POST? — Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <p class="occhiello"><span class="etichetta-scheda">Tappa di sintesi</span></p>
+  <h1>GET o POST?</h1>
+  <p class="domanda">Lo stesso form con i due metodi: che cosa cambia, e quando usare l'uno o l'altro.</p>
+
+  <!-- ===== 1. Lo stesso form, due metodi ===== -->
+  <section class="sezione-scheda" id="confronto">
+    <h2>Lo stesso form, due metodi</h2>
+    <p class="guida-scheda">Scrivi nel form: le due colonne si aggiornano mentre scrivi. In rosso i dati che <strong>si vedono</strong> più del dovuto.</p>
+
+    <form class="form-confronto con-stile" id="form-confronto" autocomplete="off">
+      <label for="c-nome">Nome</label>
+      <input type="text" id="c-nome" name="nome" value="Luca" maxlength="30">
+      <label for="c-classe">Classe</label>
+      <input type="text" id="c-classe" name="classe" value="4A" maxlength="10">
+      <label for="c-password">Password</label>
+      <input type="text" id="c-password" name="password" value="segreta123" maxlength="30">
+      <small class="nota-password">(qui la password è visibile apposta, per seguirla)</small>
+    </form>
+
+    <div class="confronto-metodi">
+      <article class="colonna-metodo" data-metodo="get">
+        <h3><span class="badge-metodo">GET</span> <code>method="get"</code></h3>
+        <p class="riga-titolo">Barra dell'indirizzo</p>
+        <div class="barra-mini"><span class="punti-mini"><i></i><i></i><i></i></span><span class="testo-barra" data-campo="barra"></span></div>
+        <p class="riga-titolo">Richiesta HTTP</p>
+        <pre class="richiesta-mini" data-campo="richiesta"></pre>
+        <p class="riga-titolo">Cronologia del browser</p>
+        <div class="cronologia-mini"><span class="orologio" aria-hidden="true">⟲</span><span data-campo="cronologia"></span></div>
+        <p class="riga-titolo">Che cosa trova PHP</p>
+        <pre class="riceve" data-campo="php"></pre>
+      </article>
+
+      <article class="colonna-metodo" data-metodo="post">
+        <h3><span class="badge-metodo">POST</span> <code>method="post"</code></h3>
+        <p class="riga-titolo">Barra dell'indirizzo</p>
+        <div class="barra-mini"><span class="punti-mini"><i></i><i></i><i></i></span><span class="testo-barra" data-campo="barra"></span></div>
+        <p class="riga-titolo">Richiesta HTTP</p>
+        <pre class="richiesta-mini" data-campo="richiesta"></pre>
+        <p class="riga-titolo">Cronologia del browser</p>
+        <div class="cronologia-mini"><span class="orologio" aria-hidden="true">⟲</span><span data-campo="cronologia"></span></div>
+        <p class="riga-titolo">Che cosa trova PHP</p>
+        <pre class="riceve" data-campo="php"></pre>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== 2. La regola pratica ===== -->
+  <section class="sezione-scheda" id="regola">
+    <h2>La regola pratica</h2>
+    <p class="regola-grande"><strong>GET per chiedere, POST per inviare.</strong><br>
+      GET quando si <em>legge</em> o si <em>cerca</em> qualcosa; POST quando si <em>manda</em> qualcosa da salvare o da proteggere.</p>
+
+    <div class="tabella-scorrevole">
+      <table class="tabella-attributi tabella-metodi">
+        <thead><tr><th></th><th>GET</th><th>POST</th></tr></thead>
+        <tbody>
+          <tr><td>Dove viaggiano i dati</td><td>nell'indirizzo, dopo il <code>?</code></td><td>nel corpo della richiesta</td></tr>
+          <tr><td>Si vedono nella barra</td><td>sì</td><td>no</td></tr>
+          <tr><td>Restano nella cronologia</td><td>sì</td><td>no</td></tr>
+          <tr><td>Si possono condividere come link o salvare nei preferiti</td><td>sì</td><td>no</td></tr>
+          <tr><td>Se ricarico la pagina</td><td>la richiesta si ripete senza domande</td><td>il browser chiede di confermare il reinvio</td></tr>
+          <tr><td>Quantità di dati</td><td>poca: gli indirizzi hanno una lunghezza massima</td><td>anche testi lunghi e file</td></tr>
+          <tr><td>Password e dati personali</td><td>mai</td><td>sì, sempre insieme a HTTPS</td></tr>
+          <tr><td>Uso tipico</td><td>ricerche, filtri, pagine di risultati</td><td>login, iscrizioni, commenti, ordini, pagamenti</td></tr>
+          <tr><td>In PHP</td><td><code>$_GET["…"]</code></td><td><code>$_POST["…"]</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== 3. Tocca a te ===== -->
+  <section class="sezione-scheda" id="quiz">
+    <div class="quiz-testa">
+      <h2>Tocca a te</h2>
+      <p class="punteggio" id="punteggio" aria-live="polite"></p>
+    </div>
+    <p class="guida-scheda">Per ogni situazione scegli il metodo giusto: la spiegazione compare subito.</p>
+    <div class="quiz-elenco" id="quiz-elenco"></div>
+    <p class="quiz-fine" id="quiz-fine" hidden>
+      <span id="quiz-esito"></span>
+      <button type="button" class="bottone" id="quiz-ricomincia">↺ Ricomincia</button>
+    </p>
+  </section>
+
+  <!-- ===== Prova dal vivo ===== -->
+  <section class="dal-vivo">
+    <span class="dal-vivo-etichetta">Prova dal vivo</span>
+    <p>Premi <kbd>F12</kbd> → scheda <strong>Rete</strong> e confronta due siti reali: fai una <strong>ricerca</strong> (la richiesta è GET, i dati sono nell'indirizzo) e poi apri la pagina di <strong>accesso</strong> di un servizio che usi e osserva il suo form con <kbd>Ctrl</kbd>+<kbd>U</kbd>: troverai <code>method="post"</code>. Non serve inserire le tue credenziali: basta guardare.</p>
+  </section>
+</main>
+
+<footer class="piede">
+  <nav class="testata-interno" aria-label="Teoria e prossima tappa">
+    <a class="piede-teoria" data-teoria="http-metodi">
+      <small>Teoria</small>
+      <span class="titolo-teoria"></span>
+    </a>
+    <a class="piede-prossima" id="prossima">
+      <small>Prossima tappa</small>
+      <span class="titolo-tappa"></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script>
+  /* =====================================================
+     1. CONFRONTO AFFIANCATO (si aggiorna mentre si scrive)
+     ===================================================== */
+  const form = document.getElementById("form-confronto");
+
+  // Scrive un testo in un elemento, evidenziando in rosso la parte "password=…"
+  function scriviConPassword(el, testo) {
+    el.replaceChildren();
+    const i = testo.search(/password=[^&\s]*/);
+    if (i < 0) { el.textContent = testo; return; }
+    const pezzo = testo.match(/password=[^&\s]*/)[0];
+    const mark = document.createElement("mark");
+    mark.textContent = pezzo;
+    el.append(testo.slice(0, i), mark, testo.slice(i + pezzo.length));
+  }
+
+  function aggiornaConfronto() {
+    const dati = Array.from(new FormData(form));
+    const query = new URLSearchParams(dati).toString();
+    const arrayPhp = nome => dati.map(([k, v]) => nome + '["' + k + '"]  →  "' + v + '"').join("\n");
+
+    const colonne = {
+      get: {
+        barra: "www.scuola.it/saluta.php?" + query,
+        richiesta: "GET /saluta.php?" + query + " HTTP/1.1\nHost: www.scuola.it\n\n(nessun corpo)",
+        cronologia: "www.scuola.it/saluta.php?" + query,
+        php: arrayPhp("$_GET")
+      },
+      post: {
+        barra: "www.scuola.it/saluta.php",
+        richiesta: "POST /saluta.php HTTP/1.1\nHost: www.scuola.it\nContent-Type: application/x-www-form-urlencoded\n\n" + query,
+        cronologia: "www.scuola.it/saluta.php",
+        php: arrayPhp("$_POST")
+      }
+    };
+
+    Object.keys(colonne).forEach(function (metodo) {
+      const col = document.querySelector('.colonna-metodo[data-metodo="' + metodo + '"]');
+      Object.keys(colonne[metodo]).forEach(function (campo) {
+        const el = col.querySelector('[data-campo="' + campo + '"]');
+        if (campo === "php") el.textContent = colonne[metodo][campo];
+        else scriviConPassword(el, colonne[metodo][campo]);
+      });
+    });
+  }
+  form.addEventListener("input", aggiornaConfronto);
+  form.addEventListener("submit", e => e.preventDefault());
+  aggiornaConfronto();
+
+  /* =====================================================
+     3. IL QUIZ
+     Per cambiare o aggiungere situazioni basta modificare questo elenco.
+     ===================================================== */
+  const SITUAZIONI = [
+    { testo: "Cerchi «protocollo HTTP» su un motore di ricerca.", giusta: "GET",
+      perche: "Stai chiedendo di <em>leggere</em> dei risultati. Con GET la ricerca sta nel link: puoi salvarla o condividerla (<code>?q=protocollo+HTTP</code>)." },
+    { testo: "Accedi al registro elettronico con nome utente e password.", giusta: "POST",
+      perche: "C'è una password: con GET finirebbe nella barra, nella cronologia e nei link. Serve POST, insieme a HTTPS." },
+    { testo: "In un negozio online filtri le scarpe: taglia 42, colore rosso.", giusta: "GET",
+      perche: "È una ricerca: nessun dato da salvare. Con i filtri nell'indirizzo puoi mandare il link a un amico e lui vedrà gli stessi risultati." },
+    { testo: "Ti iscrivi a un corso inserendo nome, cognome, e-mail e data di nascita.", giusta: "POST",
+      perche: "Invii dati personali che il sito deve salvare: non devono restare nella barra o nella cronologia." },
+    { testo: "Nei risultati di una ricerca passi a «pagina 2 di 10».", giusta: "GET",
+      perche: "Chiedi solo di vedere un'altra parte dei risultati: <code>?pagina=2</code>. Ricaricare o condividere il link non crea problemi." },
+    { testo: "Scrivi un commento sotto un articolo e lo pubblichi.", giusta: "POST",
+      perche: "Invii un testo, anche lungo, da salvare. E se ricarichi la pagina il browser chiede conferma, così il commento non viene pubblicato due volte per sbaglio." },
+    { testo: "Vuoi mandare alla classe un link con una ricerca già impostata sul sito della biblioteca.", giusta: "GET",
+      perche: "Solo con GET i dati della ricerca stanno <strong>dentro il link</strong>: chi lo apre vede subito gli stessi risultati." },
+    { testo: "Paghi un ordine online con la carta.", giusta: "POST",
+      perche: "Dati sensibili e un'operazione che <strong>non deve ripetersi</strong> per sbaglio ricaricando la pagina: POST, sempre con HTTPS." }
+  ];
+
+  const elenco = document.getElementById("quiz-elenco");
+  const punteggio = document.getElementById("punteggio");
+  let giuste = 0, date = 0;
+
+  function aggiornaPunteggio() {
+    punteggio.textContent = "Risposte giuste: " + giuste + " su " + date + " (in tutto " + SITUAZIONI.length + ")";
+    const fine = document.getElementById("quiz-fine");
+    fine.hidden = date < SITUAZIONI.length;
+    // quiz completato: la tappa conta come "vista" nella mappa del percorso
+    if (date === SITUAZIONI.length && typeof segnaVisita === "function") segnaVisita();
+    document.getElementById("quiz-esito").textContent =
+      giuste === SITUAZIONI.length ? "Perfetto: tutte giuste!" :
+      giuste >= SITUAZIONI.length - 2 ? "Ottimo lavoro! Rileggi le spiegazioni di quelle sbagliate." :
+      "Rileggi la regola pratica e riprova.";
+  }
+
+  function costruisciQuiz() {
+    elenco.replaceChildren();
+    giuste = 0; date = 0;
+    SITUAZIONI.forEach(function (s, i) {
+      const card = document.createElement("article");
+      card.className = "quiz-card";
+      card.innerHTML =
+        '<p class="quiz-domanda"><span class="quiz-numero">' + (i + 1) + '</span> ' + s.testo + '</p>' +
+        '<div class="quiz-scelte"><button type="button" data-risposta="GET">GET</button><button type="button" data-risposta="POST">POST</button></div>' +
+        '<p class="quiz-spiegazione" hidden></p>';
+      card.querySelectorAll("[data-risposta]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          const giusto = b.dataset.risposta === s.giusta;
+          card.querySelectorAll("[data-risposta]").forEach(x => {
+            x.disabled = true;
+            if (x.dataset.risposta === s.giusta) x.classList.add("corretta");
+          });
+          if (!giusto) b.classList.add("sbagliata");
+          card.classList.add(giusto ? "esito-giusto" : "esito-sbagliato");
+          const sp = card.querySelector(".quiz-spiegazione");
+          sp.innerHTML = "<strong>" + (giusto ? "Giusto!" : "Meglio " + s.giusta + ".") + "</strong> " + s.perche;
+          sp.hidden = false;
+          date++; if (giusto) giuste++;
+          aggiornaPunteggio();
+        });
+      });
+      elenco.appendChild(card);
+    });
+    aggiornaPunteggio();
+  }
+  document.getElementById("quiz-ricomincia").addEventListener("click", function () {
+    costruisciQuiz();
+    document.getElementById("quiz").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  costruisciQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stampa di un array</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-for">Le tre parti del <code>for</code> <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-indici">Indici, valori e <code>length</code> <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Stampa di un array</h1>
+  <p class="domanda">Come si scorrono tutti gli elementi di un array?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">stampa.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-vai-campo="nomi">
+          <strong>Cambia i nomi</strong>
+          <small>scrivili direttamente nel codice, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-prova="contrario">
+          <strong>Al contrario</strong>
+          <small>dall'ultima cella alla prima: <code>i--</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="errore">
+          <strong>Un errore tipico</strong>
+          <small><code>i &lt;= nomi.length</code> al posto di <code>i &lt; nomi.length</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="normale" id="scelta-ripristina" hidden>
+          <strong>Torna all'esempio di partenza</strong>
+          <small>i nomi e il codice iniziali</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="normale">
+      <p>Per visitare <strong>tutte</strong> le celle: <code>for (let i = 0; i &lt; nomi.length; i++)</code>. <code>i</code> parte da 0 e arriva fino a <code>nomi.length - 1</code>, l'ultimo indice.</p>
+      <p><code>console.log</code> è <strong>dentro</strong> il ciclo: si esegue a ogni giro e stampa una riga per ogni elemento. Nella Somma, invece, si stampa una volta sola, dopo il ciclo.</p>
+    </div>
+    <div data-variante="contrario">
+      <p>Per scorrere l'array <strong>dall'ultima cella alla prima</strong>: <code>i</code> parte da <code>nomi.length - 1</code> (l'ultimo indice, non <code>length</code>), la condizione è <code>i &gt;= 0</code> e <code>i</code> diminuisce con <code>i--</code>.</p>
+      <p>Il ciclo finisce quando <code>i</code> vale <strong>-1</strong>: una cella "prima della prima".</p>
+    </div>
+    <div data-variante="errore">
+      <p>Con <code>&lt;=</code> il ciclo fa <strong>un giro in più</strong> e legge una cella che non esiste: vale <code>undefined</code>, e <code>console.log</code> stampa proprio <code>undefined</code>.</p>
+      <p>Il programma <strong>non si ferma</strong> e non dà errori: lo sbaglio si vede solo guardando bene l'output. Nella condizione ci vuole <code>&lt;</code>.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap6-stampa"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap6-somma.html"></a>
+      <a data-esempio="cap6-popolamento.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-for">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le tre parti del <code>for</code></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <pre>for (let i = 0; i &lt; nomi.length; i++) { … }</pre>
+    <dl class="tre-parti">
+      <dt>let i = 0</dt><dd><strong>Inizializzazione</strong>: si esegue una sola volta, all'inizio.</dd>
+      <dt>i &lt; nomi.length</dt><dd><strong>Condizione</strong>: si controlla <strong>prima di ogni giro</strong>. Se è vera si esegue il corpo, se è falsa il ciclo finisce.</dd>
+      <dt>i++</dt><dd><strong>Incremento</strong>: si esegue <strong>dopo ogni giro</strong>, poi si torna alla condizione.</dd>
+    </dl>
+    <p>L'ordine quindi è: inizializzazione → condizione → corpo → incremento → condizione → corpo → … → condizione falsa → fine.</p>
+    <p>Con un array di 4 elementi la condizione si controlla <strong>5 volte</strong>: 4 volte è vera, l'ultima è falsa.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-indici">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Indici, valori e <code>length</code></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li>Ogni cella ha un <strong>indice</strong>, che parte da <strong>0</strong>: in un array di 4 elementi gli indici sono 0, 1, 2, 3.</li>
+      <li><code>nomi[i]</code> è il <strong>valore</strong> nella cella di indice <code>i</code>: con <code>i</code> che vale 2, <code>nomi[i]</code> è <code>nomi[2]</code>.</li>
+      <li><code>nomi.length</code> è il <strong>numero di elementi</strong> (4), non l'ultimo indice: l'ultimo indice è <code>nomi.length - 1</code> (3).</li>
+      <li>Leggere una cella che non esiste (per esempio <code>nomi[4]</code>) non dà errore: si ottiene <code>undefined</code>.</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Qui compaiono le variabili che esistono <strong>in quel momento</strong>. Ogni variabile è un <strong>contenitore</strong> con un nome: dentro c'è il suo valore. In <span style="background:var(--cambiato);padding:0 4px">giallo</span> quella appena creata o cambiata, con il valore che c'era prima.</p>
+    <p>Un array è una <strong>fila di contenitori</strong> con lo stesso nome: sopra ogni cella c'è il suo <strong>indice</strong> (da 0). L'etichetta blu <code>i = …</code> indica la cella a cui punta <code>i</code>; quando la condizione usa <code>nomi.length</code>, sotto le celle compare quanto vale.</p>
+    <p>I valori tra virgolette, come <code>"Marco"</code>, sono <strong>testi</strong> (stringhe). Nella console le virgolette non compaiono.</p>
+    <h3>Perché alla fine <code>i</code> sparisce?</h3>
+    <p><code>i</code> è dichiarata con <code>let</code> nella prima parte del <code>for</code>: esiste <strong>solo dentro il ciclo</strong>. Dopo la <code>}</code> non esiste più.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     La funzione "programma" simula il ciclo e costruisce un passo
+     per ogni istruzione, così funzionano anche i nomi scritti dallo studente.
+     variante: "normale" | "contrario" (da nomi.length - 1 a 0) | "errore" (condizione con <=)
+     ===================================================== */
+  const NOMI_INIZIALI = ["Marco", "Mario", "Giovanni", "Luisa"];
+
+  function programma(nomi, variante, introduzione) {
+    const n = nomi.length;
+    const contrario = variante === "contrario";
+    const op = variante === "errore" ? "<=" : "<";
+    const testoCond = contrario ? "i >= 0" : "i " + op + " nomi.length";
+    const righe = [
+      "let nomi = [«@nomi:" + nomi.map(x => '"' + x + '"').join(", ") + "»];",   // i valori si possono cambiare
+      "",
+      contrario
+        ? "for («init:let i = nomi.length - 1»; «cond:i >= 0»; «inc:i--») {"
+        : "for («init:let i = 0»; «cond:" + testoCond + "»; «inc:i++») {",
+      "    console.log(«log:nomi[i]»);",
+      "}"
+    ];
+
+    const passi = [];
+    const vNomi = { nome: "nomi", valore: nomi };
+    const mem = i => (i === undefined ? [vNomi] : [vNomi, { nome: "i", valore: i }]);
+    const uscita = [];   // ciò che è stato stampato finora
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>, oppure <kbd>→</kbd> per eseguirlo un'istruzione alla volta. I nomi si possono cambiare direttamente nel codice.",
+      memoria: [], console: []
+    });
+    passi.push({
+      riga: 1,
+      didascalia: n === 0
+        ? "Si crea l'array <code>nomi</code> <strong>vuoto</strong>: <code>nomi.length</code> vale 0."
+        : "Si crea l'array <code>nomi</code> con " + n + (n === 1 ? " testo" : " testi") + ". Gli indici vanno da <strong>0</strong> a <strong>" +
+          (n - 1) + "</strong>: <code>nomi.length</code> vale " + n + ".",
+      memoria: [vNomi], cambiate: ["nomi"], console: []
+    });
+
+    let i;
+    if (contrario) {
+      i = n - 1;
+      passi.push({
+        riga: 3, frammento: "init", lunghezza: "nomi",
+        valuta: { su: "init", righe: [
+          { testo: "nomi.length - 1" },
+          { testo: "«" + n + "» - 1", nota: "nomi.length vale " + n },
+          { testo: String(i), nota: "→ va in i" }
+        ] },
+        didascalia: "Si parte dall'<strong>ultima</strong> cella: <code>i</code> vale <code>nomi.length - 1</code>, cioè <strong>" + i +
+                    "</strong> (l'ultimo indice, non " + n + "!).",
+        memoria: mem(i), cambiate: ["i"], console: []
+      });
+    } else {
+      i = 0;
+      passi.push({
+        riga: 3, frammento: "init",
+        didascalia: "Inizia il ciclo: <code>let i = 0</code> crea l'indice <code>i</code>. Questa parte si esegue <strong>una sola volta</strong>.",
+        memoria: mem(i), cambiate: ["i"], console: []
+      });
+    }
+
+    while (true) {
+      // condizione
+      const vera = contrario ? i >= 0 : (variante === "errore" ? i <= n : i < n);
+      const confronto = contrario ? i + " >= 0" : i + " " + op + " " + n;
+      let testo;
+      if (vera && i >= 0 && i < n) testo = "<code>" + confronto + "</code> è vero: si esegue il corpo del ciclo.";
+      else if (vera) testo = "<code>" + confronto + "</code> è ancora vero: si entra di nuovo nel ciclo… ma l'ultima cella è <code>nomi[" + (n - 1) + "]</code>!";
+      else if (contrario) testo = "<code>" + confronto + "</code> è falso: <code>i</code> è sceso sotto lo 0, il ciclo finisce.";
+      else testo = "<code>" + confronto + "</code> è falso: il ciclo finisce.";
+      passi.push({
+        riga: 3, frammento: "cond", lunghezza: contrario ? undefined : "nomi",
+        valuta: { su: "cond", esito: vera, righe: [
+          { testo: testoCond },
+          contrario
+            ? { testo: "«" + i + "» >= 0", nota: "i vale " + i }
+            : { testo: "«" + i + "» " + op + " «" + n + "»", nota: "i vale " + i + ", nomi.length vale " + n },
+          { testo: String(vera), nota: vera ? "vero: si entra nel ciclo" : "falso: il ciclo finisce" }
+        ] },
+        didascalia: testo,
+        memoria: mem(i), console: uscita.slice()
+      });
+      if (!vera) break;
+
+      // corpo: console.log(nomi[i])
+      const valore = nomi[i];
+      uscita.push(valore === undefined ? "undefined" : valore);
+      passi.push({
+        riga: 4, frammento: "log",
+        letta: { array: "nomi", indice: i },
+        valuta: { su: "log", esito: valore === undefined ? false : undefined, righe: [
+          { testo: "nomi[i]" },
+          { testo: "nomi[«" + i + "»]", nota: "i vale " + i },
+          valore === undefined
+            ? { testo: "undefined", nota: "la cella " + i + " non esiste" }
+            : { testo: '"' + valore + '"', nota: "il valore della cella " + i + " → va nella console" }
+        ] },
+        didascalia: valore === undefined
+          ? "<code>nomi[" + i + "]</code> non esiste: vale <code>undefined</code>, e <code>console.log</code> stampa proprio <strong>undefined</strong>. Il programma non si ferma!"
+          : "Si stampa <code>nomi[" + i + "]</code>, cioè <strong>" + valore + "</strong>: nella console compare una riga nuova.",
+        memoria: mem(i), console: uscita.slice()
+      });
+
+      // incremento (o decremento)
+      i = contrario ? i - 1 : i + 1;
+      passi.push({
+        riga: 3, frammento: "inc",
+        didascalia: contrario
+          ? "<code>i--</code>: <code>i</code> diminuisce di 1 e vale <strong>" + i + "</strong>. Si torna a controllare la condizione."
+          : "<code>i++</code>: <code>i</code> aumenta di 1 e vale <strong>" + i + "</strong>. Si torna a controllare la condizione.",
+        memoria: mem(i), cambiate: ["i"], console: uscita.slice()
+      });
+    }
+
+    const fine = {
+      normale: "Fine: il ciclo ha visitato tutte le celle, da <code>nomi[0]</code> a <code>nomi[" + (n - 1) + "]</code>, e ha stampato una riga per ciascuna. <code>i</code> non esiste più.",
+      contrario: "Fine: il ciclo ha visitato le celle al contrario, da <code>nomi[" + (n - 1) + "]</code> a <code>nomi[0]</code>. <code>i</code> non esiste più.",
+      errore: "Fine: nella console c'è una riga di troppo, <strong>undefined</strong>. <code>i</code> non esiste più."
+    };
+    passi.push({ didascalia: fine[variante], memoria: mem(), console: uscita.slice() });
+
+    return { nome: variante, righe: righe, passi: passi };
+  }
+
+  /* ---------- Avvio ---------- */
+  // lo stato attuale: i nomi e la variante (un cambio dei nomi nel codice mantiene la variante)
+  const stato = { nomi: NOMI_INIZIALI, variante: "normale" };
+  const ripristina = document.getElementById("scelta-ripristina");
+
+  function carica(frase) {
+    Esempio.carica(programma(stato.nomi, stato.variante, frase));
+    const diversi = stato.variante !== "normale" || stato.nomi.join("|") !== NOMI_INIZIALI.join("|");
+    ripristina.hidden = !diversi;
+  }
+
+  Esempio.avvia({
+    puntatori: { nomi: "i" },
+    // i nomi scritti nel campo del codice: se vanno bene si ricarica il programma, altrimenti si spiega l'errore
+    alCampo: function (nome, testo) {
+      const pezzi = testo.split(",").map(x => x.trim());
+      if (pezzi.length === 1 && pezzi[0] === "") pezzi.length = 0;            // array vuoto: va bene
+      if (pezzi.some(x => x === "")) return "C'è un elemento vuoto: controlla le virgole.";
+      const nomi = pezzi.map(x => x.replace(/^["'`]+|["'`]+$/g, "").replace(/["'`\\]/g, "").trim());
+      if (nomi.some(x => x === "")) return "C'è un testo vuoto: \"\" non è un nome.";
+      if (nomi.length > 6) return "Al massimo 6 nomi, così le celle entrano nello schermo.";
+      const lungo = nomi.find(x => x.length > 10);
+      if (lungo) return "«" + lungo + "» è troppo lungo: al massimo 10 lettere.";
+      stato.nomi = nomi;
+      carica("Hai cambiato i nomi: ora sono " + nomi.length + ". Premi <strong>▶</strong> e guarda la console.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      const frasi = {
+        contrario: "Ora il ciclo parte dall'<strong>ultima</strong> cella e torna indietro. Da quale valore parte <code>i</code>? Premi <strong>▶</strong>.",
+        errore: "La condizione ora è <code>i &lt;= nomi.length</code>. Guarda che cosa succede all'ultimo giro. Premi <strong>▶</strong>.",
+        normale: "Il programma è tornato quello di partenza. Premi <strong>▶ Riproduci</strong>."
+      };
+      stato.variante = prova;
+      if (prova === "normale") stato.nomi = NOMI_INIZIALI;
+      carica(frasi[prova]);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

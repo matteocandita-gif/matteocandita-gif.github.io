@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Popolamento con prompt</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-prompt"><code>prompt</code> e <code>Number</code> <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-push"><code>push</code> e <code>length</code> <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Popolamento con prompt</h1>
+  <p class="domanda">Come si riempie un array con i dati scritti dall'utente?</p>
+
+  <!-- ===== Palco: scena + comandi (+ prompt e menu di fine in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">popola.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-prova="rispondi">
+          <strong>Rispondi in modo diverso</strong>
+          <small>ricomincia: prova a scrivere una parola, a lasciare vuoto o a premere Annulla</small>
+        </button>
+        <button class="scelta" type="button" data-prova="senzaNumber">
+          <strong>Dimentica <code>Number()</code></strong>
+          <small>stesse risposte, ma senza conversione: che cosa finisce nell'array?</small>
+        </button>
+        <button class="scelta" type="button" data-vai-campo="N">
+          <strong>Cambia <code>N</code></strong>
+          <small>scrivi il nuovo valore nel codice, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-prova="normale" id="scelta-ripristina" hidden>
+          <strong>Torna all'esempio di partenza</strong>
+          <small>N = 3, il codice iniziale e nuove risposte</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata).
+       Possono comparire più blocchi insieme (es. "normale" + "annulla"). ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="normale">
+      <p><code>prompt</code> restituisce sempre un <strong>testo</strong>: per avere un numero serve <code>Number(...)</code>.</p>
+      <p><code>push</code> aggiunge un elemento <strong>in fondo</strong>: a ogni giro <code>lista.length</code> cresce di 1, da 0 fino a <code>N</code>.</p>
+      <p><code>n</code> è dichiarata dentro il ciclo: vive <strong>un solo giro</strong>. <code>lista</code>, dichiarata fuori, resta e raccoglie tutto.</p>
+    </div>
+    <div data-variante="senzaNumber">
+      <p>Senza <code>Number()</code> nell'array finiscono dei <strong>testi</strong> (<code>"7"</code>, <code>"3"</code>…): sembrano numeri, ma non lo sono.</p>
+      <p>Se poi li sommi, <code>+</code> li <strong>attacca</strong>: <code>"7" + "3"</code> dà <code>"73"</code>, non 10.</p>
+    </div>
+    <div data-variante="nan">
+      <p>Un testo che non è un numero (<code>"ciao"</code>, <code>"6,5"</code>) diventa <code>NaN</code>: il programma non si ferma, ma nell'array c'è un valore inutilizzabile.</p>
+    </div>
+    <div data-variante="annulla">
+      <p>Con <strong>Annulla</strong> <code>prompt</code> restituisce <code>null</code>, e <code>Number(null)</code> vale <strong>0</strong>: un numero che l'utente non ha mai scritto!</p>
+    </div>
+    <div data-variante="vuota">
+      <p>Con <strong>OK e il campo vuoto</strong> <code>prompt</code> restituisce <code>""</code>, e <code>Number("")</code> vale <strong>0</strong>.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap6-input"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap6-stampa.html"></a>
+      <a data-esempio="cap6-somma.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-prompt">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2><code>prompt</code> e <code>Number</code></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>prompt("Inserisci un numero")</code> apre una finestra con il messaggio e un campo, e <strong>aspetta</strong>: il programma si ferma finché l'utente non preme OK o Annulla.</p>
+    <dl class="tre-parti">
+      <dt>OK</dt><dd>restituisce quello che è stato scritto, <strong>sempre come testo</strong>: scrivendo 7 si ottiene <code>"7"</code>.</dd>
+      <dt>Annulla</dt><dd>restituisce <code>null</code>.</dd>
+    </dl>
+    <p><code>Number(...)</code> trasforma il testo in numero: <code>Number("7")</code> vale 7, <code>Number("6.5")</code> vale 6.5. Se il testo non è un numero il risultato è <code>NaN</code>.</p>
+    <p>Attenzione a due casi: <code>Number("")</code> e <code>Number(null)</code> valgono <strong>0</strong>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-push">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2><code>push</code> e <code>length</code></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>lista.push(n)</code> aggiunge il valore di <code>n</code> in una <strong>cella nuova, in fondo</strong> all'array. Non serve sapere l'indice: la cella nuova ha indice <code>lista.length</code> (prima del push).</p>
+    <p>Dopo ogni <code>push</code>, <code>lista.length</code> cresce di 1: si parte da un array vuoto (<code>length</code> 0) e si arriva a <code>N</code> elementi.</p>
+    <pre>let lista = [];      // length 0
+lista.push(7);       // [7]       length 1
+lista.push(3);       // [7, 3]    length 2</pre>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Qui compaiono le variabili che esistono <strong>in quel momento</strong>. Ogni variabile è un <strong>contenitore</strong> con un nome: dentro c'è il suo valore. In <span style="background:var(--cambiato);padding:0 4px">giallo</span> quella appena creata o cambiata.</p>
+    <p>L'array <code>lista</code> parte <strong>vuoto</strong> e a ogni <code>push</code> riceve una cella nuova in fondo.</p>
+    <h3>Perché <code>n</code> compare e sparisce a ogni giro?</h3>
+    <p><code>n</code> è dichiarata con <code>let</code> <strong>dentro</strong> il corpo del ciclo: esiste solo fino alla <code>}</code>. A ogni giro ne nasce una nuova. Anche <code>i</code>, dichiarata nel <code>for</code>, sparisce quando il ciclo finisce.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Il programma dipende dalle risposte date al prompt. Il numero dei passi
+     però non dipende dalle risposte: la funzione "programma" costruisce subito
+     TUTTI i passi (per i prompt ancora senza risposta usa un valore provvisorio)
+     e indica in "attesa" il primo prompt senza risposta: lì la simulazione si
+     ferma. Quando arriva la risposta, la pagina ricostruisce il programma e lo
+     passa a Esempio.estendi.
+     variante: "normale" | "senzaNumber" (let n = prompt(...) senza conversione)
+     ===================================================== */
+  const N_INIZIALE = 3;
+  const SUGGERITI = ["7", "3", "9", "1", "5", "8", "2", "6"];   // risposte automatiche (per la LIM)
+  const DOMANDA = "Inserisci un numero";
+
+  // come JavaScript scrive un array nella console
+  function comeArray(lista) {
+    return "[" + lista.map(v => typeof v === "string" ? '"' + v + '"' : String(v)).join(", ") + "]";
+  }
+
+  function programma(N, risposte, variante, introduzione) {
+    const senza = variante === "senzaNumber";
+    const righe = [
+      "let lista = [];",
+      "let N = «@N:" + N + "»;",   // N si può cambiare
+      "",
+      "for («init:let i = 0»; «cond:i < N»; «inc:i++») {",
+      senza ? '    let n = «prompt:prompt("' + DOMANDA + '")»;'
+            : '    let n = Number(«prompt:prompt("' + DOMANDA + '")»);',
+      "    «push:lista.push(n)»;",
+      "}",
+      "console.log(«log:lista»);"
+    ];
+
+    const passi = [];
+    const lista = [];
+    let attesa;      // indice del primo passo-prompt senza risposta (undefined = tutte date)
+    const etichette = new Set([variante]);
+    const mem = (i, n, conN) => {
+      const m = [{ nome: "lista", valore: lista.slice() }, { nome: "N", valore: N }];
+      if (i !== undefined) m.push({ nome: "i", valore: i });
+      if (conN) m.push({ nome: "n", valore: n });
+      return m;
+    };
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>: quando arriva il <code>prompt</code>, la simulazione si ferma ad aspettare la tua risposta. <code>N</code> si può cambiare nel codice.",
+      memoria: [], console: []
+    });
+    passi.push({
+      riga: 1,
+      didascalia: "Si crea l'array <code>lista</code> <strong>vuoto</strong>: per ora non ha nessuna cella.",
+      memoria: [{ nome: "lista", valore: [] }], cambiate: ["lista"], console: []
+    });
+    passi.push({
+      riga: 2,
+      didascalia: "<code>N</code> vale <strong>" + N + "</strong>: è il numero di valori che chiederemo all'utente.",
+      memoria: mem(), cambiate: ["N"], console: []
+    });
+    passi.push({
+      riga: 4, frammento: "init",
+      didascalia: "Inizia il ciclo: <code>let i = 0</code>. <code>i</code> conta i giri.",
+      memoria: mem(0), cambiate: ["i"], console: []
+    });
+
+    let i = 0;
+    while (true) {
+      // condizione
+      const vera = i < N;
+      passi.push({
+        riga: 4, frammento: "cond",
+        valuta: { su: "cond", esito: vera, righe: [
+          { testo: "i < N" },
+          { testo: "«" + i + "» < «" + N + "»", nota: "i vale " + i + ", N vale " + N },
+          { testo: String(vera), nota: vera ? "vero: si entra nel ciclo" : "falso: il ciclo finisce" }
+        ] },
+        didascalia: vera
+          ? "<code>" + i + " &lt; " + N + "</code> è vero: si esegue il corpo del ciclo."
+          : "<code>" + i + " &lt; " + N + "</code> è falso: il ciclo finisce. Sono stati chiesti " + N + " valori.",
+        memoria: mem(i), console: []
+      });
+      if (!vera) break;
+
+      // prompt: si ferma ad aspettare la risposta
+      const data = risposte[i];
+      if (data === undefined && attesa === undefined) attesa = passi.length;
+      // i passi dopo il primo prompt senza risposta usano un valore provvisorio:
+      // non si vedono finché non arriva la risposta vera
+      const r = data === undefined ? SUGGERITI[i % SUGGERITI.length] : data;
+      passi.push({
+        riga: 5, frammento: "prompt",
+        prompt: { messaggio: DOMANDA, suggerito: SUGGERITI[i % SUGGERITI.length], risposta: data },
+        didascalia: data === undefined
+          ? "<code>prompt</code> apre una finestra e <strong>aspetta</strong>: scrivi un valore e premi <strong>OK</strong> (oppure Annulla)."
+          : r === null
+            ? "<code>prompt</code> apre la finestra: è stato premuto <strong>Annulla</strong>."
+            : "<code>prompt</code> apre la finestra: è stato scritto <code>" + r + "</code> ed è stato premuto OK.",
+        memoria: mem(i), console: []
+      });
+
+      // conversione e assegnazione a n
+      const n = senza ? r : Number(r);
+      const testo = r === null ? "null" : '"' + r + '"';
+      let calcolo, didascalia;
+      if (senza) {
+        calcolo = [
+          { testo: 'prompt("' + DOMANDA + '")' },
+          { testo: testo, nota: (r === null ? "con Annulla: null" : "un testo, non un numero") + " → va in n" }
+        ];
+        didascalia = r === null
+          ? "Con Annulla in <code>n</code> finisce <code>null</code>."
+          : "Senza <code>Number</code>, in <code>n</code> finisce il <strong>testo</strong> <code>" + testo + "</code>, non un numero.";
+      } else {
+        let nota, spiega;
+        if (r === null) { nota = "Number(null) vale 0"; spiega = "Con Annulla <code>prompt</code> restituisce <code>null</code>, e <code>Number(null)</code> vale <strong>0</strong>: un numero che nessuno ha scritto!"; etichette.add("annulla"); }
+        else if (isNaN(n)) { nota = testo + " non è un numero"; spiega = "<code>" + testo + "</code> non si può trasformare in numero: <code>n</code> vale <strong>NaN</strong>. Il programma non si ferma."; etichette.add("nan"); }
+        else if (r.trim() === "") { nota = "un testo vuoto vale 0"; spiega = "OK con il campo vuoto: <code>prompt</code> restituisce <code>\"\"</code>, e <code>Number(\"\")</code> vale <strong>0</strong>."; etichette.add("vuota"); }
+        else { nota = "il testo diventa un numero"; spiega = "<code>Number</code> trasforma il testo <code>" + testo + "</code> nel numero <strong>" + n + "</strong>, che va nella nuova variabile <code>n</code>."; }
+        calcolo = [
+          { testo: 'Number(prompt("' + DOMANDA + '"))' },
+          { testo: "Number(«" + testo + "»)", nota: r === null ? "con Annulla prompt restituisce null" : "prompt restituisce sempre un testo" },
+          { testo: String(n), nota: nota + " → va in n" }
+        ];
+        didascalia = spiega;
+      }
+      passi.push({
+        riga: 5,
+        valuta: { su: "prompt", esito: typeof n === "number" && isNaN(n) ? false : undefined, righe: calcolo },
+        didascalia: didascalia,
+        memoria: mem(i, n, true), cambiate: ["n"], console: []
+      });
+
+      // push
+      lista.push(n);
+      passi.push({
+        riga: 6, frammento: "push",
+        letta: { array: "lista", indice: i },
+        didascalia: "<code>push</code> aggiunge il valore di <code>n</code> in una cella nuova, <strong>in fondo</strong> all'array.",
+        memoria: mem(i, n, true), cambiate: ["lista"], console: []
+      });
+
+      // incremento: n sparisce (vive un solo giro)
+      i++;
+      passi.push({
+        riga: 4, frammento: "inc",
+        didascalia: i === 1
+          ? "<code>i++</code>: <code>i</code> vale <strong>1</strong>. E <code>n</code> è sparita: è dichiarata dentro il ciclo, quindi vive <strong>un solo giro</strong> (al prossimo ne nasce una nuova)."
+          : "<code>i++</code>: <code>i</code> aumenta di 1 e vale <strong>" + i + "</strong>. Si torna a controllare la condizione.",
+        memoria: mem(i), cambiate: ["i"], console: []
+      });
+    }
+
+    const stampa = comeArray(lista);
+    passi.push({
+      riga: 8, frammento: "log",
+      didascalia: "Fuori dal ciclo <code>i</code> non esiste più. Si stampa l'array: <strong>" + stampa + "</strong>.",
+      memoria: mem(), console: [stampa]
+    });
+
+    return { nome: Array.from(etichette).join(" "), righe: righe, passi: passi, attesa: attesa };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { N: N_INIZIALE, risposte: [], variante: "normale" };
+  const ripristina = document.getElementById("scelta-ripristina");
+
+  function carica(frase) {
+    // le risposte già date si conservano anche se N diminuisce (tornano utili se N risale)
+    Esempio.carica(programma(stato.N, stato.risposte.slice(0, stato.N), stato.variante, frase));
+    ripristina.hidden = stato.variante === "normale" && stato.N === N_INIZIALE;
+  }
+
+  Esempio.avvia({
+    // la risposta al prompt: si allunga il programma fino al prossimo prompt (o alla fine)
+    alPrompt: function (risposta) {
+      stato.risposte = stato.risposte.slice(0, stato.N);
+      stato.risposte.push(risposta);
+      Esempio.estendi(programma(stato.N, stato.risposte, stato.variante));
+    },
+    // N scritto nel codice
+    alCampo: function (nome, testo) {
+      const t = testo.trim();
+      if (!/^\d+$/.test(t)) return "«" + testo + "»: N deve essere un numero intero (0, 1, 2…).";
+      const N = Number(t);
+      if (N > 8) return "Al massimo 8, così le celle entrano nello schermo (e non si risponde troppe volte).";
+      stato.N = N;
+      carica("Ora <code>N</code> vale " + N + ": il ciclo chiederà " + N + (N === 1 ? " valore" : " valori") +
+             ". Le risposte già date restano. Premi <strong>▶</strong>.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      let frase;
+      if (prova === "rispondi") {
+        stato.risposte = [];
+        Esempio.rispostaAutomatica(false);
+        frase = "Si ricomincia con risposte nuove. Prova a scrivere una <strong>parola</strong>, a lasciare il campo <strong>vuoto</strong> o a premere <strong>Annulla</strong>. Premi <strong>▶</strong>.";
+      } else if (prova === "senzaNumber") {
+        stato.variante = "senzaNumber";
+        frase = "Ora la riga 5 è <code>let n = prompt(...)</code>, senza <code>Number</code>. Le risposte sono le stesse di prima: guarda che cosa finisce nell'array. Premi <strong>▶</strong>.";
+      } else {
+        stato.variante = "normale"; stato.N = N_INIZIALE; stato.risposte = [];
+        frase = "Il programma è tornato quello di partenza. Premi <strong>▶ Riproduci</strong>.";
+      }
+      carica(frase);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

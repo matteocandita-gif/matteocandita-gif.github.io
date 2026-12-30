@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Funzione con return</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-parti">Parametri, argomenti, <code>return</code> <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-locali">Variabili locali <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Funzione con return</h1>
+  <p class="domanda">Come fa una funzione a restituire un risultato?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">perimetro.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-vai-campo="argomenti">
+          <strong>Cambia gli argomenti</strong>
+          <small>scrivili direttamente nella chiamata, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-prova="dueVolte">
+          <strong>Chiama due volte</strong>
+          <small><code>let p2 = perimetroRettangolo(2, 3);</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="fuori">
+          <strong>Usa <code>perimetro</code> fuori</strong>
+          <small><code>console.log(perimetro);</code> nel programma principale</small>
+        </button>
+        <button class="scelta" type="button" data-prova="normale" id="scelta-ripristina" hidden>
+          <strong>Torna all'esempio di partenza</strong>
+          <small>la chiamata <code>perimetroRettangolo(4, 5)</code></small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="normale">
+      <p>Definire una funzione non la esegue: parte solo quando viene <strong>chiamata</strong>. Gli <strong>argomenti</strong> della chiamata (4, 5) vanno nei <strong>parametri</strong> (<code>base</code>, <code>altezza</code>), nello stesso ordine.</p>
+      <p><code>return</code> restituisce il risultato e <strong>chiude</strong> la funzione: nel programma principale la chiamata vale quel risultato, e di solito lo si salva in una variabile (<code>let p = …</code>).</p>
+    </div>
+    <div data-variante="dueVolte">
+      <p>Ogni chiamata è <strong>indipendente</strong>: le variabili locali nascono da capo, con i nuovi argomenti, e spariscono al <code>return</code>. La stessa funzione si scrive una volta e si usa quante volte serve.</p>
+    </div>
+    <div data-variante="fuori">
+      <p>Le variabili create dentro una funzione sono <strong>locali</strong>: fuori non esistono. <code>console.log(perimetro)</code> nel programma principale dà un errore e il programma si ferma.</p>
+      <p>Per portare fuori un risultato si usa il <code>return</code>: il valore va nella variabile della chiamata (<code>p</code>).</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap8-funzioni"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap8-senza-return.html"></a>
+      <a data-esempio="cap8-guardia.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-parti">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Parametri, argomenti, <code>return</code></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <pre>function perimetroRettangolo(base, altezza) {   // parametri
+    let perimetro = (base + altezza) * 2;
+    return perimetro;                             // valore di ritorno
+}
+let p = perimetroRettangolo(4, 5);               // argomenti</pre>
+    <dl class="tre-parti">
+      <dt>parametri</dt><dd>i nomi tra parentesi nella <strong>definizione</strong>: sono variabili locali che ricevono i valori in ingresso.</dd>
+      <dt>argomenti</dt><dd>i valori tra parentesi nella <strong>chiamata</strong>: vanno nei parametri nello stesso ordine (4 → <code>base</code>, 5 → <code>altezza</code>).</dd>
+      <dt>return</dt><dd>restituisce il risultato e <strong>interrompe</strong> la funzione: il controllo torna al programma che l'ha chiamata.</dd>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-locali">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Variabili locali</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Le variabili create dentro una funzione (compresi i parametri) sono <strong>locali</strong>: esistono solo mentre la funzione è in esecuzione e si possono usare solo lì dentro.</p>
+    <p>Puoi immaginare la funzione come un <strong>buco nero</strong>: dall'esterno non si vede niente di quello che c'è dentro. L'unica cosa che esce è il valore del <code>return</code>.</p>
+    <p>Nella scena la funzione si esegue in una <strong>finestra viola</strong> che si apre alla chiamata: le variabili locali vivono solo lì dentro e spariscono quando la finestra si chiude, dopo il <code>return</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Ogni variabile è un <strong>contenitore</strong> con un nome: dentro c'è il suo valore. In <span style="background:var(--cambiato);padding:0 4px">giallo</span> quella appena creata o cambiata.</p>
+    <p>In alto ci sono le variabili del <strong>programma principale</strong>. Anche la funzione, una volta definita, ha un nome come una variabile: per questo compare lì, ma finché non viene chiamata non fa niente.</p>
+    <p>Durante la chiamata si apre la <strong>finestra della funzione</strong> (viola), con il codice della funzione e le sue variabili <strong>locali</strong>: i parametri (con l'etichetta "parametro") e le variabili create dentro. Al <code>return</code> mostra il valore restituito; poi la finestra si chiude e le variabili locali non esistono più.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Codice del libro (cap. 8, "Funzione con input e output").
+     variante: "normale" | "dueVolte" (seconda chiamata con 2, 3) | "fuori" (console.log(perimetro) → errore)
+     ===================================================== */
+  const ARGOMENTI_INIZIALI = [4, 5];
+  const FUNZIONE = { nome: "perimetroRettangolo", valore: { funzione: ["base", "altezza"] } };
+
+  function programma(args, variante, introduzione) {
+    const [a, b] = args;
+    // il codice della funzione, come appare nella finestra della funzione (con i frammenti)
+    const FUN = [
+      "function perimetroRettangolo(«params:base, altezza») {",
+      "    «calc:let perimetro = (base + altezza) * 2»;",
+      "    «ret:return perimetro»;",
+      "}"
+    ];
+    const righe = [
+      "function perimetroRettangolo(base, altezza) {",
+      "    let perimetro = (base + altezza) * 2;",
+      "    return perimetro;",
+      "}",
+      "",
+      "let p = perimetroRettangolo(«@argomenti:" + a + ", " + b + "»);"
+    ];
+    if (variante === "dueVolte") righe.push("let p2 = perimetroRettangolo(2, 3);");
+    righe.push("console.log(«log:p»);");
+    if (variante === "dueVolte") righe.push("console.log(«log2:p2»);");
+    if (variante === "fuori") righe.push("console.log(«err:perimetro»);");
+
+    const passi = [];
+    const principale = [FUNZIONE];          // variabili del programma principale
+    const uscita = [];
+    const mem = () => principale.slice();
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>, oppure <kbd>→</kbd> per eseguirlo un'istruzione alla volta. Gli argomenti della chiamata si possono cambiare nel codice.",
+      memoria: [], console: []
+    });
+    passi.push({
+      righe: [1, 2, 3, 4],
+      didascalia: "Righe 1-4: si <strong>definisce</strong> la funzione <code>perimetroRettangolo</code>. Per ora non si esegue niente: la funzione è solo stata creata.",
+      memoria: mem(), cambiate: ["perimetroRettangolo"], console: []
+    });
+
+    // Una chiamata completa: salto nella funzione, parametri, calcolo, return, ritorno alla riga
+    function chiamata(x, y, rigaChiamata, variabile, prima) {
+      const per = (x + y) * 2;
+      const testoChiamata = "perimetroRettangolo(" + x + ", " + y + ")";
+      passi.push({
+        riga: rigaChiamata,
+        didascalia: "Riga " + rigaChiamata + ": il programma principale <strong>chiama</strong> la funzione con gli argomenti " + x + " e " + y +
+                    ". La riga " + rigaChiamata + " resterà in attesa del risultato.",
+        memoria: mem(), console: uscita.slice()
+      });
+      // la finestra della funzione: codice, riga attiva, variabili locali
+      const titolo = "perimetroRettangolo(" + x + ", " + y + ")";
+      const finestra = (riga, frammento, variabili, cambiate, extra) => Object.assign({
+        titolo: titolo, righe: FUN, riga: riga, frammento: frammento, variabili: variabili,
+        cambiate: cambiate || [], ritorno: rigaChiamata, definizione: [1, 2, 3, 4] }, extra || {});
+      const par = [{ nome: "base", valore: x, parametro: true }, { nome: "altezza", valore: y, parametro: true }];
+      // la finestra si apre "vuota": prima si guarda il codice della funzione, poi arrivano i parametri
+      passi.push({
+        attesa: rigaChiamata,
+        chiamata: finestra(0, undefined, [], []),
+        didascalia: prima
+          ? "Si apre la <strong>finestra della funzione</strong>: qui dentro si eseguirà il codice di <code>perimetroRettangolo</code>. Le variabili locali, per ora, non ci sono."
+          : "Si apre di nuovo la finestra della funzione, <strong>vuota</strong>: le variabili locali della chiamata di prima non esistono più.",
+        memoria: mem(), console: uscita.slice()
+      });
+      passi.push({
+        attesa: rigaChiamata,
+        chiamata: finestra(1, "params", par, ["base", "altezza"]),
+        valuta: { elenco: true, righe: [
+          { testo: "base = «" + x + "»", nota: "primo argomento → primo parametro" },
+          { testo: "altezza = «" + y + "»", nota: "secondo argomento → secondo parametro" }
+        ] },
+        didascalia: prima
+          ? "Riga 1 della funzione: i parametri ricevono gli argomenti, nello stesso ordine. <code>base</code> vale " + x + ", <code>altezza</code> vale " + y + ". Sono variabili <strong>locali</strong>: esistono solo qui dentro."
+          : "I parametri ricevono i nuovi argomenti: le variabili locali <strong>nascono da capo</strong> (" + x + " e " + y + ").",
+        memoria: mem(), console: uscita.slice()
+      });
+      const tutte = par.concat([{ nome: "perimetro", valore: per }]);
+      passi.push({
+        attesa: rigaChiamata,
+        chiamata: finestra(2, "calc", tutte, ["perimetro"]),
+        valuta: { righe: [
+          { testo: "(base + altezza) * 2" },
+          { testo: "(«" + x + "» + «" + y + "») * 2", nota: "base vale " + x + ", altezza vale " + y },
+          { testo: "«" + (x + y) + "» * 2", nota: "prima la parentesi" },
+          { testo: String(per), nota: "→ va in perimetro" }
+        ] },
+        didascalia: "Nella funzione si calcola il perimetro: <code>(" + x + " + " + y + ") * 2</code> vale <strong>" + per + "</strong>, che va nella variabile locale <code>perimetro</code>.",
+        memoria: mem(), console: uscita.slice()
+      });
+      passi.push({
+        attesa: rigaChiamata,
+        chiamata: finestra(3, "ret", tutte, [], { restituisce: per }),
+        valuta: { righe: [
+          { testo: "return perimetro" },
+          { testo: "return «" + per + "»", nota: "perimetro vale " + per + " → si torna alla riga " + rigaChiamata }
+        ] },
+        didascalia: "<code>return</code> restituisce il valore di <code>perimetro</code>, cioè " + per + ", e la funzione <strong>finisce</strong>: si torna alla riga " + rigaChiamata + ".",
+        memoria: mem(), console: uscita.slice()
+      });
+      principale.push({ nome: variabile, valore: per });
+      passi.push({
+        riga: rigaChiamata,
+        valuta: { righe: [
+          { testo: testoChiamata },
+          { testo: String(per), nota: "il valore restituito → va in " + variabile }
+        ] },
+        didascalia: "La finestra si chiude e si torna alla riga " + rigaChiamata + ": la chiamata vale <strong>" + per + "</strong>, il valore restituito, che va in <code>" + variabile +
+                    "</code>. Le variabili locali (<code>base</code>, <code>altezza</code>, <code>perimetro</code>) non esistono più.",
+        memoria: mem(), cambiate: [variabile], console: uscita.slice()
+      });
+      return per;
+    }
+
+    const p = chiamata(a, b, 6, "p", true);
+    let riga = 7;
+    let p2;
+    if (variante === "dueVolte") { p2 = chiamata(2, 3, 7, "p2", false); riga = 8; }
+
+    // console.log(p)
+    uscita.push(String(p));
+    passi.push({
+      riga: riga, frammento: "log",
+      valuta: { su: "log", righe: [{ testo: "p" }, { testo: String(p), nota: "p vale " + p + " → va nella console" }] },
+      didascalia: "Si stampa il valore di <code>p</code>: <strong>" + p + "</strong>.",
+      memoria: mem(), console: uscita.slice()
+    });
+    if (variante === "dueVolte") {
+      uscita.push(String(p2));
+      passi.push({
+        riga: riga + 1, frammento: "log2",
+        valuta: { su: "log2", righe: [{ testo: "p2" }, { testo: String(p2), nota: "p2 vale " + p2 + " → va nella console" }] },
+        didascalia: "Si stampa il valore di <code>p2</code>: <strong>" + p2 + "</strong>. Stessa funzione, argomenti diversi, risultato diverso.",
+        memoria: mem(), console: uscita.slice()
+      });
+    }
+    if (variante === "fuori") {
+      uscita.push({ errore: "Uncaught ReferenceError: perimetro is not defined" });
+      passi.push({
+        riga: riga + 1, frammento: "err",
+        valuta: { su: "err", esito: false, righe: [
+          { testo: "perimetro" },
+          { testo: "errore", nota: "perimetro era locale: qui fuori non esiste" }
+        ] },
+        didascalia: "<code>perimetro</code> esisteva solo dentro la funzione: nel programma principale <strong>non esiste</strong>. JavaScript segnala un errore (<em>ReferenceError</em>) e il programma si ferma.",
+        memoria: mem(), console: uscita.slice()
+      });
+    }
+
+    return { nome: variante, righe: righe, passi: passi };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { args: ARGOMENTI_INIZIALI, variante: "normale" };
+  const ripristina = document.getElementById("scelta-ripristina");
+
+  function carica(frase) {
+    Esempio.carica(programma(stato.args, stato.variante, frase));
+    ripristina.hidden = stato.variante === "normale" && stato.args.join() === ARGOMENTI_INIZIALI.join();
+  }
+
+  Esempio.avvia({
+    // gli argomenti scritti nella chiamata: due numeri separati da virgola
+    alCampo: function (nome, testo) {
+      const pezzi = testo.split(",").map(x => x.trim());
+      if (pezzi.length !== 2 || pezzi.some(x => x === "")) return "La funzione ha due parametri: servono due argomenti, separati da una virgola (es. 4, 5).";
+      const valori = pezzi.map(Number);
+      const sbagliato = pezzi.find((x, k) => isNaN(valori[k]));
+      if (sbagliato !== undefined) return "«" + sbagliato + "» non è un numero: base e altezza sono misure (per i decimali si usa il punto).";
+      if (valori.some(v => Math.abs(v) > 9999)) return "Usa numeri più piccoli (fino a 9999), così il calcolo resta leggibile.";
+      stato.args = valori;
+      carica("Hai cambiato gli argomenti: ora la chiamata è <code>perimetroRettangolo(" + valori.join(", ") + ")</code>. Quanto varrà <code>p</code>? Premi <strong>▶</strong>.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      const frasi = {
+        dueVolte: "Ora la funzione viene chiamata <strong>due volte</strong>, con argomenti diversi. Guarda il riquadro viola alla seconda chiamata. Premi <strong>▶</strong>.",
+        fuori: "Alla fine il programma principale prova a stampare <code>perimetro</code>, una variabile della funzione. Che cosa succederà? Premi <strong>▶</strong>.",
+        normale: "Il programma è tornato quello di partenza. Premi <strong>▶ Riproduci</strong>."
+      };
+      stato.variante = prova;
+      if (prova === "normale") stato.args = ARGOMENTI_INIZIALI;
+      carica(frasi[prova]);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

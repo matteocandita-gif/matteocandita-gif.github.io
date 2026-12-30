@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1 · La pagina statica — Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-livelli">Architettura a 2 livelli <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>La pagina statica</h1>
+  <p class="domanda">Cosa succede quando apri una pagina <code>.html</code>?</p>
+
+  <!-- ===== Scena animata ===== -->
+  <section class="scena" aria-label="Animazione: richiesta e risposta">
+
+    <!-- Il browser -->
+    <div class="attore" data-attore="browser">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Browser <small>(client)</small>
+        <button class="info" data-popup="pop-browser" aria-label="Cos'è il browser?">i</button>
+      </div>
+      <div class="finestra">
+        <div class="finestra-barra">
+          <span class="finestra-punti"><i></i><i></i><i></i></span>
+          <label class="indirizzo" data-evidenzia-se="invito=si">
+            <span class="indirizzo-fisso">www.scuola.it/</span>
+            <input id="percorso-file" type="text" value="orari.html" maxlength="40"
+                   spellcheck="false" autocomplete="off" placeholder="nome del file"
+                   aria-label="Pagina da richiedere al server www.scuola.it">
+          </label>
+          <button class="info" data-popup="pop-url" aria-label="Cos'è un indirizzo URL?">i</button>
+        </div>
+        <div class="finestra-contenuto">
+          <p class="stato-vuoto" data-se="browser=vuota">Pagina ancora vuota</p>
+          <p class="stato-attesa" data-se="browser=attesa">In attesa della risposta…</p>
+
+          <div class="resa compare" data-se="browser=index">
+            <h3>Istituto Scolastico</h3>
+            <p>Benvenuti nel sito della scuola.</p>
+            <p class="finti-link"><span>Orari</span><span>Contatti</span></p>
+          </div>
+          <div class="resa compare" data-se="browser=orari">
+            <h3>Orari delle lezioni</h3>
+            <p>Lunedì: 8:00 – 13:00</p>
+            <p>Martedì: 8:00 – 14:00</p>
+          </div>
+          <pre class="resa-testo compare" data-se="browser=css" data-testo="vista-testo"></pre>
+          <div class="resa-immagine compare" data-se="browser=png">
+            <svg viewBox="0 0 100 100" aria-label="Logo della scuola">
+              <rect x="6" y="6" width="88" height="88" rx="20" fill="#2159d6"/>
+              <path d="M28 34h44M28 50h44M28 66h28" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+            </svg>
+            <small>logo.png</small>
+          </div>
+          <div class="resa resa-errore compare" data-se="browser=errore">
+            <h3>404 – Pagina non trovata</h3>
+            <p>Il file richiesto non esiste su questo server.</p>
+          </div>
+
+          <p class="nota-resa" data-se="browser=index|orari">
+            Come fa il browser a disegnarla?
+            <button class="info" data-popup="pop-rendering" aria-label="Come il browser disegna la pagina">i</button>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- La rete -->
+    <div class="rete">
+      <div class="corsia" data-corsia="richiesta" data-tipo="richiesta" data-verso="avanti">
+        <span class="corsia-etichetta">richiesta <span class="freccia-testo">→</span></span>
+      </div>
+      <span class="rete-nome">Internet</span>
+      <div class="corsia" data-corsia="risposta" data-tipo="risposta" data-verso="indietro">
+        <span class="corsia-etichetta"><span class="freccia-testo">←</span> risposta</span>
+      </div>
+    </div>
+
+    <!-- Il web server -->
+    <div class="attore" data-attore="server">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Web server <small>(Apache)</small>
+        <button class="info" data-popup="pop-server" aria-label="Cos'è il web server?">i</button>
+      </div>
+      <div class="macchina">
+        <div class="macchina-barra">cartella del sito: htdocs/</div>
+        <ul class="cartella">
+          <li data-evidenzia-se="file=index.html"><button class="file-link" data-file="index.html">index.html</button></li>
+          <li data-evidenzia-se="file=orari.html"><button class="file-link" data-file="orari.html">orari.html</button></li>
+          <li data-evidenzia-se="file=stile.css"><button class="file-link" data-file="stile.css">stile.css</button></li>
+          <li data-evidenzia-se="file=logo.png"><button class="file-link" data-file="logo.png">logo.png</button></li>
+          <li class="esito-ricerca errore" data-se="file=mancante" data-testo="cercato"></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pacchetto" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Da ricordare (compare alla fine) ===== -->
+  <aside class="da-ricordare" data-se="finale=si">
+    <h2>Da ricordare <span class="caso" data-caso></span></h2>
+    <p data-se="ricorda=statica">In una pagina statica il server <strong>non elabora niente</strong>: cerca il file e lo spedisce così com'è. Chiunque la apra riceve esattamente lo stesso contenuto.</p>
+    <p data-se="ricorda=predefinito">Se l'indirizzo non indica un file, il server invia il <strong>file predefinito</strong> della cartella: di solito <code>index.html</code>. Ecco perché la pagina principale di un sito si chiama così.</p>
+    <p data-se="ricorda=tipo">Il server non spedisce solo pagine: ogni risposta dichiara il <strong>tipo di contenuto</strong> e il browser si comporta di conseguenza (disegna l'HTML, mostra le immagini, ecc.).</p>
+    <p data-se="ricorda=errore">Anche un errore è una risposta: il server risponde sempre, con un <strong>codice di stato</strong> che dice com'è andata. I nomi dei file vanno scritti esatti, maiuscole comprese.</p>
+  </aside>
+
+  <!-- Riapre il menu con le scelte (compare dopo la prima chiusura) -->
+  <button class="bottone altri-casi" id="btn-altri-casi" type="button" hidden>Prova con casi diversi…</button>
+
+  <!-- ===== Dietro le quinte (secondo livello, chiuso all'inizio) ===== -->
+  <details class="dettaglio compare" data-dopo-la-fine hidden>
+    <summary><strong>Dietro le quinte</strong> · il testo esatto dei messaggi HTTP</summary>
+    <div class="dettaglio-corpo">
+      <p class="dettaglio-intro">
+        Browser e server si scambiano semplice testo, fatto così.
+        <button class="info" data-popup="pop-http" aria-label="Cos'è HTTP?">i</button>
+      </p>
+      <div class="messaggi">
+        <article class="messaggio" data-tipo="richiesta" data-evidenzia-se="richiesta=attiva">
+          <div class="messaggio-testa">
+            <h3>Richiesta HTTP</h3>
+            <span class="verso">browser → server</span>
+            <button class="info" data-popup="pop-richiesta" aria-label="Com'è fatta una richiesta?">i</button>
+          </div>
+          <p class="segnaposto" data-se="richiesta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="richiesta=attiva|vista">
+            <div class="http-parte">
+              <span class="http-nome">riga di richiesta</span>
+              <pre data-testo="riga"></pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">intestazioni</span>
+              <pre>Host: www.scuola.it</pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="messaggio" data-tipo="risposta" data-evidenzia-se="risposta=attiva">
+          <div class="messaggio-testa">
+            <h3>Risposta HTTP</h3>
+            <span class="verso">server → browser</span>
+            <button class="info" data-popup="pop-risposta" aria-label="Com'è fatta una risposta?">i</button>
+          </div>
+          <p class="segnaposto" data-se="risposta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="risposta=attiva|vista">
+            <div class="http-parte">
+              <span class="http-nome">riga di stato</span>
+              <pre data-testo="stato"></pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">intestazioni</span>
+              <pre data-testo="tipo"></pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">corpo</span>
+              <pre data-testo="corpo"></pre>
+            </div>
+          </div>
+          <p class="nota" data-se="risposta=attiva|vista esito=ok">
+            Il corpo è <strong>identico</strong> al file sul server: cliccalo nella cartella per confrontarlo.
+          </p>
+        </article>
+      </div>
+    </div>
+  </details>
+
+  <!-- ===== Prova dal vivo ===== -->
+  <section class="dal-vivo compare" data-dopo-la-fine hidden>
+    <span class="dal-vivo-etichetta">Prova dal vivo</span>
+    <p>Anche questa pagina è arrivata così. Premi <kbd>F12</kbd>, apri la scheda <strong>Rete</strong> (<em>Network</em>) e ricarica: vedrai la richiesta per <code>1-statica.html</code> e poi, una per una, quelle per il foglio di stile e gli script.</p>
+  </section>
+</main>
+
+<!-- ===== Piè di pagina: teoria e prossima tappa ===== -->
+<footer class="piede">
+  <nav class="testata-interno" aria-label="Teoria e prossima tappa">
+    <a class="piede-teoria" data-teoria="client-server">
+      <small>Teoria</small>
+      <span class="titolo-teoria"></span>
+    </a>
+    <a class="piede-prossima" id="prossima">
+      <small>Prossima tappa</small>
+      <span class="titolo-tappa"></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</footer>
+
+<!-- ===== Menu di fine simulazione ===== -->
+<div class="fine" id="fine" role="dialog" aria-modal="true" aria-labelledby="fine-titolo" hidden>
+  <div class="fine-scheda">
+    <div class="fine-testa">
+      <h2 id="fine-titolo">
+        <span data-solo-fine>✓ Simulazione finita</span>
+        <span data-solo-riapertura hidden>Prova con casi diversi</span>
+      </h2>
+      <button class="bottone primario" type="button" data-chiudi-fine>← Torna alla scena</button>
+    </div>
+
+    <p class="fine-esito" data-solo-fine>Il browser ha ricevuto <strong data-testo="esito-codice"></strong> <span data-testo="esito-dettaglio"></span></p>
+    <div class="fine-ricorda" data-solo-fine></div>
+
+    <p class="fine-oppure"><span data-solo-fine>Oppure prova con un caso diverso: scegli una scheda, poi scrivi tu l'indirizzo nella barra.</span><span data-solo-riapertura hidden>Scegli una scheda, poi scrivi tu l'indirizzo nella barra:</span></p>
+    <div class="prove">
+      <button class="prova-scheda" type="button" data-prova="">
+        <strong>www.scuola.it</strong>
+        <small>nessun file indicato: cosa sceglie il server?</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="pagella.html">
+        <strong>pagella.html</strong>
+        <small>un file che sul server non c'è</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="logo.png">
+        <strong>logo.png</strong>
+        <small>non è una pagina: è un'immagine</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="orari.html">
+        <strong>orari.html</strong>
+        <small>una pagina che esiste</small>
+      </button>
+      <button class="prova-scheda" type="button" data-scrivi-tu>
+        <strong>Scrivi tu l'indirizzo</strong>
+        <small>scegli un nome di file a piacere</small>
+      </button>
+    </div>
+    <p class="fine-torna"><button class="bottone" type="button" data-torna-partenza hidden>↺ Torna all'esempio di partenza</button></p>
+  </div>
+</div>
+
+
+<!-- =====================================================
+     POPUP DI APPROFONDIMENTO
+     ===================================================== -->
+
+<dialog class="popup" id="pop-livelli">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Perché «2 livelli»?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>In questa architettura ci sono solo due protagonisti:</p>
+    <ul>
+      <li>il <strong>client</strong> (il browser), che <em>chiede</em>;</li>
+      <li>il <strong>server</strong> (il web server), che <em>risponde</em>.</li>
+    </ul>
+    <p>Per questo si parla di architettura <strong>client-server a 2 livelli</strong>. Più avanti aggiungeremo un terzo protagonista: il database.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-browser">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il browser (client)</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>È il programma con cui navighi: Chrome, Firefox, Edge, Safari…</p>
+    <p>Nel modello client-server è il <strong>client</strong>: invia le richieste e mostra le risposte che riceve.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-url">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'indirizzo (URL)</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>L'indirizzo dice al browser <strong>a chi</strong> chiedere e <strong>che cosa</strong> chiedere:</p>
+    <div class="url-parti">
+      <span class="url-protocollo">http://<small>protocollo</small></span>
+      <span class="url-dominio">www.scuola.it<small>quale server</small></span>
+      <span class="url-percorso">/orari.html<small>quale file</small></span>
+    </div>
+    <p>Spesso la barra del browser nasconde il protocollo, ma c'è sempre.</p>
+    <p>In questa pagina il server è fisso: puoi cambiare solo il file che chiedi.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-server">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il web server</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>È un <strong>programma</strong> sempre acceso che aspetta le richieste e risponde. Il più diffuso è <strong>Apache</strong>, lo stesso che trovi in XAMPP.</p>
+    <p>I file del sito stanno in una cartella precisa: in XAMPP si chiama <code>htdocs</code>. Se non chiedi un file preciso, il server invia <code>index.html</code>.</p>
+    <p>Se il web server è sul tuo PC, il suo indirizzo è <code>localhost</code> (cioè <code>127.0.0.1</code>).</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-file">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2 id="pop-file-titolo"></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <pre id="pop-file-contenuto"></pre>
+    <p id="pop-file-nota"></p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-http">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>HTTP</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><strong>HTTP</strong> (<em>HyperText Transfer Protocol</em>) è l'insieme di regole con cui browser e web server si parlano.</p>
+    <p>Ogni scambio è sempre una coppia: una <strong>richiesta</strong> e una <strong>risposta</strong>.</p>
+    <p>I messaggi sono semplice testo: quello che vedi in questa sezione è quasi esattamente ciò che viaggia in rete. Con <strong>HTTPS</strong> gli stessi messaggi viaggiano cifrati.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-richiesta">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Com'è fatta una richiesta</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li><strong>Riga di richiesta</strong>: il <em>metodo</em> (<code>GET</code> = «dammi»), il percorso del file e la versione di HTTP.</li>
+      <li><strong>Intestazioni</strong>: informazioni aggiuntive, una per riga. <code>Host</code> dice a quale sito è rivolta la richiesta.</li>
+    </ul>
+    <p>Qui ne mostriamo una sola. Un browser vero ne aggiunge altre, per esempio:</p>
+<pre>GET /orari.html HTTP/1.1
+Host: www.scuola.it
+User-Agent: Mozilla/5.0 (Windows NT 10.0) …
+Accept: text/html
+Accept-Language: it-IT</pre>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-risposta">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Com'è fatta una risposta</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li><strong>Riga di stato</strong>: un codice numerico che dice com'è andata.</li>
+      <li><strong>Intestazioni</strong>: per esempio <code>Content-Type</code>, il tipo di contenuto (<code>text/html</code>, <code>text/css</code>, <code>image/png</code>…).</li>
+      <li><strong>Corpo</strong>: il contenuto vero e proprio, dopo una riga vuota.</li>
+    </ul>
+    <p>I codici di stato più comuni:</p>
+    <dl class="codici">
+      <dt>200</dt><dd>OK: tutto bene, ecco il file</dd>
+      <dt>404</dt><dd>Not Found: il file non esiste</dd>
+      <dt>500</dt><dd>Internal Server Error: errore sul server (lo incontreremo con PHP)</dd>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-rendering">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il browser disegna la pagina</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Il browser legge il codice HTML dall'alto in basso e costruisce ciò che vedi sullo schermo. Questa operazione si chiama <strong>rendering</strong>.</p>
+    <p>Se l'HTML cita altri file (un foglio CSS, un'immagine…), il browser fa <strong>una nuova richiesta per ognuno</strong>: una pagina con un CSS e tre immagini richiede cinque scambi richiesta/risposta.</p>
+  </div>
+</dialog>
+
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/scena.js"></script>
+<script>
+  /* =====================================================
+     I FILE PRESENTI SUL SERVER (cartella htdocs)
+     ===================================================== */
+  const FILE_SUL_SERVER = {
+    "index.html": {
+      tipo: "text/html", vista: "index",
+      corpo:
+`<!DOCTYPE html>
+<html>
+<head>
+  <title>Istituto Scolastico</title>
+</head>
+<body>
+  <h1>Istituto Scolastico</h1>
+  <p>Benvenuti nel sito della scuola.</p>
+  <a href="orari.html">Orari</a>
+  <a href="contatti.html">Contatti</a>
+</body>
+</html>`
+    },
+    "orari.html": {
+      tipo: "text/html", vista: "orari",
+      corpo:
+`<!DOCTYPE html>
+<html>
+<head>
+  <title>Orari</title>
+</head>
+<body>
+  <h1>Orari delle lezioni</h1>
+  <p>Lunedì: 8:00 – 13:00</p>
+  <p>Martedì: 8:00 – 14:00</p>
+</body>
+</html>`
+    },
+    "stile.css": {
+      tipo: "text/css", vista: "css",
+      corpo:
+`body {
+  font-family: Georgia, serif;
+  margin: 20px;
+}
+h1 {
+  color: navy;
+}`
+    },
+    "logo.png": {
+      tipo: "image/png", vista: "png",
+      corpo: "‰PNG … (dati binari: i pixel dell'immagine,\nnon leggibili come testo)"
+    }
+  };
+
+  const DESCRIZIONE_TIPO = {
+    "text/html": "una pagina HTML",
+    "text/css":  "un foglio di stile CSS",
+    "image/png": "un'immagine PNG"
+  };
+
+  const PAGINA_404 =
+`<h1>404 – Pagina non trovata</h1>
+<p>Il file richiesto non esiste
+su questo server.</p>`;
+
+  // Impedisce che il testo scritto dall'utente venga interpretato come HTML
+  function testoSicuro(t) {
+    return t.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  /* =====================================================
+     COSTRUZIONE DEI PASSI A PARTIRE DALL'INDIRIZZO SCRITTO
+     ===================================================== */
+  // daScrivere (facoltativo): il file che allo studente si chiede di scrivere nella barra
+  function creaScenario(scritto, daScrivere) {
+    // tolgo spazi, eventuale dominio e barre iniziali
+    const percorso = scritto.trim()
+      .replace(/^(https?:\/\/)?www\.scuola\.it/i, "")
+      .replace(/^\/+/, "");
+    const predefinito = (percorso === "");
+    const nomeFile = predefinito ? "index.html" : percorso;
+    const esiste = Object.prototype.hasOwnProperty.call(FILE_SUL_SERVER, nomeFile);
+    const file = esiste ? FILE_SUL_SERVER[nomeFile] : null;
+
+    const nome = "<code>" + testoSicuro(nomeFile) + "</code>";
+    const richiesta = "GET /" + percorso;
+    const esito = esiste ? "200 OK" : "404 Not Found";
+
+    let ricorda = "errore";
+    if (esiste) ricorda = predefinito ? "predefinito" : (file.tipo === "text/html" ? "statica" : "tipo");
+
+    const passi = [
+      { didascalia: daScrivere == null
+          ? "Scrivi nella barra il file da chiedere e premi <strong>Invio</strong>, oppure premi <strong>▶ Riproduci</strong>."
+          : daScrivere === ""
+            ? "Nella barra degli indirizzi lascia <strong>vuoto</strong> lo spazio dopo <code>www.scuola.it/</code>: non chiedi nessun file. Poi premi <strong>Invio</strong>."
+            : "Nella barra degli indirizzi scrivi <code>" + testoSicuro(daScrivere) + "</code> e premi <strong>Invio</strong>.",
+        attivo: "browser" },
+
+      { didascalia: "Il browser prepara una <strong>richiesta HTTP</strong>: chiede al server " +
+          (predefinito ? "la pagina principale del sito (percorso <code>/</code>)." : "il file " + nome + "."),
+        attivo: "browser",
+        stato: { richiesta: "attiva", browser: "attesa", invito: "no" },
+        pacchetto: { corsia: "richiesta", su: "browser", etichetta: richiesta } },
+
+      { didascalia: "La richiesta viaggia in rete fino al web server.",
+        attivo: "rete",
+        pacchetto: { corsia: "richiesta", da: "browser", a: "server", etichetta: richiesta } },
+
+      { didascalia: !esiste
+          ? "Il web server cerca " + nome + " nella sua cartella… ma non c'è!"
+          : predefinito
+            ? "Non hai indicato un file: il server cerca il file predefinito, <code>index.html</code>… e lo trova."
+            : "Il web server cerca " + nome + " nella sua cartella… e lo trova.",
+        attivo: "server",
+        stato: { richiesta: "vista", file: esiste ? nomeFile : "mancante" } },
+
+      { didascalia: esiste
+          ? "Il server prepara la <strong>risposta</strong>: il codice <strong>200 OK</strong>, il tipo di contenuto (" +
+            DESCRIZIONE_TIPO[file.tipo] + ") e il file così com'è."
+          : "Il server risponde comunque, con il codice <strong>404 Not Found</strong> e una breve pagina di errore.",
+        attivo: "server",
+        stato: { risposta: "attiva" },
+        pacchetto: { corsia: "risposta", su: "server", etichetta: esito } },
+
+      { didascalia: "La risposta viaggia in rete fino al browser.",
+        attivo: "rete",
+        pacchetto: { corsia: "risposta", da: "server", a: "browser", etichetta: esito } },
+
+      { didascalia: !esiste ? "Il browser mostra la pagina di errore che ha ricevuto."
+          : file.vista === "css" ? "Il browser capisce che è un foglio di stile, non una pagina: lo mostra come semplice testo."
+          : file.vista === "png" ? "Il browser capisce che è un'immagine e la mostra."
+          : "Il browser legge l'HTML e <strong>disegna la pagina</strong> sullo schermo.",
+        attivo: "browser",
+        stato: { risposta: "vista", browser: esiste ? file.vista : "errore", finale: "si",
+                 file: esiste ? "" : "mancante" } }
+    ];
+
+    const dettaglioEsito = !esiste ? "pagina di errore mostrata"
+      : predefinito ? "index.html (il file predefinito) mostrato come pagina"
+      : file.vista === "css" ? "foglio di stile mostrato come testo"
+      : file.vista === "png" ? "immagine mostrata"
+      : "pagina HTML mostrata";
+
+    return {
+      chiave: predefinito ? "(predefinito)" : nomeFile,   // identifica il caso (menu di fine)
+      caso: predefinito ? "www.scuola.it" : nomeFile,
+      statoIniziale: {
+        browser: "vuota", richiesta: "nascosta", risposta: "nascosta",
+        file: "", finale: "no", invito: "si",
+        esito: esiste ? "ok" : "errore", ricorda: ricorda
+      },
+      testi: {
+        riga: "GET /" + percorso + " HTTP/1.1",
+        stato: "HTTP/1.1 " + esito,
+        tipo: "Content-Type: " + (esiste ? file.tipo : "text/html"),
+        corpo: esiste ? file.corpo : PAGINA_404,
+        cercato: nomeFile + "? Non c'è!",
+        "esito-codice": esito,
+        "esito-dettaglio": "· " + dettaglioEsito,
+        "vista-testo": esiste ? file.corpo : ""
+      },
+      passi: passi
+    };
+  }
+
+  /* =====================================================
+     AVVIO E INTERAZIONI
+     ===================================================== */
+  const barra = document.getElementById("percorso-file");
+
+  const INDIRIZZO_INIZIALE = barra.value;
+  const SUGGERIMENTO_BASE = barra.placeholder;
+
+  // Indirizzo che allo studente si chiede di scrivere (schede del menu di fine);
+  // null = nessuna richiesta in corso
+  let daScrivere = null;
+
+  // Il suggerimento compare anche dentro la barra, finché è vuota
+  function suggerisci(testo) {
+    barra.placeholder = testo === null ? SUGGERIMENTO_BASE : (testo === "" ? "(vuoto)" : testo);
+    barra.parentElement.classList.toggle("con-suggerimento", testo !== null);
+  }
+
+  // Se la barra è vuota mentre si aspetta che lo studente scriva, vale l'indirizzo richiesto
+  function indirizzoScelto() {
+    return (barra.value === "" && daScrivere !== null) ? daScrivere : barra.value;
+  }
+
+  Scena.avvia({
+    scenari: { richiesta: creaScenario(barra.value) },
+    // quando parte la richiesta il suggerimento non serve più; se lo studente ha premuto ▶
+    // senza scrivere, l'indirizzo richiesto compare nella barra
+    alPasso: function (n) {
+      if (n === 0 || daScrivere === null) return;
+      if (barra.value === "") barra.value = daScrivere;
+      daScrivere = null;
+      suggerisci(null);
+    }
+  });
+
+  // Ogni volta che l'indirizzo cambia, la scena riparte dal passo 0
+  barra.addEventListener("input", function () {
+    Scena.mostra("richiesta", creaScenario(indirizzoScelto(), daScrivere));
+  });
+
+  // Invio = parte la richiesta
+  barra.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      Scena.mostra("richiesta", creaScenario(indirizzoScelto()), true);
+      barra.blur();
+    }
+  });
+
+  // Schede del menu di fine simulazione: la barra si svuota e allo studente si chiede
+  // di scrivere lui l'indirizzo; la scena resta al passo 0, in pausa
+  function chiediDiScrivere(indirizzo) {
+    daScrivere = indirizzo;
+    barra.value = "";
+    suggerisci(indirizzo);
+    Scena.mostra("richiesta", creaScenario(indirizzo, indirizzo), false);
+    document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+    barra.focus({ preventScroll: true });
+  }
+  document.querySelectorAll("[data-prova]").forEach(function (b) {
+    b.addEventListener("click", () => chiediDiScrivere(b.dataset.prova));
+  });
+  // "Torna all'esempio di partenza": rimette subito l'indirizzo iniziale
+  document.querySelectorAll("[data-torna-partenza]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      daScrivere = null;
+      suggerisci(null);
+      barra.value = INDIRIZZO_INIZIALE;
+      Scena.mostra("richiesta", creaScenario(INDIRIZZO_INIZIALE), false);
+      document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+  // "Scrivi tu l'indirizzo": il menu si chiude e il cursore va nella barra
+  document.querySelectorAll("[data-scrivi-tu]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      daScrivere = null;
+      suggerisci(null);
+      Scena.mostra("richiesta", creaScenario(barra.value), false);
+      document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+      barra.focus({ preventScroll: true });
+      barra.select();
+    });
+  });
+
+  // Cliccando un file nella cartella del server se ne vede il contenuto
+  document.querySelectorAll("[data-file]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const nome = b.dataset.file;
+      const file = FILE_SUL_SERVER[nome];
+      document.getElementById("pop-file-titolo").textContent = "Il file " + nome + " sul server";
+      document.getElementById("pop-file-contenuto").textContent = file.corpo;
+      document.getElementById("pop-file-nota").textContent =
+        "Quando qualcuno lo chiede, il server lo spedisce così com'è, come corpo della risposta.";
+      document.getElementById("pop-file").showModal();
+    });
+  });
+</script>
+</body>
+</html>

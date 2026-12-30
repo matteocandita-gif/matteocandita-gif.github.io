@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Il form in HTML — Scheda di riferimento — Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <p class="occhiello"><span class="etichetta-scheda">≡ Scheda di riferimento</span></p>
+  <h1>Il form in HTML</h1>
+  <p class="domanda">Come si scrive un form, e che cosa arriva a PHP.</p>
+
+  <!-- ===== 1. L'esempio da esplorare ===== -->
+  <section id="sezione-completo" class="sezione-scheda">
+    <h2>Il form di esempio</h2>
+    <p class="guida-scheda"><strong>Esploralo:</strong> passa con il mouse su un elemento (o toccalo) per vederne il codice; clicca sul codice per andare alla spiegazione. Puoi anche compilarlo e inviarlo: nessun server riceve i dati, ma vedi che cosa partirebbe.</p>
+
+    <div class="completo-comandi">
+      <div class="linguette" role="tablist">
+        <button type="button" class="linguetta attiva" data-linguetta="anteprima" role="tab" aria-selected="true">Anteprima</button>
+        <button type="button" class="linguetta" data-linguetta="codice" role="tab" aria-selected="false">Codice completo</button>
+      </div>
+      <div class="completo-opzioni">
+        <span>Metodo:</span>
+        <button type="button" class="scelta-metodo attiva" data-metodo="get">GET</button>
+        <button type="button" class="scelta-metodo" data-metodo="post">POST</button>
+        <button type="button" class="bottone piccolo" id="btn-css">Disattiva CSS</button>
+      </div>
+    </div>
+
+    <div class="completo-corpo">
+      <div id="completo-anteprima" class="completo-anteprima con-stile"></div>
+      <div id="completo-codice" class="completo-codice" hidden>
+        <button type="button" class="copia" data-copia="completo">Copia</button>
+        <pre></pre>
+      </div>
+      <div id="completo-risultato" class="completo-risultato" hidden>
+        <h3>Che cosa partirebbe</h3>
+        <div id="risultato-contenuto"></div>
+      </div>
+    </div>
+    <p class="nota" id="nota-css" hidden>Senza CSS il form ha l'aspetto predefinito del browser: tutto "attaccato", in fila. È il CSS a dare ordine e spazi; l'HTML dice solo <em>che cosa</em> c'è.</p>
+  </section>
+
+  <!-- ===== 2. Le spiegazioni, elemento per elemento ===== -->
+  <section id="spiegazioni" class="sezione-scheda">
+    <h2>Le spiegazioni, elemento per elemento</h2>
+    <p class="guida-scheda">Per ogni elemento: <strong>anteprima</strong> (puoi usarla), <strong>codice</strong> e che cosa <strong>PHP riceve</strong> con <code>method="get"</code>.</p>
+
+    <nav class="indice-scheda" aria-label="Indice delle spiegazioni" id="indice"></nav>
+
+    <section id="sezione-struttura" class="sottosezione">
+      <h3 class="gruppo-titolo">La struttura</h3>
+      <div class="elenco-schede" data-gruppo="struttura"></div>
+    </section>
+
+    <section id="sezione-campi" class="sottosezione">
+      <h3 class="gruppo-titolo">I campi</h3>
+      <div class="elenco-schede" data-gruppo="campi"></div>
+    </section>
+
+  <section id="sezione-attributi" class="sezione-scheda sottosezione">
+    <h3 class="gruppo-titolo">Attributi utili</h3>
+    <div class="tabella-scorrevole">
+      <table class="tabella-attributi">
+        <thead><tr><th>Attributo</th><th>A cosa serve</th><th>Esempio</th></tr></thead>
+        <tbody>
+          <tr><td><code>name</code></td><td>Il nome con cui il dato arriva a PHP. <strong>Senza <code>name</code> il campo non viene inviato.</strong></td><td><code>name="nome"</code> → <code>$_GET["nome"]</code></td></tr>
+          <tr><td><code>id</code></td><td>Identifica il campo nella pagina; serve per collegarlo alla <code>label</code>. PHP non lo vede.</td><td><code>id="nome"</code></td></tr>
+          <tr><td><code>value</code></td><td>Il valore iniziale (campi di testo) o il valore inviato (radio, checkbox, option, pulsanti).</td><td><code>value="sia"</code></td></tr>
+          <tr><td><code>placeholder</code></td><td>Suggerimento grigio che sparisce quando si scrive. Non viene inviato.</td><td><code>placeholder="Es. Luca"</code></td></tr>
+          <tr><td><code>required</code></td><td>Campo obbligatorio: il browser non invia il form se è vuoto.</td><td><code>required</code></td></tr>
+          <tr><td><code>min</code> / <code>max</code></td><td>Valore minimo e massimo per numeri e date.</td><td><code>min="14" max="20"</code></td></tr>
+          <tr><td><code>minlength</code> / <code>maxlength</code></td><td>Numero minimo e massimo di caratteri per i campi di testo.</td><td><code>minlength="8"</code></td></tr>
+          <tr><td><code>checked</code> / <code>selected</code></td><td>Radio o checkbox già spuntato / option già scelta.</td><td><code>checked</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="attenzione-scheda"><strong>Attenzione:</strong> <code>required</code>, <code>min</code>, <code>maxlength</code>… sono controlli del <strong>browser</strong>: aiutano l'utente, ma non proteggono il server. Chiunque può scrivere i dati a mano nell'indirizzo (lo hai visto nella tappa 3): PHP deve sempre ricontrollare.</p>
+  </section>
+  </section>
+</main>
+
+<footer class="piede">
+  <nav class="testata-interno" aria-label="Teoria e ritorno al percorso">
+    <a class="piede-teoria" data-teoria="form-php">
+      <small>Teoria</small>
+      <span class="titolo-teoria"></span>
+    </a>
+    <a class="piede-prossima" id="prossima" data-torna="3-get.html">
+      <small>Torna alla tappa</small>
+      <span class="titolo-tappa"></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script>
+  /* =====================================================
+     GLI ELEMENTI DELLA SCHEDA
+     Per aggiungere un elemento basta aggiungere un oggetto:
+       id, gruppo ("struttura" o "campi"), titolo, descrizione,
+       codice (l'HTML: l'anteprima viene creata proprio da qui),
+       attenzione (l'errore tipico), notaAnteprima (facoltativa)
+     ===================================================== */
+  const ELEMENTI = [
+    {
+      id: "form", gruppo: "struttura", titolo: "Il contenitore", tipo: "<form>",
+      descrizione: "Racchiude i campi. action = il file PHP che riceve i dati; method = come li invia (get o post).",
+      codice:
+`<form action="saluta.php" method="get">
+  <input type="text" name="nome">
+  <input type="submit" value="Invia">
+</form>`,
+      soloCodice: true,
+      riceve: "action e method non vengono inviati:\ndicono al browser DOVE e COME mandare\ni dati dei campi.",
+      attenzione: "Un campo senza <code>name</code> <strong>non viene inviato</strong>: è l'errore più comune."
+    },
+    {
+      id: "label", gruppo: "struttura", titolo: "L'etichetta", tipo: "<label>",
+      descrizione: "Il testo che descrive il campo. Con for uguale all'id del campo, cliccando la scritta si attiva il campo.",
+      codice:
+`<label for="s-nome">Nome</label>
+<input type="text" id="s-nome" name="nome">`,
+      attenzione: "<code>for</code> va collegato all'<code>id</code>, non al <code>name</code>. La label non viene inviata a PHP."
+    },
+    {
+      id: "fieldset", gruppo: "struttura", titolo: "Gruppo di campi", tipo: "<fieldset> e <legend>",
+      descrizione: "Disegna un riquadro attorno a campi che vanno insieme; legend è il titolo del riquadro.",
+      codice:
+`<fieldset>
+  <legend>Dati personali</legend>
+  <label for="s-cognome">Cognome</label>
+  <input type="text" id="s-cognome" name="cognome">
+</fieldset>`,
+      attenzione: "Serve solo a organizzare: non cambia i dati inviati."
+    },
+    {
+      id: "text", gruppo: "campi", titolo: "Testo", tipo: 'type="text"',
+      descrizione: "Una riga di testo libero.",
+      codice:
+`<label for="c-nome">Nome</label>
+<input type="text" id="c-nome" name="nome"
+       placeholder="Es. Luca">`,
+      attenzione: "Il <code>placeholder</code> è solo un suggerimento: se il campo resta vuoto arriva <code>\"\"</code>, non il suggerimento."
+    },
+    {
+      id: "password", gruppo: "campi", titolo: "Password", tipo: 'type="password"',
+      descrizione: "Come il testo, ma i caratteri sono nascosti sullo schermo.",
+      codice:
+`<label for="c-pw">Password</label>
+<input type="password" id="c-pw" name="password"
+       minlength="8">`,
+      attenzione: "Nasconde i caratteri <strong>solo sullo schermo</strong>: con GET la password finisce nell'indirizzo! Per le password si usa POST (tappa 4)."
+    },
+    {
+      id: "email", gruppo: "campi", titolo: "E-mail", tipo: 'type="email"',
+      descrizione: "Testo che deve avere la forma di un indirizzo e-mail.",
+      codice:
+`<label for="c-email">E-mail</label>
+<input type="email" id="c-email" name="email"
+       placeholder="nome@esempio.it">`,
+      attenzione: "Il browser controlla solo la forma (c'è una @?). Non sa se l'indirizzo esiste davvero."
+    },
+    {
+      id: "number", gruppo: "campi", titolo: "Numero", tipo: 'type="number"',
+      descrizione: "Accetta solo numeri, con le freccette per aumentare e diminuire.",
+      codice:
+`<label for="c-eta">Età</label>
+<input type="number" id="c-eta" name="eta"
+       min="14" max="20" value="16">`,
+      attenzione: "Anche se è un numero, PHP lo riceve come <strong>stringa</strong>: <code>\"16\"</code>, tra virgolette."
+    },
+    {
+      id: "date", gruppo: "campi", titolo: "Data", tipo: 'type="date"',
+      descrizione: "Il browser mostra un calendario per scegliere la data.",
+      codice:
+`<label for="c-data">Data di nascita</label>
+<input type="date" id="c-data" name="nascita">`,
+      attenzione: "Qualunque sia il formato mostrato sullo schermo, arriva sempre come <code>AAAA-MM-GG</code> (es. <code>2009-03-15</code>)."
+    },
+    {
+      id: "textarea", gruppo: "campi", titolo: "Testo lungo", tipo: "<textarea>",
+      descrizione: "Un'area per scrivere più righe di testo.",
+      codice:
+`<label for="c-note">Note</label>
+<textarea id="c-note" name="note"
+          rows="3">Testo iniziale</textarea>`,
+      attenzione: "Non è un <code>input</code>: ha il tag di chiusura e il testo iniziale va <strong>tra i due tag</strong>, non in <code>value</code>."
+    },
+    {
+      id: "radio", gruppo: "campi", titolo: "Scelta singola", tipo: 'type="radio"',
+      descrizione: "Una sola scelta tra più opzioni.",
+      codice:
+`<input type="radio" id="c-sia" name="indirizzo" value="sia">
+<label for="c-sia">Sistemi informativi</label>
+<input type="radio" id="c-afm" name="indirizzo" value="afm">
+<label for="c-afm">Amministrazione e finanza</label>`,
+      attenzione: "Tutti i radio del gruppo hanno <strong>lo stesso <code>name</code></strong> e <code>value</code> diversi. Arriva il <code>value</code>, non la scritta. Se non scegli niente, <strong>non arriva niente</strong>. <a class=\"link-approfondimento\" data-pagina=\"3b-campi-vuoti.html\">→ isset</a>"
+    },
+    {
+      id: "checkbox", gruppo: "campi", titolo: "Scelta multipla", tipo: 'type="checkbox"',
+      descrizione: "Zero, una o più scelte.",
+      codice:
+`<input type="checkbox" id="c-en" name="lingue[]" value="inglese">
+<label for="c-en">Inglese</label>
+<input type="checkbox" id="c-fr" name="lingue[]" value="francese">
+<label for="c-fr">Francese</label>`,
+      attenzione: "Con le parentesi quadre (<code>lingue[]</code>) PHP riceve un <strong>array</strong> con tutte le scelte. Se nessuna è spuntata, <strong>la chiave non esiste</strong>. <a class=\"link-approfondimento\" data-pagina=\"3b-campi-vuoti.html\">→ isset</a>"
+    },
+    {
+      id: "select", gruppo: "campi", titolo: "Menu a tendina", tipo: "<select> e <option>",
+      descrizione: "Una scelta da un elenco a comparsa.",
+      codice:
+`<label for="c-classe">Classe</label>
+<select id="c-classe" name="classe">
+  <option value="" disabled selected>Scegli…</option>
+  <option value="3A">Terza A</option>
+  <option value="4A">Quarta A</option>
+</select>`,
+      attenzione: "Il <code>name</code> va sul <code>select</code>, il <code>value</code> su ogni <code>option</code>. Arriva il <code>value</code> (<code>4A</code>), non la scritta (<em>Quarta A</em>)."
+    },
+    {
+      id: "hidden", gruppo: "campi", titolo: "Campo nascosto", tipo: 'type="hidden"',
+      descrizione: "Un dato che parte con il form senza essere mostrato all'utente.",
+      codice:
+`<input type="hidden" name="origine" value="sito-scuola">`,
+      notaAnteprima: "Qui c'è un campo nascosto: non si vede, ma viene inviato.",
+      attenzione: "Nascosto non vuol dire segreto: si legge con <kbd>Ctrl</kbd>+<kbd>U</kbd> e chiunque può modificarlo."
+    },
+    {
+      id: "submit", gruppo: "campi", titolo: "Pulsanti", tipo: 'type="submit" e type="reset"',
+      descrizione: "submit invia il form; reset riporta tutti i campi ai valori iniziali.",
+      codice:
+`<input type="text" name="nome" value="Luca">
+<input type="submit" value="Invia">
+<input type="reset" value="Annulla">`,
+      attenzione: "<code>value</code> qui è il testo scritto sul pulsante. Un pulsante senza <code>name</code> non viene inviato."
+    }
+  ];
+
+  /* ---------- Il form completo ---------- */
+  const CODICE_COMPLETO =
+`<form action="saluta.php" method="get">
+  <fieldset>
+    <legend>Dati personali</legend>
+    <label for="f-nome">Nome</label>
+    <input type="text" id="f-nome" name="nome" required placeholder="Es. Luca">
+
+    <label for="f-email">E-mail</label>
+    <input type="email" id="f-email" name="email">
+
+    <label for="f-eta">Età</label>
+    <input type="number" id="f-eta" name="eta" min="14" max="20">
+
+    <label for="f-data">Data di nascita</label>
+    <input type="date" id="f-data" name="nascita">
+  </fieldset>
+
+  <fieldset>
+    <legend>Scuola</legend>
+    <label for="f-classe">Classe</label>
+    <select id="f-classe" name="classe" required>
+      <option value="" disabled selected>Scegli…</option>
+      <option value="3A">Terza A</option>
+      <option value="4A">Quarta A</option>
+    </select>
+
+    <p>Indirizzo</p>
+    <input type="radio" id="f-sia" name="indirizzo" value="sia">
+    <label for="f-sia">Sistemi informativi</label>
+    <input type="radio" id="f-afm" name="indirizzo" value="afm">
+    <label for="f-afm">Amministrazione e finanza</label>
+
+    <p>Lingue studiate</p>
+    <input type="checkbox" id="f-en" name="lingue[]" value="inglese">
+    <label for="f-en">Inglese</label>
+    <input type="checkbox" id="f-fr" name="lingue[]" value="francese">
+    <label for="f-fr">Francese</label>
+
+    <label for="f-note">Note</label>
+    <textarea id="f-note" name="note" rows="2"></textarea>
+  </fieldset>
+
+  <input type="hidden" name="origine" value="sito-scuola">
+  <input type="submit" value="Invia">
+  <input type="reset" value="Annulla">
+</form>`;
+
+  /* =====================================================
+     COSA RICEVE PHP (calcolato dai campi, come fa il browser)
+     ===================================================== */
+  function datiRicevuti(form) {
+    const ricevuti = new Map();
+    for (const [chiave, valore] of new FormData(form)) {
+      if (chiave.endsWith("[]")) {
+        const k = chiave.slice(0, -2);
+        if (!ricevuti.has(k)) ricevuti.set(k, []);
+        ricevuti.get(k).push(valore);
+      } else {
+        ricevuti.set(chiave, valore);
+      }
+    }
+    // i campi che esistono nel form ma non sono stati inviati (radio/checkbox non scelti)
+    const attesi = [];
+    Array.from(form.elements).forEach(function (e) {
+      if (!e.name || e.type === "submit" || e.type === "reset") return;
+      const k = e.name.replace(/\[\]$/, "");
+      if (!attesi.includes(k)) attesi.push(k);
+    });
+    return { ricevuti, attesi };
+  }
+
+  function testoRicevuto(form, nomeArray) {
+    const { ricevuti, attesi } = datiRicevuti(form);
+    if (attesi.length === 0) return "Niente: qui non ci sono campi\ncon un name da inviare.";
+    return attesi.map(function (k) {
+      const chiave = nomeArray + '["' + k + '"]';
+      if (!ricevuti.has(k)) return chiave + "  →  ⚠ non esiste\n   (nessuna scelta: non viene inviato)";
+      const v = ricevuti.get(k);
+      return chiave + "  →  " + (Array.isArray(v) ? "[" + v.map(x => '"' + x + '"').join(", ") + "]" : '"' + v + '"');
+    }).join("\n");
+  }
+
+  /* =====================================================
+     COSTRUZIONE DELLE SCHEDE
+     ===================================================== */
+  // testo: una stringa, oppure una funzione che la restituisce al momento del clic
+  function pulsanteCopia(testo) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "copia";
+    b.textContent = "Copia";
+    b.addEventListener("click", function () {
+      const fatto = () => { b.textContent = "Copiato ✓"; setTimeout(() => b.textContent = "Copia", 1500); };
+      const t = typeof testo === "function" ? testo() : testo;
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(fatto, fatto);
+      else fatto();
+    });
+    return b;
+  }
+
+  const indice = document.getElementById("indice");
+
+  ELEMENTI.forEach(function (el) {
+    const scheda = document.createElement("article");
+    scheda.className = "scheda-elemento";
+    scheda.id = "el-" + el.id;
+    scheda.innerHTML =
+      '<header><h4>' + el.titolo + ' <code></code></h4><a class="torna-esempio" href="#sezione-completo">↑ torna all\'esempio</a><p>' + el.descrizione + '</p></header>' +
+      '<div class="tre-colonne">' +
+        '<div class="colonna"><p class="colonna-titolo">Anteprima</p><div class="anteprima"></div></div>' +
+        '<div class="colonna"><p class="colonna-titolo">Codice</p><div class="codice-box"><pre></pre></div></div>' +
+        '<div class="colonna"><p class="colonna-titolo">PHP riceve</p><pre class="riceve"></pre></div>' +
+      '</div>' +
+      '<p class="attenzione-scheda"><strong>Attenzione:</strong> ' + el.attenzione + '</p>';
+    scheda.querySelector("h4 code").textContent = el.tipo;
+    scheda.querySelector(".codice-box pre").textContent = el.codice;
+    scheda.querySelector(".codice-box").appendChild(pulsanteCopia(el.codice));
+
+    // L'anteprima nasce dallo stesso codice mostrato: sono sempre uguali
+    const anteprima = scheda.querySelector(".anteprima");
+    const riceve = scheda.querySelector(".riceve");
+    if (el.soloCodice) {
+      anteprima.innerHTML = '<p class="anteprima-nota">Il tag <code>form</code> non si vede: contiene gli altri campi. Il form completo è in fondo alla pagina.</p>';
+      riceve.textContent = el.riceve;
+    } else {
+      const form = document.createElement("form");
+      form.className = "mini-form con-stile";
+      form.innerHTML = el.codice;
+      form.addEventListener("submit", e => { e.preventDefault(); riceve.classList.add("lampeggia"); setTimeout(() => riceve.classList.remove("lampeggia"), 600); });
+      anteprima.appendChild(form);
+      if (el.notaAnteprima) {
+        const n = document.createElement("p");
+        n.className = "anteprima-nota";
+        n.textContent = el.notaAnteprima;
+        anteprima.appendChild(n);
+      }
+      const aggiorna = () => { riceve.textContent = testoRicevuto(form, "$_GET"); };
+      form.addEventListener("input", aggiorna);
+      form.addEventListener("change", aggiorna);
+      form.addEventListener("reset", () => setTimeout(aggiorna, 0));
+      aggiorna();
+    }
+
+    document.querySelector('.elenco-schede[data-gruppo="' + el.gruppo + '"]').appendChild(scheda);
+
+    const voce = document.createElement("a");
+    voce.href = "#el-" + el.id;
+    voce.className = "chip";
+    voce.textContent = el.tipo.replace(/type=|"/g, "").replace(/ e /g, " / ");
+    indice.appendChild(voce);
+  });
+  [["#sezione-attributi", "attributi"], ["#sezione-completo", "↑ esempio"]].forEach(function ([h, t]) {
+    const voce = document.createElement("a");
+    voce.href = h;
+    voce.className = "chip chip-sezione";
+    voce.textContent = t;
+    indice.appendChild(voce);
+  });
+
+  /* =====================================================
+     IL FORM COMPLETO: linguette, metodo, CSS, invio simulato
+     ===================================================== */
+  const boxAnteprima = document.getElementById("completo-anteprima");
+  const boxCodice = document.getElementById("completo-codice");
+  const boxRisultato = document.getElementById("completo-risultato");
+  let metodo = "get";
+
+  function codiceConMetodo() { return CODICE_COMPLETO.replace('method="get"', 'method="' + metodo + '"'); }
+
+  boxAnteprima.innerHTML = CODICE_COMPLETO;
+  const formCompleto = boxAnteprima.querySelector("form");
+  boxCodice.querySelector("pre").textContent = codiceConMetodo();
+  boxCodice.querySelector(".copia").replaceWith(pulsanteCopia(codiceConMetodo));
+
+  document.querySelectorAll("[data-linguetta]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("[data-linguetta]").forEach(x => {
+        x.classList.toggle("attiva", x === b);
+        x.setAttribute("aria-selected", x === b ? "true" : "false");
+      });
+      const codice = b.dataset.linguetta === "codice";
+      boxCodice.hidden = !codice;
+      boxAnteprima.hidden = codice;
+      boxRisultato.hidden = codice || !boxRisultato.dataset.pieno;
+    });
+  });
+
+  document.querySelectorAll("[data-metodo]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      metodo = b.dataset.metodo;
+      document.querySelectorAll("[data-metodo]").forEach(x => x.classList.toggle("attiva", x === b));
+      formCompleto.setAttribute("method", metodo);
+      boxCodice.querySelector("pre").textContent = codiceConMetodo();
+      if (boxRisultato.dataset.pieno) mostraRisultato();
+    });
+  });
+
+  const btnCss = document.getElementById("btn-css");
+  btnCss.addEventListener("click", function () {
+    const conStile = boxAnteprima.classList.toggle("con-stile");
+    btnCss.textContent = conStile ? "Disattiva CSS" : "Riattiva CSS";
+    document.getElementById("nota-css").hidden = conStile;
+  });
+
+  // Invio simulato: mostra che cosa partirebbe, senza inviare davvero
+  function mostraRisultato() {
+    const query = new URLSearchParams(new FormData(formCompleto)).toString();
+    const array = metodo === "get" ? "$_GET" : "$_POST";
+    const c = document.getElementById("risultato-contenuto");
+    c.replaceChildren();
+    const riga = (titolo, testo) => {
+      const p = document.createElement("p");
+      p.className = "risultato-etichetta";
+      p.textContent = titolo;
+      const pre = document.createElement("pre");
+      pre.textContent = testo;
+      c.append(p, pre);
+    };
+    if (metodo === "get") {
+      riga("Indirizzo della richiesta (i dati sono qui)", "saluta.php?" + query);
+    } else {
+      riga("Indirizzo della richiesta (pulito)", "saluta.php");
+      riga("Corpo della richiesta (i dati sono qui)", query);
+    }
+    riga("Che cosa trova PHP", testoRicevuto(formCompleto, array));
+    boxRisultato.dataset.pieno = "si";
+    boxRisultato.hidden = false;
+  }
+
+  formCompleto.addEventListener("submit", function (e) {
+    e.preventDefault();   // nessun server: mostriamo solo che cosa partirebbe
+    mostraRisultato();
+    boxRisultato.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  formCompleto.addEventListener("reset", function () {
+    delete boxRisultato.dataset.pieno;
+    boxRisultato.hidden = true;
+  });
+
+  /* =====================================================
+     ESPLORARE IL FORM: al passaggio del mouse (o al tocco) su un
+     elemento compare il suo codice; cliccando il codice si va
+     alla spiegazione più in basso.
+     ===================================================== */
+  const righeCodice = CODICE_COMPLETO.split("\n");
+
+  // Il campo nascosto non si vede: mettiamo un segnaposto per poterlo esplorare
+  const nascosto = formCompleto.querySelector('input[type="hidden"]');
+  const segno = document.createElement("span");
+  segno.className = "segno-nascosto";
+  segno.textContent = "campo nascosto";
+  segno.tabIndex = 0;
+  nascosto.after(segno);
+
+  const fumetto = document.createElement("div");
+  fumetto.className = "fumetto-codice";
+  fumetto.hidden = true;
+  fumetto.innerHTML = '<pre></pre><a href="#">Vai alla spiegazione ↓</a>';
+  boxAnteprima.appendChild(fumetto);
+
+  // Toglie l'indentazione comune a tutte le righe
+  function senzaRientro(righe) {
+    const min = Math.min(...righe.filter(r => r.trim()).map(r => r.match(/^ */)[0].length));
+    return righe.map(r => r.slice(min)).join("\n");
+  }
+  const righeCon = testo => righeCodice.filter(r => r.includes(testo));
+
+  // Da un elemento della pagina → { scheda, codice, evidenzia }
+  function descrivi(el) {
+    if (el === segno) return { scheda: "hidden", codice: senzaRientro(righeCon('type="hidden"')), evidenzia: [segno] };
+    if (el.tagName === "OPTION") el = el.closest("select");
+    if (el.tagName === "LABEL" && el.htmlFor) el = document.getElementById(el.htmlFor) || el;
+
+    if (el.tagName === "INPUT" && (el.type === "radio" || el.type === "checkbox")) {
+      const gruppo = Array.from(formCompleto.querySelectorAll('[name="' + el.name + '"]'));
+      const ids = gruppo.map(g => g.id);
+      const righe = righeCodice.filter(r => ids.some(id => r.includes('id="' + id + '"') || r.includes('for="' + id + '"')));
+      const etichette = ids.map(id => formCompleto.querySelector('label[for="' + id + '"]'));
+      return { scheda: el.type, codice: senzaRientro(righe), evidenzia: gruppo.concat(etichette) };
+    }
+    if (el.tagName === "INPUT" && (el.type === "submit" || el.type === "reset")) {
+      const pulsanti = Array.from(formCompleto.querySelectorAll('input[type="submit"], input[type="reset"]'));
+      return { scheda: "submit", codice: senzaRientro(righeCon('type="submit"').concat(righeCon('type="reset"'))), evidenzia: pulsanti };
+    }
+    if (el.id && ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName)) {
+      let righe;
+      if (el.tagName === "SELECT") {
+        const i = righeCodice.findIndex(r => r.includes('<select id="' + el.id + '"'));
+        const j = righeCodice.findIndex((r, k) => k > i && r.includes("</select>"));
+        righe = righeCon('for="' + el.id + '"').concat(righeCodice.slice(i, j + 1));
+      } else {
+        righe = righeCodice.filter(r => r.includes('id="' + el.id + '"') || r.includes('for="' + el.id + '"'));
+      }
+      const scheda = el.tagName === "INPUT" ? el.type : el.tagName.toLowerCase();
+      const etichetta = formCompleto.querySelector('label[for="' + el.id + '"]');
+      return { scheda: scheda, codice: senzaRientro(righe), evidenzia: [el, etichetta].filter(Boolean) };
+    }
+    const fs = el.closest("fieldset");
+    if (el.tagName === "LEGEND" || el.tagName === "FIELDSET" || (el.tagName === "P" && fs)) {
+      const legenda = fs.querySelector("legend").textContent;
+      return { scheda: "fieldset",
+               codice: "<fieldset>\n  <legend>" + legenda + "</legend>\n  …\n</fieldset>",
+               evidenzia: [fs] };
+    }
+    if (el.tagName === "FORM") {
+      return { scheda: "form", codice: righeCodice[0].trim() + "\n  …\n</form>", evidenzia: [formCompleto] };
+    }
+    return null;
+  }
+
+  let attuale = null, timerMostra = null, timerNascondi = null;
+
+  function mostraFumetto(el) {
+    const d = descrivi(el);
+    if (!d) return;
+    if (attuale) attuale.evidenzia.forEach(e => e.classList.remove("esplorato"));
+    attuale = d;
+    d.evidenzia.forEach(e => e.classList.add("esplorato"));
+    fumetto.querySelector("pre").textContent = d.codice;
+    fumetto.querySelector("a").href = "#el-" + d.scheda;
+    fumetto.hidden = false;
+
+    // posizione: sotto l'elemento (o sopra, se non c'è spazio), dentro il riquadro
+    const box = boxAnteprima.getBoundingClientRect();
+    const r = d.evidenzia[0].getBoundingClientRect();
+    const larghezza = fumetto.offsetWidth, altezza = fumetto.offsetHeight;
+    let x = r.left - box.left;
+    x = Math.max(0, Math.min(x, box.width - larghezza));
+    let y = r.bottom - box.top + 8;
+    if (y + altezza > box.height && r.top - box.top - altezza - 8 > 0) y = r.top - box.top - altezza - 8;
+    fumetto.style.left = x + "px";
+    fumetto.style.top = y + "px";
+  }
+
+  function nascondiFumetto() {
+    fumetto.hidden = true;
+    if (attuale) attuale.evidenzia.forEach(e => e.classList.remove("esplorato"));
+    attuale = null;
+  }
+
+  // Mouse: piccolo ritardo, così il fumetto non "sfarfalla" muovendo il mouse
+  boxAnteprima.addEventListener("mouseover", function (e) {
+    if (fumetto.contains(e.target)) { clearTimeout(timerNascondi); return; }
+    clearTimeout(timerMostra); clearTimeout(timerNascondi);
+    timerMostra = setTimeout(() => mostraFumetto(e.target), 220);
+  });
+  boxAnteprima.addEventListener("mouseleave", function () {
+    clearTimeout(timerMostra);
+    // se un campo del form è selezionato (tastiera o tocco), il suo fumetto resta
+    const campo = document.activeElement;
+    if (campo && boxAnteprima.contains(campo) && !fumetto.contains(campo)) return;
+    timerNascondi = setTimeout(nascondiFumetto, 300);
+  });
+  boxAnteprima.addEventListener("focusout", function (e) {
+    if (!boxAnteprima.contains(e.relatedTarget)) timerNascondi = setTimeout(nascondiFumetto, 300);
+  });
+  // Tastiera e tocco: il fumetto segue il campo selezionato
+  boxAnteprima.addEventListener("focusin", function (e) {
+    if (!fumetto.contains(e.target)) mostraFumetto(e.target);
+  });
+
+  // Clic sul fumetto → spiegazione (con un lampo per ritrovarla)
+  fumetto.addEventListener("click", function (e) {
+    e.preventDefault();
+    const scheda = document.querySelector(fumetto.querySelector("a").getAttribute("href"));
+    nascondiFumetto();
+    if (!scheda) return;
+    scheda.scrollIntoView({ behavior: "smooth", block: "start" });
+    scheda.classList.remove("ritrovata");
+    void scheda.offsetWidth;
+    scheda.classList.add("ritrovata");
+  });
+</script>
+</body>
+</html>

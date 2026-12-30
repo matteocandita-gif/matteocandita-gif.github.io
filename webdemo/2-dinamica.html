@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2 · La pagina dinamica — Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-livelli">Architettura a 2 livelli <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>La pagina dinamica</h1>
+  <p class="domanda">Cosa succede quando apri una pagina <code>.php</code>?</p>
+
+  <!-- ===== Scena animata ===== -->
+  <section class="scena" aria-label="Animazione: richiesta e risposta con PHP">
+
+    <!-- Il browser -->
+    <div class="attore" data-attore="browser">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Browser <small>(client)</small>
+        <button class="info" data-popup="pop-browser" aria-label="Cos'è il browser?">i</button>
+      </div>
+      <div class="finestra">
+        <div class="finestra-barra">
+          <span class="finestra-punti"><i></i><i></i><i></i></span>
+          <label class="indirizzo" data-evidenzia-se="invito=si">
+            <span class="indirizzo-fisso">www.scuola.it/</span>
+            <input id="percorso-file" type="text" value="oggi.php" maxlength="40"
+                   spellcheck="false" autocomplete="off" placeholder="nome del file"
+                   aria-label="Pagina da richiedere al server www.scuola.it">
+          </label>
+          <button class="info" data-popup="pop-url" aria-label="Cos'è un indirizzo URL?">i</button>
+        </div>
+        <div class="finestra-contenuto">
+          <p class="stato-vuoto" data-se="browser=vuota">Pagina ancora vuota</p>
+          <p class="stato-attesa" data-se="browser=attesa">In attesa della risposta…</p>
+
+          <div class="resa compare" data-se="browser=oggi">
+            <h3>Benvenuto!</h3>
+            <p>Ore <span data-testo="ora"></span></p>
+            <p>Numero: <span data-testo="numero"></span></p>
+          </div>
+          <div class="resa compare" data-se="browser=index">
+            <h3>Istituto Scolastico</h3>
+            <p>Benvenuti nel sito della scuola.</p>
+            <p class="finti-link"><span>Orari</span><span>Oggi</span></p>
+          </div>
+          <div class="resa compare" data-se="browser=orari">
+            <h3>Orari delle lezioni</h3>
+            <p>Lunedì: 8:00 – 13:00</p>
+            <p>Martedì: 8:00 – 14:00</p>
+          </div>
+          <div class="resa resa-errore compare" data-se="browser=errore404">
+            <h3>404 – Pagina non trovata</h3>
+            <p>Il file richiesto non esiste su questo server.</p>
+          </div>
+          <div class="resa-500 compare" data-se="browser=errore500">
+            <strong>Questa pagina non funziona</strong>
+            <span>www.scuola.it non è in grado di gestire la richiesta.</span>
+            <code>HTTP ERROR 500</code>
+          </div>
+
+          <p class="nota-resa" data-se="browser=oggi">
+            Dov'è finito il codice PHP?
+            <button class="info" data-popup="pop-confronto" aria-label="Confronta il file sul server con la pagina ricevuta">i</button>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- La rete -->
+    <div class="rete">
+      <div class="corsia" data-corsia="richiesta" data-tipo="richiesta" data-verso="avanti">
+        <span class="corsia-etichetta">richiesta <span class="freccia-testo">→</span></span>
+      </div>
+      <span class="rete-nome">Internet</span>
+      <div class="corsia" data-corsia="risposta" data-tipo="risposta" data-verso="indietro">
+        <span class="corsia-etichetta"><span class="freccia-testo">←</span> risposta</span>
+      </div>
+    </div>
+
+    <!-- Il web server, con dentro l'interprete PHP -->
+    <div class="attore" data-attore="server">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Web server <small>(Apache + PHP)</small>
+        <button class="info" data-popup="pop-server" aria-label="Cos'è il web server?">i</button>
+      </div>
+      <div class="macchina">
+        <div class="macchina-barra">cartella del sito: htdocs/</div>
+        <ul class="cartella compatta">
+          <li data-evidenzia-se="file=index.html"><button class="file-link" data-file="index.html">index.html</button></li>
+          <li data-evidenzia-se="file=orari.html"><button class="file-link" data-file="orari.html">orari.html</button></li>
+          <li data-evidenzia-se="file=oggi.php"><button class="file-link" data-file="oggi.php">oggi.php</button></li>
+          <li data-evidenzia-se="file=rotto.php"><button class="file-link" data-file="rotto.php">rotto.php</button></li>
+          <li class="esito-ricerca errore" data-se="file=mancante" data-testo="cercato"></li>
+        </ul>
+
+        <!-- L'interprete PHP -->
+        <div class="interprete" data-evidenzia-se="php=riceve|esegue|prodotto|errore">
+          <div class="interprete-barra">
+            Interprete PHP
+            <button class="info" data-popup="pop-php" aria-label="Cos'è l'interprete PHP?">i</button>
+          </div>
+          <p class="interprete-nota" data-se="php=attesa">In attesa di un file <code>.php</code></p>
+          <p class="interprete-nota" data-se="php=salta">Non interviene: è un file <code>.html</code></p>
+          <p class="interprete-nota" data-se="php=riceve">Riceve <code data-testo="file-php"></code> e legge il codice…</p>
+
+          <!-- oggi.php: il codice eseguito, con i valori calcolati -->
+          <ol class="codice-php" data-se="php=esegue">
+            <li><span>$ora = date("H:i:s");</span><em>→ "<span data-testo="ora"></span>"</em></li>
+            <li><span>$num = rand(1, 90);</span><em>→ <span data-testo="numero"></span></em></li>
+            <li><span>echo "&lt;p&gt;Ore $ora&lt;/p&gt;";</span><em>stampa</em></li>
+            <li><span>echo "&lt;p&gt;Numero: $num&lt;/p&gt;";</span><em>stampa</em></li>
+          </ol>
+
+          <!-- oggi.php: ciò che resta dopo l'esecuzione -->
+          <div data-se="php=prodotto">
+            <pre class="output-php" data-testo="output"></pre>
+            <p class="interprete-nota">L'output prende il posto del codice PHP</p>
+          </div>
+
+          <!-- rotto.php: l'errore -->
+          <div data-se="php=errore">
+            <ol class="codice-php con-errore">
+              <li><span>$ora = date("H:i:s")</span><em>manca ;</em></li>
+              <li><span>echo "&lt;p&gt;Ore $ora&lt;/p&gt;";</span><em>?</em></li>
+            </ol>
+            <p class="errore-php">Parse error: syntax error, unexpected token "echo"</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pacchetto" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Da ricordare (compare alla fine) ===== -->
+  <aside class="da-ricordare" data-se="finale=si">
+    <h2>Da ricordare <span class="caso" data-caso></span></h2>
+    <p data-se="ricorda=php">Il codice PHP viene <strong>eseguito sul server</strong>: al browser arriva solo l'HTML che ha prodotto. E ogni richiesta può dare un <strong>risultato diverso</strong>.</p>
+    <p data-se="ricorda=php"><button class="bottone" data-popup="pop-confronto">Confronta il file sul server con la pagina ricevuta</button></p>
+    <p data-se="ricorda=statica">Un file <code>.html</code> non passa dall'interprete PHP: il server lo spedisce <strong>così com'è</strong>, come nella tappa 1.</p>
+    <p data-se="ricorda=errore500">Se il codice PHP contiene un errore, il server risponde <strong>500 Internal Server Error</strong>. Anche in questo caso il browser non vede il codice. <button class="info" data-popup="pop-500" aria-label="E con XAMPP?">i</button></p>
+    <p data-se="ricorda=errore404">Il file non esiste: il server risponde <strong>404</strong>, come per le pagine statiche. L'interprete PHP non entra nemmeno in gioco.</p>
+  </aside>
+
+  <!-- Riapre il menu con le scelte (compare dopo la prima chiusura) -->
+  <button class="bottone altri-casi" id="btn-altri-casi" type="button" hidden>Prova con casi diversi…</button>
+
+  <!-- ===== Dietro le quinte (secondo livello, chiuso all'inizio) ===== -->
+  <details class="dettaglio compare" data-dopo-la-fine hidden>
+    <summary><strong>Dietro le quinte</strong> · il testo esatto dei messaggi HTTP</summary>
+    <div class="dettaglio-corpo">
+      <p class="dettaglio-intro">
+        Browser e server si scambiano semplice testo, fatto così.
+        <button class="info" data-popup="pop-http" aria-label="Cos'è HTTP?">i</button>
+      </p>
+      <div class="messaggi">
+        <article class="messaggio" data-tipo="richiesta" data-evidenzia-se="richiesta=attiva">
+          <div class="messaggio-testa">
+            <h3>Richiesta HTTP</h3>
+            <span class="verso">browser → server</span>
+            <button class="info" data-popup="pop-richiesta" aria-label="Com'è fatta una richiesta?">i</button>
+          </div>
+          <p class="segnaposto" data-se="richiesta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="richiesta=attiva|vista">
+            <div class="http-parte">
+              <span class="http-nome">riga di richiesta</span>
+              <pre data-testo="riga"></pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">intestazioni</span>
+              <pre>Host: www.scuola.it</pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="messaggio" data-tipo="risposta" data-evidenzia-se="risposta=attiva">
+          <div class="messaggio-testa">
+            <h3>Risposta HTTP</h3>
+            <span class="verso">server → browser</span>
+            <button class="info" data-popup="pop-risposta" aria-label="Com'è fatta una risposta?">i</button>
+          </div>
+          <p class="segnaposto" data-se="risposta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="risposta=attiva|vista">
+            <div class="http-parte">
+              <span class="http-nome">riga di stato</span>
+              <pre data-testo="stato"></pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">intestazioni</span>
+              <pre>Content-Type: text/html</pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">corpo</span>
+              <pre data-testo="corpo"></pre>
+            </div>
+          </div>
+          <p class="nota" data-se="risposta=attiva|vista ricorda=php">
+            Nel corpo <strong>non c'è traccia del codice PHP</strong>: solo il risultato della sua esecuzione.
+          </p>
+          <p class="nota" data-se="risposta=attiva|vista ricorda=statica">
+            Il corpo è <strong>identico</strong> al file sul server.
+          </p>
+        </article>
+      </div>
+    </div>
+  </details>
+
+</main>
+
+<!-- ===== Piè di pagina: teoria e prossima tappa ===== -->
+<footer class="piede">
+  <nav class="testata-interno" aria-label="Teoria e prossima tappa">
+    <a class="piede-teoria" data-teoria="pagine-dinamiche">
+      <small>Teoria</small>
+      <span class="titolo-teoria"></span>
+    </a>
+    <a class="piede-prossima" id="prossima">
+      <small>Prossima tappa</small>
+      <span class="titolo-tappa"></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</footer>
+
+<!-- ===== Menu di fine simulazione ===== -->
+<div class="fine" id="fine" role="dialog" aria-modal="true" aria-labelledby="fine-titolo" hidden>
+  <div class="fine-scheda">
+    <div class="fine-testa">
+      <h2 id="fine-titolo">
+        <span data-solo-fine>✓ Simulazione finita</span>
+        <span data-solo-riapertura hidden>Prova con casi diversi</span>
+      </h2>
+      <button class="bottone primario" type="button" data-chiudi-fine>← Torna alla scena</button>
+    </div>
+
+    <p class="fine-esito" data-solo-fine>Il browser ha ricevuto <strong data-testo="esito-codice"></strong> <span data-testo="esito-dettaglio"></span></p>
+    <div class="fine-ricorda" data-solo-fine></div>
+
+    <p class="fine-oppure"><span data-solo-fine>Oppure prova con un caso diverso: scegli una scheda, poi scrivi tu l'indirizzo nella barra.</span><span data-solo-riapertura hidden>Scegli una scheda, poi scrivi tu l'indirizzo nella barra:</span></p>
+    <div class="prove">
+      <button class="prova-scheda" type="button" data-prova="oggi.php">
+        <strong>oggi.php, di nuovo</strong>
+        <small>ora e numero saranno gli stessi?</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="orari.html">
+        <strong>orari.html</strong>
+        <small>un file .html: serve l'interprete PHP?</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="rotto.php">
+        <strong>rotto.php</strong>
+        <small>un file PHP con un errore nel codice</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="pagella.php">
+        <strong>pagella.php</strong>
+        <small>un file che sul server non c'è</small>
+      </button>
+      <button class="prova-scheda" type="button" data-scrivi-tu>
+        <strong>Scrivi tu l'indirizzo</strong>
+        <small>scegli un nome di file a piacere</small>
+      </button>
+    </div>
+    <p class="fine-torna"><button class="bottone" type="button" data-torna-partenza hidden>↺ Torna all'esempio di partenza</button></p>
+  </div>
+</div>
+
+
+<!-- =====================================================
+     POPUP DI APPROFONDIMENTO
+     ===================================================== -->
+
+<dialog class="popup" id="pop-livelli">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Perché ancora «2 livelli»?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Anche se ora c'è PHP, i protagonisti restano due:</p>
+    <ul>
+      <li>il <strong>client</strong> (il browser), che <em>chiede</em>;</li>
+      <li>il <strong>server</strong>, che <em>risponde</em>.</li>
+    </ul>
+    <p>L'interprete PHP lavora <strong>dentro</strong> il web server: non è un terzo protagonista. Il terzo livello arriverà con il database.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-browser">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il browser (client)</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>È il programma con cui navighi: Chrome, Firefox, Edge, Safari…</p>
+    <p>Nel modello client-server è il <strong>client</strong>: invia le richieste e mostra le risposte che riceve. Il browser <strong>non sa eseguire PHP</strong>: sa solo mostrare HTML, CSS e immagini (ed eseguire JavaScript).</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-url">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'indirizzo (URL)</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>L'indirizzo dice al browser <strong>a chi</strong> chiedere e <strong>che cosa</strong> chiedere:</p>
+    <div class="url-parti">
+      <span class="url-protocollo">http://<small>protocollo</small></span>
+      <span class="url-dominio">www.scuola.it<small>quale server</small></span>
+      <span class="url-percorso">/oggi.php<small>quale file</small></span>
+    </div>
+    <p>Per il browser una pagina <code>.php</code> si chiede esattamente come una <code>.html</code>: la differenza la fa il server.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-server">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il web server con PHP</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Il web server (<strong>Apache</strong>) guarda l'estensione del file richiesto:</p>
+    <ul>
+      <li><code>.html</code>, <code>.css</code>, immagini… → li spedisce <strong>così come sono</strong>;</li>
+      <li><code>.php</code> → prima li passa all'<strong>interprete PHP</strong>, poi spedisce il risultato.</li>
+    </ul>
+    <p>In XAMPP Apache e PHP sono già collegati: basta mettere i file <code>.php</code> nella cartella <code>htdocs</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-php">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'interprete PHP</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>È il programma che legge un file <code>.php</code> dall'alto in basso:</p>
+    <ul>
+      <li>l'HTML fuori dai tag <code>&lt;?php … ?&gt;</code> passa <strong>così com'è</strong>;</li>
+      <li>le istruzioni dentro i tag vengono <strong>eseguite</strong>;</li>
+      <li>quello che viene stampato con <code>echo</code> diventa parte della pagina.</li>
+    </ul>
+    <p>Il risultato è una normale pagina HTML, pronta da spedire al browser.</p>
+  </div>
+</dialog>
+
+<dialog class="popup largo" id="pop-confronto">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Dov'è finito il codice PHP?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="confronto">
+      <div>
+        <h3>Sul server: <code>oggi.php</code></h3>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Oggi&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Benvenuto!&lt;/h1&gt;
+<mark>  &lt;?php
+    $ora = date("H:i:s");
+    $num = rand(1, 90);
+    echo "&lt;p&gt;Ore $ora&lt;/p&gt;";
+    echo "&lt;p&gt;Numero: $num&lt;/p&gt;";
+  ?&gt;</mark>
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+      <div>
+        <h3>Nel browser (<kbd>Ctrl</kbd>+<kbd>U</kbd>)</h3>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Oggi&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Benvenuto!&lt;/h1&gt;
+<mark>  <span data-testo="output-riga1"></span>
+  <span data-testo="output-riga2"></span></mark>
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+    </div>
+    <p>La parte evidenziata è l'unica che cambia: sul server c'è il <strong>codice</strong>, nel browser arriva solo il suo <strong>risultato</strong>. Per questo nessuno può leggere il tuo PHP dalla pagina.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-500">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>E con XAMPP?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Un server pubblico di solito <strong>nasconde</strong> i dettagli dell'errore e risponde soltanto <strong>500</strong>: mostrarli ai visitatori sarebbe un rischio.</p>
+    <p>XAMPP invece è configurato per chi sviluppa: al posto della pagina di errore vedrai direttamente il messaggio, per esempio:</p>
+<pre>Parse error: syntax error, unexpected token "echo"
+in C:\xampp\htdocs\rotto.php on line 3</pre>
+    <p>Il numero di riga ti aiuta a trovare l'errore (qui manca il <code>;</code> alla riga prima).</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-file">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2 id="pop-file-titolo"></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <pre id="pop-file-contenuto"></pre>
+    <p id="pop-file-nota"></p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-http">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>HTTP</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><strong>HTTP</strong> (<em>HyperText Transfer Protocol</em>) è l'insieme di regole con cui browser e web server si parlano.</p>
+    <p>Ogni scambio è sempre una coppia: una <strong>richiesta</strong> e una <strong>risposta</strong>. Che la pagina sia statica o dinamica, i messaggi hanno la stessa forma.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-richiesta">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Com'è fatta una richiesta</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li><strong>Riga di richiesta</strong>: il <em>metodo</em> (<code>GET</code> = «dammi»), il percorso del file e la versione di HTTP.</li>
+      <li><strong>Intestazioni</strong>: informazioni aggiuntive, una per riga. <code>Host</code> dice a quale sito è rivolta la richiesta.</li>
+    </ul>
+    <p>Nella richiesta non c'è nulla che dica «esegui il PHP»: è il server a deciderlo, guardando l'estensione del file.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-risposta">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Com'è fatta una risposta</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li><strong>Riga di stato</strong>: un codice numerico che dice com'è andata.</li>
+      <li><strong>Intestazioni</strong>: per esempio <code>Content-Type</code>. Anche per un file <code>.php</code> vale <code>text/html</code>: il browser riceve HTML.</li>
+      <li><strong>Corpo</strong>: la pagina prodotta.</li>
+    </ul>
+    <dl class="codici">
+      <dt>200</dt><dd>OK: tutto bene</dd>
+      <dt>404</dt><dd>Not Found: il file non esiste</dd>
+      <dt>500</dt><dd>Internal Server Error: qualcosa è andato storto sul server (per esempio un errore nel codice PHP)</dd>
+    </dl>
+  </div>
+</dialog>
+
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/scena.js"></script>
+<script>
+  /* =====================================================
+     I FILE PRESENTI SUL SERVER (cartella htdocs)
+     ===================================================== */
+  const FILE_SUL_SERVER = {
+    "index.html": {
+      tipo: "html", vista: "index",
+      corpo:
+`<!DOCTYPE html>
+<html>
+<head>
+  <title>Istituto Scolastico</title>
+</head>
+<body>
+  <h1>Istituto Scolastico</h1>
+  <p>Benvenuti nel sito della scuola.</p>
+  <a href="orari.html">Orari</a>
+  <a href="oggi.php">Oggi</a>
+</body>
+</html>`
+    },
+    "orari.html": {
+      tipo: "html", vista: "orari",
+      corpo:
+`<!DOCTYPE html>
+<html>
+<head>
+  <title>Orari</title>
+</head>
+<body>
+  <h1>Orari delle lezioni</h1>
+  <p>Lunedì: 8:00 – 13:00</p>
+  <p>Martedì: 8:00 – 14:00</p>
+</body>
+</html>`
+    },
+    "oggi.php": {
+      tipo: "php", vista: "oggi",
+      corpo:
+`<!DOCTYPE html>
+<html>
+<head>
+  <title>Oggi</title>
+</head>
+<body>
+  <h1>Benvenuto!</h1>
+  <?php
+    $ora = date("H:i:s");
+    $num = rand(1, 90);
+    echo "<p>Ore $ora</p>";
+    echo "<p>Numero: $num</p>";
+  ?>
+</body>
+</html>`
+    },
+    "rotto.php": {
+      tipo: "php-errore", vista: "errore500",
+      corpo:
+`<!DOCTYPE html>
+<html>
+<body>
+  <?php
+    $ora = date("H:i:s")
+    echo "<p>Ore $ora</p>";
+  ?>
+</body>
+</html>`
+    }
+  };
+
+  const PAGINA_404 =
+`<h1>404 – Pagina non trovata</h1>
+<p>Il file richiesto non esiste
+su questo server.</p>`;
+
+  const PAGINA_500 =
+`<h1>500 – Internal Server Error</h1>
+<p>Il server non è riuscito a
+completare la richiesta.</p>`;
+
+  // Impedisce che il testo scritto dall'utente venga interpretato come HTML
+  function testoSicuro(t) {
+    return t.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // L'ora del momento della richiesta, come la darebbe date("H:i:s")
+  function oraAttuale() {
+    const d = new Date();
+    return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
+  }
+
+  /* =====================================================
+     COSTRUZIONE DEI PASSI A PARTIRE DALL'INDIRIZZO SCRITTO
+     ===================================================== */
+  // daScrivere (facoltativo): il file che allo studente si chiede di scrivere nella barra
+  function creaScenario(scritto, daScrivere) {
+    const percorso = scritto.trim()
+      .replace(/^(https?:\/\/)?www\.scuola\.it/i, "")
+      .replace(/^\/+/, "");
+    const nomeFile = (percorso === "") ? "index.html" : percorso;
+    const esiste = Object.prototype.hasOwnProperty.call(FILE_SUL_SERVER, nomeFile);
+    const file = esiste ? FILE_SUL_SERVER[nomeFile] : null;
+    const tipo = esiste ? file.tipo : "mancante";   // html | php | php-errore | mancante
+
+    const nome = "<code>" + testoSicuro(nomeFile) + "</code>";
+    const richiesta = "GET /" + percorso;
+
+    // valori "calcolati" da PHP in questa richiesta
+    const ora = oraAttuale();
+    const numero = String(1 + Math.floor(Math.random() * 90));
+    const riga1 = "<p>Ore " + ora + "</p>";
+    const riga2 = "<p>Numero: " + numero + "</p>";
+
+    const esito = tipo === "mancante" ? "404 Not Found"
+                : tipo === "php-errore" ? "500 Internal Server Error"
+                : "200 OK";
+
+    // --- passi comuni all'inizio ---
+    const passi = [
+      { didascalia: daScrivere == null
+          ? "Scrivi nella barra il file da chiedere e premi <strong>Invio</strong>, oppure premi <strong>▶ Riproduci</strong>."
+          : "Nella barra degli indirizzi scrivi <code>" + testoSicuro(daScrivere) + "</code> e premi <strong>Invio</strong>.",
+        attivo: "browser" },
+      { didascalia: "Il browser prepara la <strong>richiesta HTTP</strong> per " + nome + ", esattamente come per una pagina statica.",
+        attivo: "browser",
+        stato: { richiesta: "attiva", browser: "attesa", invito: "no" },
+        pacchetto: { corsia: "richiesta", su: "browser", etichetta: richiesta } },
+      { didascalia: "La richiesta viaggia in rete fino al web server.",
+        attivo: "rete",
+        pacchetto: { corsia: "richiesta", da: "browser", a: "server", etichetta: richiesta } }
+    ];
+
+    // --- la parte centrale cambia con il tipo di file ---
+    if (tipo === "mancante") {
+      passi.push({ didascalia: "Il web server cerca " + nome + " nella sua cartella… ma non c'è! L'interprete PHP non entra nemmeno in gioco.",
+        attivo: "server", stato: { richiesta: "vista", file: "mancante" } });
+
+    } else if (tipo === "html") {
+      passi.push({ didascalia: "Il web server trova " + nome + ": è un file <strong>.html</strong>, quindi non serve PHP. Lo spedirà così com'è.",
+        attivo: "server", stato: { richiesta: "vista", file: nomeFile, php: "salta" } });
+
+    } else {
+      passi.push({ didascalia: "Il web server trova " + nome + ": è un file <strong>.php</strong>, quindi non lo spedisce così com'è. Lo passa all'<strong>interprete PHP</strong>.",
+        attivo: "server", stato: { richiesta: "vista", file: nomeFile, php: "riceve" } });
+
+      if (tipo === "php") {
+        passi.push({ didascalia: "PHP <strong>esegue il codice</strong>: calcola l'ora e un numero a caso, poi li stampa con <code>echo</code>.",
+          attivo: "server", stato: { php: "esegue" } });
+        passi.push({ didascalia: "Al posto del codice PHP resta solo il suo <strong>output</strong>: una normale pagina HTML.",
+          attivo: "server", stato: { php: "prodotto" } });
+      } else {
+        passi.push({ didascalia: "PHP prova a eseguire il codice, ma trova un <strong>errore</strong>: alla riga dell'ora manca il punto e virgola.",
+          attivo: "server", stato: { php: "errore" } });
+      }
+    }
+
+    // --- risposta ---
+    const didascaliaRisposta = {
+      "mancante": "Il server risponde con il codice <strong>404 Not Found</strong>.",
+      "html": "Il server prepara la <strong>risposta</strong>: codice <strong>200 OK</strong> e il file così com'è.",
+      "php": "Il server prepara la <strong>risposta</strong>: codice <strong>200 OK</strong> e, nel corpo, l'HTML prodotto da PHP. Il codice PHP resta sul server.",
+      "php-errore": "Il server risponde con il codice <strong>500 Internal Server Error</strong>: la pagina non si può generare."
+    }[tipo];
+
+    passi.push({ didascalia: didascaliaRisposta, attivo: "server",
+      stato: { risposta: "attiva" },
+      pacchetto: { corsia: "risposta", su: "server", etichetta: esito.replace(" Internal Server Error", " Error") } });
+    passi.push({ didascalia: "La risposta viaggia in rete fino al browser.", attivo: "rete",
+      pacchetto: { corsia: "risposta", da: "server", a: "browser", etichetta: esito.replace(" Internal Server Error", " Error") } });
+
+    const didascaliaFinale = {
+      "mancante": "Il browser mostra la pagina di errore che ha ricevuto.",
+      "html": "Il browser legge l'HTML e disegna la pagina.",
+      "php": "Il browser disegna la pagina. Non sa che è stata generata da PHP: per lui è HTML come tutte le altre.",
+      "php-errore": "Il browser mostra un messaggio di errore. Il codice PHP non gli è mai arrivato."
+    }[tipo];
+    const vista = { "mancante": "errore404", "html": esiste ? file.vista : "", "php": "oggi", "php-errore": "errore500" }[tipo];
+
+    passi.push({ didascalia: didascaliaFinale, attivo: "browser",
+      stato: { risposta: "vista", browser: vista, finale: "si" } });
+
+    // --- testi che cambiano da scenario a scenario ---
+    const htmlProdotto = FILE_SUL_SERVER["oggi.php"].corpo
+      .replace(/  <\?php[\s\S]*?\?>/, "  " + riga1 + "\n  " + riga2);
+
+    const corpo = { "mancante": PAGINA_404, "html": esiste ? file.corpo : "", "php": htmlProdotto, "php-errore": PAGINA_500 }[tipo];
+
+    const dettaglioEsito = {
+      "mancante": "· pagina di errore mostrata",
+      "html": "· il file .html, spedito così com'è",
+      "php": "· la pagina prodotta da PHP (Ore " + ora + ", Numero: " + numero + ")",
+      "php-errore": "· messaggio di errore mostrato, nessuna traccia del codice"
+    }[tipo];
+
+    return {
+      chiave: nomeFile,                 // identifica il caso (menu di fine)
+      caso: percorso === "" ? "www.scuola.it" : nomeFile,
+      statoIniziale: {
+        browser: "vuota", richiesta: "nascosta", risposta: "nascosta",
+        file: "", finale: "no", invito: "si", php: "attesa",
+        ricorda: { "mancante": "errore404", "html": "statica", "php": "php", "php-errore": "errore500" }[tipo]
+      },
+      testi: {
+        riga: "GET /" + percorso + " HTTP/1.1",
+        stato: "HTTP/1.1 " + esito,
+        corpo: corpo,
+        cercato: nomeFile + "? Non c'è!",
+        "file-php": nomeFile,
+        "esito-codice": esito,
+        "esito-dettaglio": dettaglioEsito,
+        ora: ora,
+        numero: numero,
+        output: riga1 + "\n" + riga2,
+        "output-riga1": riga1,
+        "output-riga2": riga2
+      },
+      passi: passi
+    };
+  }
+
+  /* =====================================================
+     AVVIO E INTERAZIONI
+     ===================================================== */
+  const barra = document.getElementById("percorso-file");
+
+  const INDIRIZZO_INIZIALE = barra.value;
+  const SUGGERIMENTO_BASE = barra.placeholder;
+
+  // Indirizzo che allo studente si chiede di scrivere (schede del menu di fine);
+  // null = nessuna richiesta in corso
+  let daScrivere = null;
+
+  // Il suggerimento compare anche dentro la barra, finché è vuota
+  function suggerisci(testo) {
+    barra.placeholder = testo === null ? SUGGERIMENTO_BASE : (testo === "" ? "(vuoto)" : testo);
+    barra.parentElement.classList.toggle("con-suggerimento", testo !== null);
+  }
+
+  // Se la barra è vuota mentre si aspetta che lo studente scriva, vale l'indirizzo richiesto
+  function indirizzoScelto() {
+    return (barra.value === "" && daScrivere !== null) ? daScrivere : barra.value;
+  }
+
+  Scena.avvia({
+    scenari: { richiesta: creaScenario(barra.value) },
+    // quando parte la richiesta il suggerimento non serve più; se lo studente ha premuto ▶
+    // senza scrivere, l'indirizzo richiesto compare nella barra
+    alPasso: function (n) {
+      if (n === 0 || daScrivere === null) return;
+      if (barra.value === "") barra.value = daScrivere;
+      daScrivere = null;
+      suggerisci(null);
+    }
+  });
+
+  // Ogni volta che l'indirizzo cambia, la scena riparte dal passo 0
+  barra.addEventListener("input", function () {
+    Scena.mostra("richiesta", creaScenario(indirizzoScelto(), daScrivere));
+  });
+
+  // Invio = parte la richiesta (con nuovi valori: ora e numero cambiano)
+  barra.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      Scena.mostra("richiesta", creaScenario(indirizzoScelto()), true);
+      barra.blur();
+    }
+  });
+
+  // Schede del menu di fine simulazione: la barra si svuota e allo studente si chiede
+  // di scrivere lui l'indirizzo; la scena resta al passo 0, in pausa
+  function chiediDiScrivere(indirizzo) {
+    daScrivere = indirizzo;
+    barra.value = "";
+    suggerisci(indirizzo);
+    Scena.mostra("richiesta", creaScenario(indirizzo, indirizzo), false);
+    document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+    barra.focus({ preventScroll: true });
+  }
+  document.querySelectorAll("[data-prova]").forEach(function (b) {
+    b.addEventListener("click", () => chiediDiScrivere(b.dataset.prova));
+  });
+  // "Torna all'esempio di partenza": rimette subito l'indirizzo iniziale
+  document.querySelectorAll("[data-torna-partenza]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      daScrivere = null;
+      suggerisci(null);
+      barra.value = INDIRIZZO_INIZIALE;
+      Scena.mostra("richiesta", creaScenario(INDIRIZZO_INIZIALE), false);
+      document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+  // "Scrivi tu l'indirizzo": il menu si chiude e il cursore va nella barra
+  document.querySelectorAll("[data-scrivi-tu]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      daScrivere = null;
+      suggerisci(null);
+      Scena.mostra("richiesta", creaScenario(barra.value), false);
+      document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+      barra.focus({ preventScroll: true });
+      barra.select();
+    });
+  });
+
+  // Cliccando un file nella cartella del server se ne vede il contenuto
+  document.querySelectorAll("[data-file]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const nome = b.dataset.file;
+      const file = FILE_SUL_SERVER[nome];
+      document.getElementById("pop-file-titolo").textContent = "Il file " + nome + " sul server";
+      document.getElementById("pop-file-contenuto").textContent = file.corpo;
+      document.getElementById("pop-file-nota").textContent = file.tipo === "html"
+        ? "È un file .html: il server lo spedisce così com'è."
+        : "È un file .php: prima di spedirlo, il server lo fa eseguire all'interprete PHP.";
+      document.getElementById("pop-file").showModal();
+    });
+  });
+</script>
+</body>
+</html>

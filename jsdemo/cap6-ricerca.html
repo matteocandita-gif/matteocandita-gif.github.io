@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ricerca di un elemento</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-bandiera">La variabile <code>trovato</code> <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-if">Perché <code>if (trovato)</code>? <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Ricerca di un elemento</h1>
+  <p class="domanda">Come si scopre se un valore è presente in un array?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena codice-largo" style="--quota-codice: 1.8fr" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">ricerca.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-prova="rispondi">
+          <strong>Cerca un altro numero</strong>
+          <small>si ricomincia: rispondi tu al <code>prompt</code> (prova un numero che non c'è)</small>
+        </button>
+        <button class="scelta" type="button" data-prova="elseSbagliato" id="scelta-errore">
+          <strong>Un errore tipico</strong>
+          <small>un <code>else</code> che rimette <code>trovato = false</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="corretto" id="scelta-corretto" hidden>
+          <strong>Senza l'<code>else</code></strong>
+          <small>torna al codice corretto, stesso numero cercato</small>
+        </button>
+        <button class="scelta" type="button" data-vai-campo="valori">
+          <strong>Cambia i numeri fortunati</strong>
+          <small>scrivili direttamente nel codice, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-prova="partenza" id="scelta-ripristina" hidden>
+          <strong>Torna all'esempio di partenza</strong>
+          <small>i numeri iniziali, risposta da dare</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="normale">
+      <p>Per sapere <strong>se</strong> un valore c'è si usa una variabile booleana: parte <code>false</code> ("non ancora trovato") e diventa <code>true</code> quando una cella è uguale al valore cercato. Una volta <code>true</code>, <strong>resta</strong> <code>true</code> fino alla fine del ciclo.</p>
+      <p>La risposta si dà solo <strong>dopo</strong> il ciclo, quando tutte le celle sono state controllate: <code>if (trovato) … else …</code>.</p>
+    </div>
+    <div data-variante="assente">
+      <p>Se il valore non c'è, nessun confronto è vero: <code>trovato</code> resta <code>false</code> dall'inizio alla fine e si esegue l'<code>else</code>.</p>
+    </div>
+    <div data-variante="nan">
+      <p>Con una parola al posto del numero, <code>Number</code> dà <code>NaN</code>, e <code>NaN == …</code> è sempre falso: il valore non viene mai trovato.</p>
+    </div>
+    <div data-variante="elseSbagliato">
+      <p>Con l'<code>else</code> dentro il ciclo, <code>trovato</code> viene <strong>riscritto a ogni giro</strong>: alla fine dice solo se l'<strong>ultima</strong> cella era quella cercata. Il valore trovato prima viene "dimenticato".</p>
+      <p>Nella ricerca <code>trovato</code> si mette a <code>true</code> e basta: a <code>false</code> ci pensa la riga prima del ciclo.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap6-ricerca"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap6-posizione.html"></a>
+      <a data-esempio="cap6-conteggio.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-bandiera">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>La variabile <code>trovato</code></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>trovato</code> è una variabile <strong>booleana</strong>: può valere solo <code>true</code> o <code>false</code>. Funziona come una bandierina:</p>
+    <dl class="tre-parti">
+      <dt>prima del ciclo</dt><dd><code>let trovato = false;</code> la bandierina è abbassata: non l'abbiamo ancora trovato</dd>
+      <dt>dentro il ciclo</dt><dd>se una cella è uguale al numero cercato, la bandierina si alza: <code>trovato = true;</code></dd>
+      <dt>dopo il ciclo</dt><dd>si guarda la bandierina: alzata = il numero c'è</dd>
+    </dl>
+    <p>Una volta alzata, la bandierina non si abbassa più: le celle dopo non la toccano.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-if">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Perché <code>if (trovato)</code>?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>La condizione di un <code>if</code> deve valere <code>true</code> o <code>false</code>, e <code>trovato</code> vale già <code>true</code> o <code>false</code>: non serve scrivere <code>trovato == true</code>.</p>
+    <pre>if (trovato)          // si legge: "se trovato"
+if (trovato == true)  // stesso risultato, più lungo</pre>
+    <p>Attenzione a <code>==</code> (confronto) e <code>=</code> (assegnazione): nell'<code>if</code> del ciclo serve il confronto, <code>numeriFortunati[i] == cercato</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Qui compaiono le variabili che esistono <strong>in quel momento</strong>. Ogni variabile è un <strong>contenitore</strong> con un nome: dentro c'è il suo valore. In <span style="background:var(--cambiato);padding:0 4px">giallo</span> quella appena creata o cambiata, con il valore che c'era prima.</p>
+    <p>Nell'array, l'etichetta blu <code>i = …</code> indica la cella che si sta confrontando; l'etichetta <span style="background:var(--segno);color:#fff;border-radius:999px;padding:0 6px;font-size:.85em;font-weight:700">trovato</span> la cella che ha fatto diventare <code>trovato</code> vero.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Codice del libro (cap. 6, "Ricerca di un elemento in un array", senza salvataggio della posizione).
+     Il numero cercato arriva da un prompt: come in "Popolamento", tutti i passi esistono
+     da subito (con una risposta provvisoria) e la simulazione si ferma al prompt
+     finché non arriva la risposta vera (programma.attesa).
+     variante: "normale" | "elseSbagliato" (errore tipico: else { trovato = false; } nel ciclo)
+     ===================================================== */
+  const NUMERI_INIZIALI = [7, 13, 3, 21, 17];
+  const DOMANDA = "Inserisci un numero:";
+  const SUGGERITO = "13";
+
+  function programma(valori, risposta, variante, introduzione) {
+    const n = valori.length;
+    const errato = variante === "elseSbagliato";
+    const A = "numeriFortunati";
+    const SI = "Il numero è fortunato", NO = "Il numero non è presente tra i numeri fortunati";
+    const righe = [];
+    const riga = {};
+    const metti = (testo, chiave) => { righe.push(testo); if (chiave) riga[chiave] = righe.length; };
+    metti("let " + A + " = [«@valori:" + valori.join(", ") + "»];", "arr");
+    metti('let cercato = Number(«prompt:prompt("' + DOMANDA + '")»);', "prompt");
+    metti("let trovato = false;", "falso");
+    metti("for («init:let i = 0»; «cond:i < " + A + ".length»; «inc:i++») {", "for");
+    metti("    if («se:" + A + "[i] == cercato») {", "se");
+    metti("        «vero:trovato = true»;", "vero");
+    if (errato) { metti("    } else {"); metti("        «rimetti:trovato = false»;", "rimetti"); }
+    metti("    }");
+    metti("}");
+    metti("if («fine:trovato») {", "fine");
+    metti('    console.log(«si:"' + SI + '"»);', "si");
+    metti("} else {");
+    metti('    console.log(«no:"' + NO + '"»);', "no");
+    metti("}");
+
+    const passi = [];
+    const vArr = { nome: A, valore: valori };
+    const etichette = new Set([variante]);
+    let attesa;
+    let segnata = null;
+    const seg = () => (segnata === null ? undefined : { array: A, indice: segnata, etichetta: "trovato" });
+    const mem = (extra) => [vArr].concat(extra || []);
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>: quando arriva il <code>prompt</code>, la simulazione si ferma ad aspettare il numero da cercare. I numeri fortunati si possono cambiare nel codice.",
+      memoria: [], console: []
+    });
+    passi.push({
+      riga: riga.arr,
+      didascalia: "Si crea l'array <code>" + A + "</code> con " + n + (n === 1 ? " elemento." : " elementi."),
+      memoria: mem(), cambiate: [A], console: []
+    });
+
+    // il prompt: si ferma ad aspettare la risposta
+    if (risposta === undefined) attesa = passi.length;
+    const r = risposta === undefined ? SUGGERITO : risposta;
+    passi.push({
+      riga: riga.prompt, frammento: "prompt",
+      prompt: { messaggio: DOMANDA, suggerito: SUGGERITO, risposta: risposta },
+      didascalia: risposta === undefined
+        ? "<code>prompt</code> chiede il numero da cercare e <strong>aspetta</strong>: scrivilo e premi <strong>OK</strong>."
+        : r === null
+          ? "<code>prompt</code> apre la finestra: è stato premuto <strong>Annulla</strong>."
+          : "<code>prompt</code> apre la finestra: è stato scritto <code>" + r + "</code> ed è stato premuto OK.",
+      memoria: mem(), console: []
+    });
+    const cercato = Number(r);
+    const testo = r === null ? "null" : '"' + r + '"';
+    let nota = "il testo diventa un numero";
+    if (r === null) { nota = "Number(null) vale 0"; etichette.add("annulla"); }
+    else if (isNaN(cercato)) { nota = testo + " non è un numero"; etichette.add("nan"); }
+    else if (r.trim() === "") nota = "un testo vuoto vale 0";
+    const conCercato = [{ nome: "cercato", valore: cercato }];
+    passi.push({
+      riga: riga.prompt,
+      valuta: { su: "prompt", esito: isNaN(cercato) ? false : undefined, righe: [
+        { testo: 'Number(prompt("' + DOMANDA + '"))' },
+        { testo: "Number(«" + testo + "»)", nota: r === null ? "con Annulla prompt restituisce null" : "prompt restituisce sempre un testo" },
+        { testo: String(cercato), nota: nota + " → va in cercato" }
+      ] },
+      didascalia: isNaN(cercato)
+        ? "<code>" + testo + "</code> non è un numero: <code>cercato</code> vale <strong>NaN</strong>. Il programma va avanti lo stesso."
+        : "Il numero da cercare è <strong>" + cercato + "</strong>: va nella variabile <code>cercato</code>.",
+      memoria: mem(conCercato), cambiate: ["cercato"], console: []
+    });
+    let t = false;
+    const tutte = (i) => {
+      const m = conCercato.concat([{ nome: "trovato", valore: t }]);
+      if (i !== undefined) m.push({ nome: "i", valore: i });
+      return mem(m);
+    };
+    passi.push({
+      riga: riga.falso,
+      didascalia: "<code>trovato</code> parte da <code>false</code>: la bandierina è <strong>abbassata</strong>, non abbiamo ancora trovato niente.",
+      memoria: tutte(), cambiate: ["trovato"], console: []
+    });
+    passi.push({
+      riga: riga.for, frammento: "init",
+      didascalia: "Inizia il ciclo: <code>let i = 0</code>. Ora si confronta ogni cella con <code>cercato</code>.",
+      memoria: tutte(0), cambiate: ["i"], console: []
+    });
+
+    let trovatoPrima = false;
+    for (let i = 0; ; i++) {
+      const vera = i < n;
+      passi.push({
+        riga: riga.for, frammento: "cond", lunghezza: A,
+        valuta: { su: "cond", esito: vera, righe: [
+          { testo: "i < " + A + ".length" },
+          { testo: "«" + i + "» < «" + n + "»", nota: "i vale " + i + ", " + A + ".length vale " + n },
+          { testo: String(vera), nota: vera ? "vero: si entra nel ciclo" : "falso: il ciclo finisce" }
+        ] },
+        didascalia: vera
+          ? "<code>" + i + " &lt; " + n + "</code> è vero: si esegue il corpo del ciclo."
+          : "<code>" + i + " &lt; " + n + "</code> è falso: il ciclo finisce. Tutte le celle sono state confrontate.",
+        memoria: tutte(i), segnata: seg(), console: []
+      });
+      if (!vera) break;
+
+      const v = valori[i];
+      const uguale = v === cercato;
+      passi.push({
+        riga: riga.se, frammento: "se", letta: { array: A, indice: i },
+        valuta: { su: "se", esito: uguale, righe: [
+          { testo: A + "[i] == cercato" },
+          { testo: A + "[«" + i + "»] == «" + cercato + "»", nota: "i vale " + i + ", cercato vale " + cercato },
+          { testo: "«" + v + "» == " + cercato, nota: "nella cella " + i + " c'è " + v },
+          { testo: String(uguale), nota: uguale ? "vero: si entra nell'if" : (errato ? "falso: si va all'else" : "falso: si salta l'if") }
+        ] },
+        didascalia: uguale
+          ? "<code>" + v + " == " + cercato + "</code> è vero: la cella " + i + " contiene il numero cercato!"
+          : "<code>" + v + " == " + cercato + "</code> è falso." + (errato ? " Si va all'<code>else</code>." : " <code>trovato</code> <strong>non cambia</strong>."),
+        memoria: tutte(i), segnata: seg(), console: []
+      });
+      if (uguale) {
+        const prima = t;
+        t = true; segnata = i; trovatoPrima = true;
+        passi.push({
+          riga: riga.vero, frammento: "vero", letta: { array: A, indice: i },
+          didascalia: prima
+            ? "<code>trovato</code> era già <code>true</code> e resta <code>true</code>: il numero compare più di una volta."
+            : "<code>trovato</code> diventa <code>true</code>: la bandierina si <strong>alza</strong>. Sulla cella " + i + " compare l'etichetta.",
+          memoria: tutte(i), cambiate: ["trovato"], segnata: seg(), console: []
+        });
+      } else if (errato) {
+        const prima = t;
+        t = false; segnata = null;
+        passi.push({
+          riga: riga.rimetti, frammento: "rimetti",
+          didascalia: prima
+            ? "Ecco l'errore: <code>trovato</code> torna <code>false</code>. Il numero trovato alla cella prima viene <strong>dimenticato</strong>!"
+            : "L'<code>else</code> rimette <code>trovato = false</code> (era già <code>false</code>: per ora sembra innocuo).",
+          memoria: tutte(i), cambiate: ["trovato"], segnata: seg(), console: []
+        });
+      }
+      passi.push({
+        riga: riga.for, frammento: "inc",
+        didascalia: "<code>i++</code>: <code>i</code> aumenta di 1 e vale <strong>" + (i + 1) + "</strong>." +
+                    (t && !errato ? " <code>trovato</code> è già <code>true</code>, ma il ciclo continua fino alla fine." : " Si torna a controllare la condizione."),
+        memoria: tutte(i + 1), cambiate: ["i"], segnata: seg(), console: []
+      });
+    }
+
+    passi.push({
+      riga: riga.fine, frammento: "fine",
+      valuta: { su: "fine", esito: t, righe: [
+        { testo: "trovato" },
+        { testo: String(t), nota: t ? "vero: si esegue il primo blocco" : "falso: si esegue l'else" }
+      ] },
+      didascalia: "Fuori dal ciclo <code>i</code> non esiste più. Ora si guarda la bandierina: <code>trovato</code> vale <code>" + t + "</code>." +
+                  (errato && trovatoPrima && !t ? " Eppure il numero c'era!" : ""),
+      memoria: tutte(), segnata: seg(), console: []
+    });
+    const stampa = t ? SI : NO;
+    if (!t && !trovatoPrima) etichette.add("assente");
+    passi.push({
+      riga: t ? riga.si : riga.no, frammento: t ? "si" : "no",
+      didascalia: (errato && trovatoPrima && !t)
+        ? "Si stampa <strong>" + NO + "</strong>: <strong>sbagliato</strong>, il " + cercato + " c'era. L'<code>else</code> ha riscritto <code>trovato</code> a ogni giro."
+        : "Si stampa <strong>" + stampa + "</strong>.",
+      memoria: tutte(), segnata: seg(), console: [stampa]
+    });
+
+    return { nome: Array.from(etichette).join(" "), righe: righe, passi: passi, attesa: attesa };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { valori: NUMERI_INIZIALI, risposta: undefined, variante: "normale" };
+  const ripristina = document.getElementById("scelta-ripristina");
+
+  function carica(frase) {
+    Esempio.carica(programma(stato.valori, stato.risposta, stato.variante, frase));
+    ripristina.hidden = stato.variante === "normale" && stato.valori.join("|") === NUMERI_INIZIALI.join("|");
+    document.getElementById("scelta-errore").hidden = stato.variante === "elseSbagliato";
+    document.getElementById("scelta-corretto").hidden = stato.variante !== "elseSbagliato";
+  }
+
+  Esempio.avvia({
+    puntatori: { numeriFortunati: "i" },
+    alPrompt: function (risposta) {
+      stato.risposta = risposta;
+      Esempio.estendi(programma(stato.valori, stato.risposta, stato.variante));
+    },
+    alCampo: function (nome, testo) {
+      const pezzi = testo.split(",").map(x => x.trim());
+      const vuoto = pezzi.length === 1 && pezzi[0] === "";
+      if (!vuoto && pezzi.some(x => x === "")) return "C'è un elemento vuoto: controlla le virgole.";
+      const valori = vuoto ? [] : pezzi.map(Number);
+      const sbagliato = pezzi.find((x, k) => !vuoto && isNaN(valori[k]));
+      if (sbagliato !== undefined) return "«" + sbagliato + "» non è un numero.";
+      if (valori.length > 8) return "Al massimo 8 numeri, così le celle entrano nello schermo.";
+      stato.valori = valori;
+      carica("Hai cambiato i numeri fortunati. Il numero cercato resta lo stesso: verrà trovato? Premi <strong>▶</strong>.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      let frase;
+      if (prova === "rispondi") {
+        stato.risposta = undefined;
+        Esempio.rispostaAutomatica(false);
+        frase = "Si ricomincia: questa volta prova a cercare un numero che <strong>non c'è</strong> (o una parola). Premi <strong>▶</strong>.";
+      } else if (prova === "elseSbagliato") {
+        stato.variante = "elseSbagliato";
+        // perché l'errore si veda serve un numero presente, ma non nell'ultima cella
+        const v = stato.valori;
+        const k = stato.risposta === undefined || stato.risposta === null ? -1 : v.indexOf(Number(stato.risposta));
+        if (v.length > 1 && (k === -1 || k === v.length - 1)) stato.risposta = String(v[0]);
+        frase = "Nel ciclo c'è un <code>else</code> in più. " + (v.length > 1 ? "Si cerca il <strong>" + stato.risposta + "</strong>, che nell'array c'è. " : "") + "Che cosa risponderà il programma? Premi <strong>▶</strong>.";
+      } else if (prova === "corretto") {
+        stato.variante = "normale";
+        frase = "Di nuovo il codice corretto, senza <code>else</code>, con lo stesso numero cercato. Premi <strong>▶</strong>.";
+      } else {
+        stato.variante = "normale"; stato.valori = NUMERI_INIZIALI; stato.risposta = undefined;
+        frase = "Il programma è tornato quello di partenza. Premi <strong>▶ Riproduci</strong>.";
+      }
+      carica(frase);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

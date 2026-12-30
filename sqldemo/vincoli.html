@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>La tabella Clienti</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <pre>CREATE TABLE Clienti (
+  ID INT AUTO_INCREMENT,
+  Nome VARCHAR(20) NOT NULL,
+  Email VARCHAR(60) NOT NULL UNIQUE,
+  Citta VARCHAR(40) DEFAULT 'Bologna',
+  Telefono VARCHAR(15),
+  PRIMARY KEY (ID)
+);</pre>
+    <p>In questa pagina la tabella esiste già: si prova a inserire delle righe, e il DBMS controlla i vincoli.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>A che cosa servono i vincoli</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>I controlli si possono fare anche nel form o in PHP, ma lì qualcuno può dimenticarli o aggirarli. I vincoli stanno <strong>nel database</strong>: valgono sempre, da qualunque programma arrivi la riga.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "negozio",
+    concetti: [{ popup: "pop-1", testo: `Com'è fatta la tabella` }, { popup: "pop-2", testo: `A che cosa servono` }],
+    teoria: ["ddl", "dml"], vedi: ["create-table.html", "chiave-esterna.html"],
+    casi: [
+    {
+      id: "base",
+      frase: `Nella query ci sono solo due colonne su cinque. Che cosa finirà nelle altre tre? Premi <strong>▶</strong>.`,
+      sql: `INSERT INTO Clienti (Nome, Email)
+VALUES ('Paolo Conti', '«@email:paolo@esempio.it»');`,
+      ricorda: `
+        <p>Le colonne che mancano nella query si riempiono da sole, se si può: con il numero successivo (<code>AUTO_INCREMENT</code>), con il valore predefinito (<code>DEFAULT</code>) o con <code>NULL</code>.</p>`
+    },
+    {
+      id: "manca",
+      nome: `Manca un dato obbligatorio`,
+      nota: `la query non dà l'<code>Email</code>`,
+      frase: `Questa volta manca l'email. MySQL metterà <code>NULL</code>? Premi <strong>▶</strong>.`,
+      sql: `INSERT INTO Clienti (Nome, Citta)
+VALUES ('Paolo Conti', 'Ferrara');`,
+      ricorda: `
+        <p><code>Email</code> è <code>NOT NULL</code> e non ha un valore predefinito: senza, la riga viene <strong>rifiutata tutta intera</strong>.</p>
+        <p>XAMPP potrebbe essere meno severo: inserisce un testo <strong>vuoto</strong> e mostra solo un avviso. Meglio non contarci.</p>`
+    },
+    {
+      id: "doppio",
+      nome: `Un valore che c'è già`,
+      nota: `la stessa <code>Email</code> di un'altra cliente`,
+      frase: `Una nuova cliente, con un'email che è già nella tabella. Premi <strong>▶</strong>.`,
+      sql: `INSERT INTO Clienti (Nome, Email)
+VALUES ('Giulia Bassi', '«@email:giulia@esempio.it»');`,
+      ricorda: `
+        <p><code>UNIQUE</code> impedisce due valori uguali nella stessa colonna. Le maiuscole non bastano a distinguerli: <code>Giulia@esempio.it</code> verrebbe rifiutata lo stesso.</p>
+        <p>Una tabella ha una sola chiave primaria, ma può avere più colonne <code>UNIQUE</code>.</p>`
+    },
+    {
+      id: "lungo",
+      nome: `Un testo troppo lungo`,
+      nota: `un <code>Nome</code> di 24 caratteri`,
+      frase: `<code>Nome</code> è <code>VARCHAR(20)</code>. Quanti caratteri ha <em>Maria Vittoria Colombini</em>? Premi <strong>▶</strong>.`,
+      sql: `INSERT INTO Clienti (Nome, Email)
+VALUES ('«@nome:Maria Vittoria Colombini»', 'mv@esempio.it');`,
+      ricorda: `
+        <p><code>VARCHAR(20)</code> accetta <strong>al massimo 20 caratteri</strong>, spazi compresi. Quando si crea una tabella conviene pensare ai casi più lunghi.</p>
+        <p>XAMPP potrebbe non dare errore ma <strong>tagliare</strong> il testo dopo 20 caratteri, con un semplice avviso.</p>`
+    },
+    {
+      id: "chiave",
+      nome: `Una chiave già usata`,
+      nota: `<code>ID</code> = 2, scritto a mano`,
+      frase: `Nella query c'è anche l'<code>ID</code>. Il 2 è libero? Premi <strong>▶</strong>.`,
+      sql: `INSERT INTO Clienti (ID, Nome, Email)
+VALUES («@id:2», 'Paolo Conti', 'paolo@esempio.it');`,
+      ricorda: `
+        <p>La <strong>chiave primaria</strong> è unica e obbligatoria. Con <code>AUTO_INCREMENT</code> conviene non scriverla: il numero giusto lo sceglie MySQL.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

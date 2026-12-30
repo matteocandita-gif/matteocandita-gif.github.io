@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il prodotto cartesiano</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Il <strong>prodotto cartesiano</strong> combina ogni riga della prima tabella con tutte le righe della seconda. Con 3 progetti e 3 studenti: 3 × 3 = 9 righe.</p>
+    <p>Con tabelle vere i numeri crescono in fretta: 1.000 × 1.000 fa un milione di righe, quasi tutte senza senso.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Tabelle ridotte</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>In questa pagina ci sono solo 3 progetti e 3 studenti, così le combinazioni si possono vedere tutte. Le altre pagine usano le tabelle intere.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "universita",
+    // tabelle ridotte: tutte le combinazioni devono entrare nello schermo
+    tabelle: {
+      Progetti: DATABASE.universita.tabelle.Progetti.righe.slice(0, 3),
+      Studenti: DATABASE.universita.tabelle.Studenti.righe.slice(0, 3)
+    },
+    concetti: [{ popup: "pop-1", testo: `Il prodotto cartesiano` }, { popup: "pop-2", testo: `Tabelle ridotte` }],
+    teoria: ["join"], vedi: ["inner-join.html", "chiave-esterna.html"],
+    casi: [
+    {
+      id: "base",
+      frase: `Nel <code>FROM</code> ci sono due tabelle, ma la query non dice come sono collegate. Quante righe avrà il risultato? Premi <strong>▶</strong>.`,
+      sql: `SELECT *
+FROM Progetti, Studenti;`,
+      ricorda: `
+        <p>Con due tabelle nel <code>FROM</code> e nessun collegamento si ottengono <strong>tutte le combinazioni</strong>: ogni progetto risulta abbinato a ogni studente, anche a quelli che non c'entrano.</p>`
+    },
+    {
+      id: "where",
+      nome: `Tieni solo le coppie giuste`,
+      nota: `<code>WHERE p.studente_id = s.id</code>`,
+      frase: `Le stesse 9 combinazioni, con una condizione. Quante coppie hanno senso? Premi <strong>▶</strong>.`,
+      sql: `SELECT *
+FROM Progetti AS p, Studenti AS s
+WHERE p.studente_id = s.id;`,
+      ricorda: `
+        <p>Delle 9 combinazioni restano solo quelle in cui la <strong>chiave esterna</strong> è uguale alla <strong>chiave primaria</strong>: ogni progetto con il suo studente.</p>
+        <p>È il ragionamento della <code>INNER JOIN</code>: tutte le coppie possibili, meno quelle sbagliate.</p>`
+    },
+    {
+      id: "join",
+      nome: `La stessa cosa con INNER JOIN`,
+      nota: `il collegamento va in <code>ON</code>`,
+      frase: `Ora il collegamento è scritto in <code>ON</code>. Confronta il risultato con quello di prima. Premi <strong>▶</strong>.`,
+      sql: `SELECT *
+FROM Progetti AS p
+INNER JOIN Studenti AS s ON p.studente_id = s.id;`,
+      ricorda: `
+        <p>Il risultato è lo stesso della query con il <code>WHERE</code>. Con <code>INNER JOIN … ON</code> però il <strong>collegamento</strong> tra le tabelle è separato dalle altre condizioni: la query si legge meglio, ed è più difficile dimenticarlo.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

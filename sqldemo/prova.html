@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.prova({
+    titolo: "Prova tu",
+    domanda: "Scrivi una query e guardala eseguire un passo alla volta",
+    concetti: [{ popup: "pop-1", testo: "Che cosa si può scrivere" }],
+    teoria: ["select"], vedi: ["query-completa.html"],
+    // le query di partenza: la prima compare scegliendo il database
+    esempi: {
+      libreria: [
+        { nome: "Tutti i libri", sql: "SELECT *\nFROM Libri;" },
+        { nome: "Ricerca con LIKE", sql: "SELECT Titolo, Prezzo\nFROM Libri\nWHERE Titolo LIKE '%nome%';" },
+        { nome: "BETWEEN", sql: "SELECT Titolo, AnnoPubblicazione\nFROM Libri\nWHERE AnnoPubblicazione BETWEEN 2000 AND 2011;" },
+        { nome: "Funzioni", sql: "SELECT UPPER(Cognome) AS Autore, YEAR(DataNascita) AS Anno\nFROM Autori;" },
+        { nome: "Libri per autore", sql: "SELECT a.Cognome, COUNT(l.ISBN) AS NumeroLibri\nFROM Autori AS a\nLEFT JOIN Libri AS l ON l.ID_Autore = a.ID\nGROUP BY a.ID, a.Cognome;" }
+      ],
+      universita: [
+        { nome: "Tutti i progetti", sql: "SELECT *\nFROM Progetti;" },
+        { nome: "JOIN", sql: "SELECT p.titolo, s.cognome\nFROM Progetti AS p\nJOIN Studenti AS s ON p.studente_id = s.id;" },
+        { nome: "Progetti per studente", sql: "SELECT s.nome, s.cognome, COUNT(p.id) AS NumeroProgetti\nFROM Studenti AS s\nLEFT JOIN Progetti AS p ON p.studente_id = s.id\nGROUP BY s.id, s.nome, s.cognome;" },
+        { nome: "Nuovo studente", sql: "INSERT INTO Studenti (nome, cognome)\nVALUES ('Anna', 'Viola');" }
+      ],
+      vendite: [
+        { nome: "Tutte le vendite", sql: "SELECT *\nFROM Vendite;" },
+        { nome: "La vendita più alta", sql: "SELECT Prodotto, Importo\nFROM Vendite\nORDER BY Importo DESC\nLIMIT 1;" },
+        { nome: "Totale per categoria", sql: "SELECT Categoria, SUM(Importo) AS Totale\nFROM Vendite\nGROUP BY Categoria;" }
+      ],
+      azienda: [
+        { nome: "Tutti gli impiegati", sql: "SELECT *\nFROM Impiegati;" },
+        { nome: "Quanti per reparto", sql: "SELECT Reparto, COUNT(*) AS NumDipendenti\nFROM Impiegati\nGROUP BY Reparto;" },
+        { nome: "Aumento", sql: "UPDATE Impiegati\nSET Salario = Salario + 1000\nWHERE Reparto = 'Vendite';" }
+      ],
+      sedi: [
+        { nome: "Impiegati e città", sql: "SELECT i.Nome, s.Citta\nFROM Impiegati AS i\nJOIN Sedi AS s ON i.Sede = s.Codice;" },
+        { nome: "Impiegati per città", sql: "SELECT s.Citta, COUNT(*) AS NumImpiegati\nFROM Impiegati AS i\nJOIN Sedi AS s ON i.Sede = s.Codice\nGROUP BY s.Citta;" }
+      ],
+      corsi: [
+        { nome: "Tutte le iscrizioni", sql: "SELECT *\nFROM Iscrizioni;" },
+        { nome: "Studenti e corsi", sql: "SELECT s.cognome, c.nome AS corso\nFROM Studenti AS s\nJOIN Iscrizioni AS i ON i.studente_id = s.id\nJOIN Corsi AS c ON i.corso_id = c.id;" },
+        { nome: "Nuova iscrizione", sql: "INSERT INTO Iscrizioni (studente_id, corso_id)\nVALUES (5, 4);" }
+      ],
+      negozio: [
+        { nome: "Tutti i clienti", sql: "SELECT *\nFROM Clienti;" },
+        { nome: "Nuovo cliente", sql: "INSERT INTO Clienti (Nome, Email)\nVALUES ('Paolo Conti', 'paolo@esempio.it');" }
+      ],
+      vuoto: [
+        { nome: "Una tabella", sql: "CREATE TABLE Squadre (\n  ID INT AUTO_INCREMENT,\n  Nome VARCHAR(40) NOT NULL UNIQUE,\n  PRIMARY KEY (ID)\n);" },
+        { nome: "Una tabella collegata", sql: "CREATE TABLE Giocatori (\n  ID INT AUTO_INCREMENT,\n  Nome VARCHAR(40) NOT NULL,\n  ID_Squadra INT,\n  PRIMARY KEY (ID),\n  FOREIGN KEY (ID_Squadra) REFERENCES Squadre (ID)\n);" }
+      ]
+    }
+  });
+</script>
+
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Che cosa si può scrivere</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li><code>SELECT</code> con <code>JOIN</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, <code>LIMIT</code> e le funzioni del libro;</li>
+      <li><code>INSERT INTO</code>, <code>UPDATE</code>, <code>DELETE FROM</code> e <code>CREATE TABLE</code>: i dati cambiano davvero, ma solo in questa pagina, e si possono rimettere quelli iniziali.</li>
+    </ul>
+    <p>Si esegue <strong>una query alla volta</strong>. Non ci sono le sottoquery, <code>ALTER TABLE</code> e <code>DROP TABLE</code>: per quelle c'è phpMyAdmin.</p>
+    <p>La query è eseguita da un piccolo interprete che segue le regole di MySQL: i risultati e i codici d'errore sono gli stessi di phpMyAdmin, con in più la spiegazione in italiano.</p>
+  </div>
+</dialog>
+</body>
+</html>

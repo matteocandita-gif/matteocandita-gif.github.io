@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contare, sommare, fare la media</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-stop">Il numero di stop <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-tre">Contare, sommare, fare la media <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Contare, sommare, fare la media</h1>
+  <p class="domanda">Come si elaborano numeri inseriti finché l'utente non scrive -100?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena codice-largo" style="--quota-codice: 2.1fr" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">numeri.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-prova="conteggio" data-tipo>
+          <strong>Conta i numeri</strong>
+          <small><code>conta++</code> a ogni numero inserito</small>
+        </button>
+        <button class="scelta" type="button" data-prova="contaPositivi" data-tipo>
+          <strong>Conta solo i positivi</strong>
+          <small><code>if (num &gt; 0) { conta++; }</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="somma" data-tipo>
+          <strong>Somma i numeri</strong>
+          <small><code>somma = somma + num;</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="sommaPositivi" data-tipo>
+          <strong>Somma solo i positivi</strong>
+          <small><code>if (num &gt; 0) { somma = somma + num; }</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="media" data-tipo>
+          <strong>Fai la media</strong>
+          <small>conteggio e somma insieme, poi <code>somma / conta</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="rispondi">
+          <strong>Rispondi in modo diverso</strong>
+          <small>le stesse domande, numeri nuovi (prova anche -100 subito)</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="conteggio contaPositivi">
+      <p>Conteggio in tre momenti: <strong>prima</strong> del ciclo <code>let conta = 0;</code>, <strong>dentro</strong> <code>conta++</code> (con un <code>if</code>, solo per i numeri che rispettano la condizione), <strong>dopo</strong> il ciclo si stampa.</p>
+    </div>
+    <div data-variante="somma sommaPositivi">
+      <p>Somma in tre momenti: <strong>prima</strong> del ciclo <code>let somma = 0;</code>, <strong>dentro</strong> <code>somma = somma + num</code> (oppure <code>somma += num</code>), <strong>dopo</strong> il ciclo si stampa. Come il conteggio, ma si aggiunge il numero invece di 1.</p>
+    </div>
+    <div data-variante="media">
+      <p>La media ha bisogno di <strong>tutti e due</strong>: il conteggio (quanti sono) e la somma. Dopo il ciclo: <code>media = somma / conta</code>.</p>
+    </div>
+    <div data-variante="normale">
+      <p>Il numero di stop (-100) serve solo a fermare il ciclo: non si conta e non si somma. Per questo il nuovo numero si chiede in <strong>fondo</strong> al ciclo, subito prima di tornare al controllo <code>num != -100</code>.</p>
+    </div>
+    <div data-variante="zero">
+      <p>Con -100 come primo numero il ciclo non si esegue mai: <code>conta</code> resta 0<span data-variante="media"> e <code>somma / conta</code> è <code>0 / 0</code>, cioè <code>NaN</code></span>.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap5-conteggio"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+      <a class="piede-teoria" data-teoria="cap5-somma"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+      <a class="piede-teoria" data-teoria="cap5-media"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap5-while.html"></a>
+      <a data-esempio="cap6-somma.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-stop">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il numero di stop</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Non si sa quanti numeri inserirà l'utente: il ciclo è <strong>indefinito</strong>. Si concorda un valore speciale, qui <strong>-100</strong>, che vuol dire "ho finito".</p>
+    <p>Il ciclo continua finché il numero è diverso da -100: <code>while (num != -100)</code>. Il primo numero si chiede <strong>prima</strong> del ciclo, i successivi in <strong>fondo</strong> al ciclo: così -100 viene controllato prima di essere contato o sommato.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-tre">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Contare, sommare, fare la media</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <dl class="tre-parti">
+      <dt>conteggio</dt><dd><code>let conta = 0;</code> → nel ciclo <code>conta++;</code></dd>
+      <dt>somma</dt><dd><code>let somma = 0;</code> → nel ciclo <code>somma = somma + num;</code></dd>
+      <dt>media</dt><dd>tutti e due, poi dopo il ciclo <code>somma / conta</code></dd>
+    </dl>
+    <p>Con un <code>if</code> dentro il ciclo si contano (o si sommano) solo i numeri che rispettano una condizione, per esempio i positivi.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Qui compaiono le variabili che esistono <strong>in quel momento</strong>. Ogni variabile è un <strong>contenitore</strong> con un nome: dentro c'è il suo valore. In <span style="background:var(--cambiato);padding:0 4px">giallo</span> quella appena creata o cambiata, con il valore che c'era prima.</p>
+    <p><code>num</code> parte senza valore (<code>undefined</code>): il primo numero arriva dal <code>prompt</code>.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Codice del libro (cap. 5.3: conteggio, somma, media con il numero di stop -100).
+     tipo: "conteggio" | "contaPositivi" | "somma" | "sommaPositivi" | "media"
+     Le risposte restano cambiando tipo (si confrontano i risultati con gli stessi numeri).
+     I passi arrivano fino al primo prompt senza risposta; dopo, la pagina suppone -100.
+     ===================================================== */
+  const DOMANDA = "Inserisci un numero. (-100 per terminare)";
+  const SUGGERITI = ["6", "-2", "8", "4", "-100"];   // risposte automatiche (per la LIM)
+
+  /* Il passo "Number(prompt(...))": calcolo e didascalia per la risposta r
+     (testo, oppure null con Annulla). Restituisce { n, righe, frase, etichetta }. */
+  function convertiNumero(r, domanda, variabile) {
+    const n = Number(r);
+    const testo = r === null ? "null" : '"' + r + '"';
+    let nota = "il testo diventa un numero", frase, etichetta = null;
+    if (r === null) { nota = "Number(null) vale 0"; etichetta = "annulla";
+      frase = "Con Annulla <code>prompt</code> restituisce <code>null</code>, e <code>Number(null)</code> vale <strong>0</strong>: un numero che nessuno ha scritto!"; }
+    else if (isNaN(n)) { nota = testo + " non è un numero"; etichetta = "nan";
+      frase = "<code>" + testo + "</code> non si può trasformare in numero: <code>" + variabile + "</code> vale <strong>NaN</strong>. Il programma non si ferma."; }
+    else if (r.trim() === "") { nota = "un testo vuoto vale 0"; etichetta = "vuota";
+      frase = "OK con il campo vuoto: <code>Number(\"\")</code> vale <strong>0</strong>."; }
+    else frase = "<code>Number</code> trasforma il testo <code>" + testo + "</code> nel numero <strong>" + n + "</strong>, che va in <code>" + variabile + "</code>.";
+    return {
+      n: n, frase: frase, etichetta: etichetta,
+      righe: [
+        { testo: 'Number(prompt("' + domanda + '"))' },
+        { testo: "Number(«" + testo + "»)", nota: r === null ? "con Annulla prompt restituisce null" : "prompt restituisce sempre un testo" },
+        { testo: String(n), nota: nota + " → va in " + variabile }
+      ]
+    };
+  }
+
+  /* Il passo del prompt: la finestra che chiede il valore */
+  function passoPrompt(riga, domanda, suggerito, risposta, extra) {
+    return Object.assign({
+      riga: riga, frammento: "prompt",
+      prompt: { messaggio: domanda, suggerito: suggerito, risposta: risposta },
+      didascalia: risposta === undefined
+        ? "<code>prompt</code> apre una finestra e <strong>aspetta</strong>: scrivi un valore e premi <strong>OK</strong>."
+        : risposta === null
+          ? "<code>prompt</code> apre la finestra: è stato premuto <strong>Annulla</strong>."
+          : "<code>prompt</code> apre la finestra: è stato scritto <code>" + risposta + "</code> ed è stato premuto OK."
+    }, extra || {});
+  }
+
+  function programma(risposte, tipo, introduzione) {
+    const conta = tipo !== "somma" && tipo !== "sommaPositivi";
+    const somma = tipo !== "conteggio" && tipo !== "contaPositivi";
+    const cond = tipo === "contaPositivi" || tipo === "sommaPositivi";
+    const P = '«prompt:prompt("' + DOMANDA + '")»';
+    const righe = ["let num;"];
+    const R = {};
+    const metti = (t, chiave) => { righe.push(t); if (chiave) R[chiave] = righe.length; };
+    if (conta) metti("let conta = 0;", "conta0");
+    if (somma) metti("let somma = 0;", "somma0");
+    metti("num = Number(" + P + ");", "primo");
+    metti("«cond:while (num != -100)» {", "cond");
+    if (cond) {
+      metti("    if («se:num > 0») {", "se");
+      if (conta) metti("        «conta:conta++»;", "conta");
+      else metti("        «somma:somma = somma + num»;", "somma");
+      metti("    }");
+    } else {
+      if (conta) metti("    «conta:conta++»;", "conta");
+      if (somma) metti("    «somma:somma = somma + num»;", "somma");
+    }
+    metti("    num = Number(" + P + ");", "prompt");
+    metti("}");
+    let LOG;
+    if (tipo === "media") { metti("«media:let media = somma / conta»;", "media"); LOG = ['"La media dei numeri inseriti è " + media', "La media dei numeri inseriti è ", "media"]; }
+    else if (conta) LOG = ['"L\'utente ha inserito " + conta + " Numeri' + (cond ? " positivi" : "") + '"', "", "conta"];
+    else LOG = ['"La somma dei numeri è " + somma', "La somma dei numeri è ", "somma"];
+    metti("console.log(«log:" + LOG[0] + "»);", "log");
+
+    const passi = [];
+    const etichette = new Set([tipo, "normale"]);
+    let attesa;
+    let num, c = 0, s = 0;
+    const mem = (extra) => {
+      const m = [{ nome: "num", valore: num }];
+      if (conta) m.push({ nome: "conta", valore: c });
+      if (somma) m.push({ nome: "somma", valore: s });
+      return m.concat(extra || []);
+    };
+    let k = 0;
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>: a ogni <code>prompt</code> la simulazione aspetta un numero. Scrivi <strong>-100</strong> per terminare.",
+      memoria: [], console: []
+    });
+    passi.push({
+      riga: 1,
+      didascalia: "Si crea la variabile <code>num</code> <strong>senza valore</strong>: conterrà, uno alla volta, i numeri inseriti.",
+      memoria: [{ nome: "num", valore: undefined }], cambiate: ["num"], console: []
+    });
+    if (conta) passi.push({
+      riga: R.conta0,
+      didascalia: "Il contatore <code>conta</code> parte da <strong>0</strong>.",
+      memoria: mem().slice(0, 2), cambiate: ["conta"], console: []
+    });
+    if (somma) passi.push({
+      riga: R.somma0,
+      didascalia: "<code>somma</code> parte da <strong>0</strong>: per ora non abbiamo sommato niente.",
+      memoria: mem(), cambiate: ["somma"], console: []
+    });
+
+    function chiedi(riga) {
+      const data = risposte[k];
+      if (data === undefined && attesa === undefined) attesa = passi.length;
+      const r = data === undefined ? "-100" : data;
+      passi.push(passoPrompt(riga, DOMANDA, SUGGERITI[Math.min(k, SUGGERITI.length - 1)], data, { memoria: mem(), console: [] }));
+      const x = convertiNumero(r, DOMANDA, "num");
+      if (x.etichetta) etichette.add(x.etichetta);
+      num = x.n;
+      passi.push({
+        riga: riga,
+        valuta: { su: "prompt", esito: isNaN(x.n) ? false : undefined, righe: x.righe },
+        didascalia: x.frase,
+        memoria: mem(), cambiate: ["num"], console: []
+      });
+      k++;
+    }
+
+    chiedi(R.primo);
+    let giri = 0;
+    while (true) {
+      const vera = num != -100;
+      passi.push({
+        riga: R.cond, frammento: "cond",
+        valuta: { su: "cond", esito: vera, righe: [
+          { testo: "num != -100" },
+          { testo: "«" + num + "» != -100", nota: "num vale " + num },
+          { testo: String(vera), nota: vera ? "vero: non è il numero di stop, si entra" : "falso: è il numero di stop, il ciclo finisce" }
+        ] },
+        didascalia: vera
+          ? "<code>" + num + "</code> è diverso da -100: non è il numero di stop, si entra nel ciclo."
+          : "È arrivato <strong>-100</strong>: il ciclo finisce. Il -100 non viene " + (conta && somma ? "né contato né sommato." : conta ? "contato." : "sommato."),
+        memoria: mem(), console: []
+      });
+      if (!vera || giri > 14) break;
+      let entra = true;
+      if (cond) {
+        entra = num > 0;
+        passi.push({
+          riga: R.se, frammento: "se",
+          valuta: { su: "se", esito: entra, righe: [
+            { testo: "num > 0" },
+            { testo: "«" + num + "» > 0", nota: "num vale " + num },
+            { testo: String(entra), nota: entra ? "vero: si entra nell'if" : "falso: si salta l'if" }
+          ] },
+          didascalia: entra
+            ? "<code>" + num + "</code> è positivo: va " + (conta ? "contato." : "sommato.")
+            : "<code>" + num + "</code> non è positivo: si salta, " + (conta ? "<code>conta</code>" : "<code>somma</code>") + " non cambia.",
+          memoria: mem(), console: []
+        });
+      }
+      if (entra && conta) {
+        c++;
+        passi.push({
+          riga: R.conta, frammento: "conta",
+          valuta: { su: "conta", righe: [
+            { testo: "conta + 1", nota: "conta++ aumenta conta di 1" },
+            { testo: "«" + (c - 1) + "» + 1", nota: "conta vale " + (c - 1) },
+            { testo: String(c), nota: "→ va in conta" }
+          ] },
+          didascalia: "<code>conta++</code>: i numeri " + (cond ? "positivi " : "") + "inseriti finora sono <strong>" + c + "</strong>.",
+          memoria: mem(), cambiate: ["conta"], console: []
+        });
+      }
+      if (entra && somma) {
+        const prima = s;
+        s = s + num;
+        passi.push({
+          riga: R.somma, frammento: "somma",
+          valuta: { su: "somma", esito: isNaN(s) ? false : undefined, righe: [
+            { testo: "somma + num" },
+            { testo: "«" + prima + "» + «" + num + "»", nota: "somma vale " + prima + ", num vale " + num },
+            { testo: String(s), nota: "→ va in somma" }
+          ] },
+          didascalia: "Si aggiunge <code>" + num + "</code> alla somma: ora <code>somma</code> vale <strong>" + s + "</strong>.",
+          memoria: mem(), cambiate: ["somma"], console: []
+        });
+      }
+      chiedi(R.prompt);
+      giri++;
+    }
+    if (giri === 0) etichette.add("zero");
+
+    let valore = conta ? c : s;
+    const extra = [];
+    if (tipo === "media") {
+      valore = s / c;
+      extra.push({ nome: "media", valore: valore });
+      passi.push({
+        riga: R.media, frammento: "media",
+        valuta: { su: "media", esito: isNaN(valore) ? false : undefined, righe: [
+          { testo: "somma / conta" },
+          { testo: "«" + s + "» / «" + c + "»", nota: "somma vale " + s + ", conta vale " + c },
+          { testo: String(valore), nota: "→ va in media" }
+        ] },
+        didascalia: isNaN(valore)
+          ? "<code>conta</code> è 0: <code>0 / 0</code> non ha senso e JavaScript dà <strong>NaN</strong>."
+          : "La media è la somma divisa per quanti sono: <code>" + s + " / " + c + "</code> = <strong>" + valore + "</strong>.",
+        memoria: mem(extra), cambiate: ["media"], console: []
+      });
+    }
+    const stampa = (tipo === "media" ? "La media dei numeri inseriti è " : conta ? "L'utente ha inserito " : "La somma dei numeri è ") +
+                   valore + (tipo !== "media" && conta ? " Numeri" + (cond ? " positivi" : "") : "");
+    const nomeVar = tipo === "media" ? "media" : conta ? "conta" : "somma";
+    passi.push({
+      riga: R.log, frammento: "log",
+      valuta: { su: "log", righe: [
+        { testo: LOG[0] },
+        { testo: LOG[0].slice(0, LOG[0].lastIndexOf(nomeVar)) + "«" + valore + "»" + LOG[0].slice(LOG[0].lastIndexOf(nomeVar) + nomeVar.length), nota: nomeVar + " vale " + valore },
+        { testo: '"' + stampa + '"', nota: "testo + numero: si uniscono" }
+      ] },
+      didascalia: "Il ciclo è finito: si stampa <strong>" + stampa + "</strong>. Sono stati letti " + k + " numeri (il -100 compreso).",
+      memoria: mem(extra), console: [stampa]
+    });
+
+    return { nome: Array.from(etichette).join(" "), righe: righe, passi: passi, attesa: attesa };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { risposte: [], tipo: "conteggio" };
+  function carica(frase) {
+    Esempio.carica(programma(stato.risposte, stato.tipo, frase));
+    document.querySelectorAll("[data-tipo]").forEach(b => { b.hidden = b.dataset.prova === stato.tipo; });
+  }
+
+  Esempio.avvia({
+    alPrompt: function (risposta) {
+      stato.risposte.push(risposta);
+      Esempio.estendi(programma(stato.risposte, stato.tipo));
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  const FRASI = {
+    conteggio: "Ora si <strong>contano</strong> i numeri inseriti, con le stesse risposte di prima. Premi <strong>▶</strong>.",
+    contaPositivi: "Ora si contano solo i numeri <strong>positivi</strong>: dentro il ciclo c'è un <code>if</code>. Stesse risposte. Premi <strong>▶</strong>.",
+    somma: "Ora si <strong>sommano</strong> i numeri inseriti: stesso schema del conteggio, con <code>somma</code>. Stesse risposte. Premi <strong>▶</strong>.",
+    sommaPositivi: "Ora si sommano solo i numeri <strong>positivi</strong>. Stesse risposte. Premi <strong>▶</strong>.",
+    media: "Ora la <strong>media</strong>: servono sia il conteggio sia la somma. Stesse risposte. Premi <strong>▶</strong>."
+  };
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      let frase;
+      if (prova === "rispondi") {
+        stato.risposte = [];
+        Esempio.rispostaAutomatica(false);
+        frase = "Si ricomincia con numeri nuovi (prova anche a scrivere subito <strong>-100</strong>). Premi <strong>▶</strong>.";
+      } else {
+        stato.tipo = prova;
+        frase = FRASI[prova];
+      }
+      carica(frase);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+</script>
+</body>
+</html>

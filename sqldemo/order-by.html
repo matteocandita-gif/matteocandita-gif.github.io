@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Come si ordina</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li>I <strong>numeri</strong> dal più piccolo al più grande, le <strong>date</strong> dalla più vecchia alla più recente, i <strong>testi</strong> in ordine alfabetico.</li>
+      <li><code>ASC</code> (crescente) è il valore predefinito: si può non scrivere. <code>DESC</code> è decrescente.</li>
+      <li>I <code>NULL</code> vanno per primi in ordine crescente, per ultimi in ordine decrescente.</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Senza ORDER BY</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Senza <code>ORDER BY</code> l'ordine delle righe <strong>non è garantito</strong>. Spesso si vedono nell'ordine in cui sono state inserite, ma il DBMS non lo promette.</p>
+    <p>Per questo <code>LIMIT</code> ha senso quasi sempre insieme a <code>ORDER BY</code>: altrimenti non si sa quali saranno le prime righe.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "libreria",
+    concetti: [{ popup: "pop-1", testo: `Come si ordina` }, { popup: "pop-2", testo: `Se non ordino` }],
+    teoria: ["select"], vedi: ["campi-calcolati.html", "group-by.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `SELECT Titolo, AnnoPubblicazione
+FROM Libri
+ORDER BY AnnoPubblicazione DESC
+LIMIT «@n:3»;`,
+      ricorda: `
+        <p><code>ORDER BY … DESC</code> mette per primi i valori più grandi; <code>LIMIT</code> tiene solo le prime righe. Insieme rispondono a «i tre più recenti», «i due più costosi»…</p>`
+    },
+    {
+      id: "crescente",
+      nome: `Ordine crescente`,
+      nota: `senza <code>DESC</code>`,
+      frase: `Senza <code>DESC</code> e senza <code>LIMIT</code>. Dove finirà la riga con l'anno <code>NULL</code>? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, AnnoPubblicazione
+FROM Libri
+ORDER BY AnnoPubblicazione;`,
+      ricorda: `
+        <p>Senza scrivere niente l'ordine è <strong>crescente</strong> (<code>ASC</code>), e i <code>NULL</code> vanno per primi.</p>`
+    },
+    {
+      id: "due-colonne",
+      nome: `Su due colonne`,
+      nota: `<code>ORDER BY ID_Autore, AnnoPubblicazione DESC</code>`,
+      frase: `Prima per autore, poi per anno. Guarda i libri dello stesso autore. Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, ID_Autore, AnnoPubblicazione
+FROM Libri
+ORDER BY ID_Autore, AnnoPubblicazione DESC;`,
+      ricorda: `
+        <p>Si ordina per la <strong>prima</strong> colonna; la seconda conta solo quando nella prima c'è lo <strong>stesso valore</strong>.</p>
+        <p><code>DESC</code> vale solo per la colonna a cui è attaccato: qui l'autore è crescente e l'anno decrescente.</p>`
+    },
+    {
+      id: "non-mostrata",
+      nome: `Il più costoso`,
+      nota: `ordina per <code>Prezzo</code> ma mostra solo il titolo`,
+      frase: `Il titolo del libro più costoso: il prezzo serve per ordinare, ma non si mostra. Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo
+FROM Libri
+ORDER BY Prezzo DESC
+LIMIT «@n:1»;`,
+      ricorda: `
+        <p>Si può ordinare per una colonna che <strong>non viene mostrata</strong>.</p>
+        <p>Attenzione: se due libri avessero lo stesso prezzo massimo, <code>LIMIT 1</code> ne mostrerebbe uno solo.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

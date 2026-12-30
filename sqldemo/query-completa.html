@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Ordine di scrittura e di esecuzione</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Le clausole si <strong>scrivono</strong> sempre in questo ordine (si possono saltare quelle che non servono):</p>
+    <pre>SELECT  FROM  JOIN  WHERE  GROUP BY  HAVING  ORDER BY  LIMIT</pre>
+    <p>e si <strong>eseguono</strong> in quest'altro:</p>
+    <pre>FROM  JOIN  WHERE  GROUP BY  HAVING  SELECT  ORDER BY  LIMIT</pre>
+    <p>Si sposta solo il <code>SELECT</code>: primo a essere scritto, quasi ultimo a essere eseguito.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Come si costruisce una query lunga</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Una query lunga si scrive un pezzo alla volta, eseguendola a ogni passo:</p>
+    <ol>
+      <li><code>SELECT * FROM … JOIN …</code>: le righe si uniscono bene?</li>
+      <li>si aggiunge il <code>WHERE</code>: restano le righe giuste?</li>
+      <li>si aggiungono <code>GROUP BY</code> e le funzioni nel <code>SELECT</code>;</li>
+      <li>si aggiungono <code>HAVING</code> e <code>ORDER BY</code>.</li>
+    </ol>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "sedi",
+    concetti: [{ popup: "pop-1", testo: `Ordine di scrittura e di esecuzione` }, { popup: "pop-2", testo: `Come si costruisce` }],
+    teoria: ["aggregate", "join"], vedi: ["having.html", "inner-join.html"],
+    casi: [
+    {
+      id: "base",
+      frase: `Il salario medio delle sedi di Milano con almeno 2 impiegati, dal più alto. Segui i numeri nei pallini. Premi <strong>▶</strong> oppure <kbd>→</kbd>.`,
+      sql: `SELECT i.Sede, AVG(i.Salario) AS MediaSalario
+FROM Impiegati AS i
+JOIN Sedi AS s ON i.Sede = s.Codice
+WHERE s.Citta = '«@c:Milano»'
+GROUP BY i.Sede
+HAVING COUNT(*) >= «@n:2»
+ORDER BY MediaSalario DESC;`,
+      ricorda: `
+        <p>Ogni clausola riceve le righe lasciate da quella prima: <code>FROM</code> e <code>JOIN</code> le uniscono, <code>WHERE</code> le filtra, <code>GROUP BY</code> le raggruppa, <code>HAVING</code> filtra i gruppi, <code>SELECT</code> calcola, <code>ORDER BY</code> ordina.</p>`
+    },
+    {
+      id: "join",
+      nome: `Un pezzo alla volta: 1`,
+      nota: `solo <code>FROM</code> e <code>JOIN</code>`,
+      frase: `Costruiamo la stessa query un pezzo alla volta. Per ora solo la <code>JOIN</code>, con tutte le colonne. Premi <strong>▶</strong>.`,
+      sql: `SELECT *
+FROM Impiegati AS i
+JOIN Sedi AS s ON i.Sede = s.Codice;`,
+      ricorda: `
+        <p>Primo passo: si controlla che la <code>JOIN</code> abbini ogni impiegato alla sua sede.</p>`
+    },
+    {
+      id: "where",
+      nome: `Un pezzo alla volta: 2`,
+      nota: `si aggiunge il <code>WHERE</code>`,
+      frase: `Si aggiunge il filtro sulla città. Premi <strong>▶</strong>.`,
+      sql: `SELECT *
+FROM Impiegati AS i
+JOIN Sedi AS s ON i.Sede = s.Codice
+WHERE s.Citta = 'Milano';`,
+      ricorda: `
+        <p>Secondo passo: restano solo gli impiegati delle sedi di Milano. Le sedi rimaste sono S01, S03 e S04.</p>`
+    },
+    {
+      id: "gruppi",
+      nome: `Un pezzo alla volta: 3`,
+      nota: `si aggiunge il <code>GROUP BY</code>`,
+      frase: `Ora si raggruppa per sede. Quale sede verrà tolta dall'<code>HAVING</code> della query completa? Premi <strong>▶</strong>.`,
+      sql: `SELECT i.Sede, COUNT(*) AS Impiegati, AVG(i.Salario) AS MediaSalario
+FROM Impiegati AS i
+JOIN Sedi AS s ON i.Sede = s.Codice
+WHERE s.Citta = 'Milano'
+GROUP BY i.Sede;`,
+      ricorda: `
+        <p>Terzo passo: una riga per ogni sede. La S04 ha un solo impiegato: per toglierla manca l'<code>HAVING</code>.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

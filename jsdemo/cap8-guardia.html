@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Condizioni di guardia</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-guardia">Condizione di guardia <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-not">Il simbolo ! <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Condizioni di guardia</h1>
+  <p class="domanda">Come si esce subito da una funzione se i dati non vanno bene?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">accesso.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-prova="minorenne">
+          <strong>Minorenne</strong>
+          <small>età <code>15</code>, con il biglietto</small>
+        </button>
+        <button class="scelta" type="button" data-prova="senzaBiglietto">
+          <strong>Senza biglietto</strong>
+          <small>età <code>20</code>, biglietto <code>false</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="nidificato" id="scelta-nidificato">
+          <strong>Con gli <code>if</code> annidati</strong>
+          <small>la stessa funzione scritta senza guardie: confronta</small>
+        </button>
+        <button class="scelta" type="button" data-prova="guardia" id="scelta-guardia" hidden>
+          <strong>Con le condizioni di guardia</strong>
+          <small>torna alla versione con le guardie, stessi argomenti</small>
+        </button>
+        <button class="scelta" type="button" data-vai-campo="argomenti">
+          <strong>Cambia gli argomenti</strong>
+          <small>età e biglietto, direttamente nel codice, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-prova="normale" id="scelta-ripristina" hidden>
+          <strong>Torna all'esempio di partenza</strong>
+          <small>le guardie, età <code>20</code> e biglietto <code>true</code></small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="normale">
+      <p>Una <strong>condizione di guardia</strong> controlla subito un caso che non va bene e, se si verifica, esce dalla funzione con <code>return</code>. Le righe dopo quel <code>return</code> non vengono eseguite.</p>
+      <p>Se si supera una guardia, il caso è già escluso: le guardie si scrivono una dopo l'altra, e alla fine resta solo il caso "tutto in regola", senza <code>else</code>.</p>
+    </div>
+    <div data-variante="nidificato">
+      <p>Con gli <code>if</code> annidati il risultato è lo stesso, ma il caso "tutto in regola" finisce in fondo a due livelli di rientro, e ogni condizione ha il suo <code>else</code> lontano dall'<code>if</code>.</p>
+      <p>Con le guardie il codice resta "piatto": prima si scartano i casi sbagliati, poi si fa il lavoro vero.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap8-funzioni"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap8-return.html"></a>
+      <a data-esempio="cap8-senza-return.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-guardia">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Condizione di guardia</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>È un <code>if</code> all'inizio della funzione che <strong>scarta subito</strong> un caso non valido: se la condizione è vera, la funzione esce con <code>return</code>.</p>
+    <pre>if (eta &lt; 18) {
+    return "Negato: minorenne";   // si esce qui
+}
+// da qui in poi eta è sicuramente &gt;= 18</pre>
+    <p>Come un controllo all'ingresso: chi non ha i requisiti viene fermato subito, gli altri proseguono.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-not">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il simbolo !</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Il punto esclamativo è il <strong>NOT</strong> logico: rovescia un valore booleano.</p>
+    <dl class="tre-parti">
+      <dt><code>!true</code></dt><dd>vale <code>false</code></dd>
+      <dt><code>!false</code></dt><dd>vale <code>true</code></dd>
+    </dl>
+    <p><code>if (!haBiglietto)</code> si legge "se <strong>non</strong> ha il biglietto".</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-return">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>return fa uscire subito</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Quando si esegue un <code>return</code>, la funzione <strong>finisce in quel momento</strong>: le righe che seguono non vengono eseguite.</p>
+    <p>Nella finestra viola le righe saltate diventano chiare.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>In alto ci sono le variabili del <strong>programma principale</strong>: la funzione definita e, alla fine, <code>esito</code>.</p>
+    <p>Durante la chiamata si apre la <strong>finestra della funzione</strong> (viola), con i parametri <code>eta</code> e <code>haBiglietto</code>. Al <code>return</code> la finestra mostra il valore restituito e poi si chiude.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Esempio del vecchio sito (cap. 8, condizioni di guardia / uscita anticipata).
+     variante: "normale" (condizioni di guardia) | "nidificato" (la stessa funzione con if annidati)
+     ===================================================== */
+  const ARGOMENTI_INIZIALI = [20, true];
+  const FUNZIONE = { nome: "verificaAccesso", valore: { funzione: ["eta", "haBiglietto"] } };
+  const MINORENNE = "Negato: minorenne", NO_BIGLIETTO = "Negato: no biglietto", OK = "Accesso consentito";
+
+  function programma(args, variante, introduzione) {
+    const [eta, biglietto] = args;
+    const nid = variante === "nidificato";
+    const FUN = nid ? [
+      "function verificaAccesso(«params:eta, haBiglietto») {",
+      "    if («c1:eta >= 18») {",
+      "        if («c2:haBiglietto») {",
+      '            «r:return "' + OK + '"»;',
+      "        } else {",
+      '            «r:return "' + NO_BIGLIETTO + '"»;',
+      "        }",
+      "    } else {",
+      '        «r:return "' + MINORENNE + '"»;',
+      "    }",
+      "}"
+    ] : [
+      "function verificaAccesso(«params:eta, haBiglietto») {",
+      "    if («c1:eta < 18») {",
+      '        «r:return "' + MINORENNE + '"»;',
+      "    }",
+      "    if («c2:!haBiglietto») {",
+      '        «r:return "' + NO_BIGLIETTO + '"»;',
+      "    }",
+      '    «r:return "' + OK + '"»;',
+      "}"
+    ];
+    const ultima = FUN.length;                      // la } che chiude la funzione
+    const righe = FUN.map(r => r.replace(/«\w+:([^»]*)»/g, "$1"));
+    const rigaChiamata = ultima + 2;
+    righe.push("", "let esito = verificaAccesso(«@argomenti:" + eta + ", " + biglietto + "»);", "console.log(«log:esito»);");
+    const definizione = [];
+    for (let k = 1; k <= ultima; k++) definizione.push(k);
+
+    const passi = [];
+    const principale = [FUNZIONE];
+    const uscita = [];
+    const mem = () => principale.slice();
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>, oppure <kbd>→</kbd> per eseguirlo un'istruzione alla volta. Età e biglietto si possono cambiare nel codice.",
+      memoria: [], console: []
+    });
+    passi.push({
+      righe: definizione,
+      didascalia: "Righe 1-" + ultima + ": si <strong>definisce</strong> la funzione <code>verificaAccesso</code>" +
+                  (nid ? ", scritta con due <code>if</code> uno dentro l'altro." : ": due controlli (le <strong>guardie</strong>) e, in fondo, il caso in cui va tutto bene.") +
+                  " Per ora non si esegue niente.",
+      memoria: mem(), cambiate: ["verificaAccesso"], console: []
+    });
+    passi.push({
+      riga: rigaChiamata,
+      didascalia: "Riga " + rigaChiamata + ": si <strong>chiama</strong> la funzione con età " + eta + " e biglietto <code>" + biglietto + "</code>. La riga resterà in attesa del risultato.",
+      memoria: mem(), console: []
+    });
+
+    // la finestra della funzione
+    const titolo = "verificaAccesso(" + eta + ", " + biglietto + ")";
+    const par = [{ nome: "eta", valore: eta, parametro: true }, { nome: "haBiglietto", valore: biglietto, parametro: true }];
+    const eseguite = [];
+    const finestra = (r, fr, extra) => Object.assign({
+      titolo: titolo, righe: FUN, riga: r, frammento: fr, variabili: par,
+      cambiate: [], ritorno: rigaChiamata, definizione: definizione }, extra || {});
+    function passoFunzione(r, fr, extra, resto) {
+      eseguite.push(r);
+      passi.push(Object.assign({ attesa: rigaChiamata, chiamata: finestra(r, fr, extra), memoria: mem(), console: [] }, resto));
+    }
+    // la finestra si apre vuota: prima si guarda il codice della funzione
+    passi.push({
+      attesa: rigaChiamata,
+      chiamata: finestra(0, undefined, { variabili: [] }),
+      didascalia: "Si apre la <strong>finestra della funzione</strong>: qui dentro si eseguirà il codice di <code>verificaAccesso</code>" +
+                  (nid ? ", con i due <code>if</code> uno dentro l'altro." : ", con le sue due guardie.") + " Le variabili locali, per ora, non ci sono.",
+      memoria: mem(), console: []
+    });
+    passoFunzione(1, "params", { cambiate: ["eta", "haBiglietto"] }, {
+      valuta: { elenco: true, righe: [
+        { testo: "eta = «" + eta + "»", nota: "primo argomento → primo parametro" },
+        { testo: "haBiglietto = «" + biglietto + "»", nota: "secondo argomento → secondo parametro" }
+      ] },
+      didascalia: "Riga 1: i parametri ricevono gli argomenti. <code>eta</code> vale " + eta + " e <code>haBiglietto</code> vale <code>" + biglietto + "</code>."
+    });
+
+    // il return che chiude la chiamata: le righe non eseguite si spengono
+    function esce(r, valore, frase) {
+      eseguite.push(r);
+      const spente = [];
+      for (let k = 2; k < ultima; k++) {
+        if (eseguite.includes(k)) continue;
+        // una } da sola si spegne solo se si spegne anche la riga sopra (chiude un blocco saltato)
+        if (FUN[k - 1].trim() === "}" && !spente.includes(k - 1)) continue;
+        spente.push(k);
+      }
+      passi.push({
+        attesa: rigaChiamata,
+        chiamata: finestra(r, "r", { restituisce: valore, spente: spente }),
+        didascalia: frase,
+        memoria: mem(), console: []
+      });
+      return valore;
+    }
+    function condizione(r, fr, testo, sostituito, nota, vera, frase) {
+      passoFunzione(r, fr, {}, {
+        valuta: { su: fr, esito: vera, righe: [
+          { testo: testo },
+          { testo: sostituito, nota: nota },
+          { testo: String(vera), nota: vera ? "vero: si entra nell'if" : (nid ? "falso: si va all'else" : "falso: si salta l'if") }
+        ] },
+        didascalia: frase
+      });
+    }
+
+    let risultato;
+    if (!nid) {
+      const minore = eta < 18;
+      condizione(2, "c1", "eta < 18", "«" + eta + "» < 18", "eta vale " + eta, minore, minore
+        ? "Prima guardia: <code>" + eta + " &lt; 18</code> è <strong>vero</strong>. Il caso non va bene: si entra nell'<code>if</code>."
+        : "Prima guardia: <code>" + eta + " &lt; 18</code> è <strong>falso</strong>, l'età va bene. Si salta il blocco e si passa al controllo successivo.");
+      if (minore) {
+        risultato = esce(3, MINORENNE, "<code>return</code> restituisce <code>\"" + MINORENNE + "\"</code> e la funzione <strong>finisce subito</strong>: le righe dalla 4 alla 8 (il secondo controllo compreso) <strong>non vengono eseguite</strong>.");
+      } else {
+        condizione(5, "c2", "!haBiglietto", "!«" + biglietto + "»", "haBiglietto vale " + biglietto, !biglietto, !biglietto
+          ? "Seconda guardia: <code>!" + biglietto + "</code> vale <strong>true</strong> (manca il biglietto). Si entra nell'<code>if</code>."
+          : "Seconda guardia: <code>!" + biglietto + "</code> vale <strong>false</strong>, il biglietto c'è. Si salta il blocco.");
+        if (!biglietto) {
+          risultato = esce(6, NO_BIGLIETTO, "<code>return</code> restituisce <code>\"" + NO_BIGLIETTO + "\"</code> e la funzione finisce: la riga 8 non viene eseguita.");
+        } else {
+          risultato = esce(8, OK, "Superate tutte e due le guardie: si arriva all'ultima riga, il caso in cui va tutto bene. <code>return</code> restituisce <code>\"" + OK + "\"</code>.");
+        }
+      }
+    } else {
+      const adulto = eta >= 18;
+      condizione(2, "c1", "eta >= 18", "«" + eta + "» >= 18", "eta vale " + eta, adulto, adulto
+        ? "Primo <code>if</code>: <code>" + eta + " &gt;= 18</code> è <strong>vero</strong>. Si entra e si trova un secondo <code>if</code>, più rientrato."
+        : "Primo <code>if</code>: <code>" + eta + " &gt;= 18</code> è <strong>falso</strong>. Si salta tutto il blocco (righe 3-7) e si va all'<code>else</code>, alla riga 8.");
+      if (adulto) {
+        condizione(3, "c2", "haBiglietto", "«" + biglietto + "»", "haBiglietto vale " + biglietto, biglietto, biglietto
+          ? "Secondo <code>if</code>: <code>haBiglietto</code> è <strong>true</strong>. Si entra."
+          : "Secondo <code>if</code>: <code>haBiglietto</code> è <strong>false</strong>. Si va al suo <code>else</code>, alla riga 5.");
+        if (biglietto) risultato = esce(4, OK, "Il caso in cui va tutto bene, due livelli più in dentro: <code>return</code> restituisce <code>\"" + OK + "\"</code>. Le righe dei due <code>else</code> non vengono eseguite.");
+        else { eseguite.push(5); risultato = esce(6, NO_BIGLIETTO, "<code>return</code> restituisce <code>\"" + NO_BIGLIETTO + "\"</code> e la funzione finisce."); }
+      } else {
+        eseguite.push(8);
+        risultato = esce(9, MINORENNE, "<code>return</code> restituisce <code>\"" + MINORENNE + "\"</code>: la risposta per il primo controllo arriva in fondo alla funzione, lontano dall'<code>if</code> che l'ha decisa.");
+      }
+    }
+
+    principale.push({ nome: "esito", valore: risultato });
+    passi.push({
+      riga: rigaChiamata,
+      valuta: { righe: [
+        { testo: titolo },
+        { testo: '"' + risultato + '"', nota: "il valore restituito → va in esito" }
+      ] },
+      didascalia: "La finestra si chiude e si torna alla riga " + rigaChiamata + ": la chiamata vale <code>\"" + risultato + "\"</code>, che va in <code>esito</code>.",
+      memoria: mem(), cambiate: ["esito"], console: []
+    });
+    uscita.push(risultato);
+    passi.push({
+      riga: rigaChiamata + 1, frammento: "log",
+      valuta: { su: "log", righe: [{ testo: "esito" }, { testo: '"' + risultato + '"', nota: "→ va nella console" }] },
+      didascalia: "Si stampa <code>esito</code>: <strong>" + risultato + "</strong>." +
+                  (nid ? "" : " Le righe eseguite nella funzione sono state solo " + eseguite.length + " su " + (ultima - 1) + "."),
+      memoria: mem(), console: uscita.slice()
+    });
+    return { nome: variante, righe: righe, passi: passi };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { args: ARGOMENTI_INIZIALI, variante: "normale" };
+  const ripristina = document.getElementById("scelta-ripristina");
+  const sceltaNid = document.getElementById("scelta-nidificato");
+  const sceltaGuardia = document.getElementById("scelta-guardia");
+
+  function carica(frase) {
+    Esempio.carica(programma(stato.args, stato.variante, frase));
+    ripristina.hidden = stato.args.join() === ARGOMENTI_INIZIALI.join();   // per cambiare solo versione c'è già l'altra scelta
+    sceltaNid.hidden = stato.variante === "nidificato";
+    sceltaGuardia.hidden = stato.variante !== "nidificato";
+  }
+
+  Esempio.avvia({
+    // gli argomenti scritti nella chiamata: età (numero intero) e biglietto (true/false)
+    alCampo: function (nome, testo) {
+      const pezzi = testo.split(",").map(x => x.trim());
+      if (pezzi.length !== 2 || pezzi.some(x => x === "")) return "Servono due argomenti separati da una virgola: l'età e true/false (es. 20, true).";
+      if (!/^\d+$/.test(pezzi[0]) || Number(pezzi[0]) > 120) return "L'età deve essere un numero intero da 0 a 120.";
+      if (pezzi[1] !== "true" && pezzi[1] !== "false") return "Il secondo argomento è un booleano: true oppure false (senza virgolette).";
+      stato.args = [Number(pezzi[0]), pezzi[1] === "true"];
+      carica("Hai cambiato gli argomenti: ora la chiamata è <code>verificaAccesso(" + stato.args.join(", ") + ")</code>. Quale <code>return</code> verrà eseguito? Premi <strong>▶</strong>.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      let frase;
+      if (prova === "minorenne") {
+        stato.args = [15, true];
+        frase = "Ora l'età è 15: quale guardia fermerà la chiamata? Premi <strong>▶</strong>.";
+      } else if (prova === "senzaBiglietto") {
+        stato.args = [20, false];
+        frase = "Ora l'età va bene, ma manca il biglietto. Fin dove arriverà la funzione? Premi <strong>▶</strong>.";
+      } else if (prova === "nidificato") {
+        stato.variante = "nidificato";
+        frase = "La stessa funzione, scritta con gli <code>if</code> uno dentro l'altro. Gli argomenti sono gli stessi: guarda il percorso. Premi <strong>▶</strong>.";
+      } else if (prova === "guardia") {
+        stato.variante = "normale";
+        frase = "Di nuovo la versione con le condizioni di guardia, con gli stessi argomenti. Premi <strong>▶</strong>.";
+      } else {
+        stato.variante = "normale"; stato.args = ARGOMENTI_INIZIALI;
+        frase = "Il programma è tornato quello di partenza. Premi <strong>▶ Riproduci</strong>.";
+      }
+      carica(frase);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

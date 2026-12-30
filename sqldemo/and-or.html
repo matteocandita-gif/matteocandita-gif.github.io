@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Come funzionano AND e OR</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li><code>AND</code> è vero solo se sono vere <strong>tutte</strong> le condizioni.</li>
+      <li><code>OR</code> è vero se è vera <strong>almeno una</strong> condizione.</li>
+      <li><code>NOT</code> rovescia la condizione: vero diventa falso, falso diventa vero.</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>AND viene prima di OR</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Come in matematica la moltiplicazione si fa prima della somma, in SQL <code>AND</code> si valuta prima di <code>OR</code>.</p>
+    <pre>A OR B AND C     vuol dire     A OR (B AND C)</pre>
+    <p>Le <strong>parentesi</strong> decidono l'ordine. Quando in una condizione ci sono sia <code>AND</code> sia <code>OR</code>, conviene metterle sempre: la query si legge meglio.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "libreria",
+    concetti: [{ popup: "pop-1", testo: `Come funzionano AND e OR` }, { popup: "pop-2", testo: `Chi viene prima` }],
+    teoria: ["select"], vedi: ["select.html", "null.html"],
+    casi: [
+    {
+      id: "base",
+      frase: `Vogliamo i libri dell'autore 1 o dell'autore 3, pubblicati dopo il 2010. Segui nel fumetto che cosa si calcola prima. Premi <strong>▶</strong> oppure <kbd>→</kbd>.`,
+      sql: `SELECT Titolo, ID_Autore, AnnoPubblicazione
+FROM Libri
+WHERE (ID_Autore = «@a:1» OR ID_Autore = «@b:3») AND AnnoPubblicazione > «@anno:2010»;`,
+      ricorda: `
+        <p>La richiesta è: i libri dell'autore 1 <strong>o</strong> dell'autore 3, pubblicati dopo il 2010. Le parentesi fanno valutare prima l'<code>OR</code>: poi l'anno vale per <strong>tutti e due</strong> gli autori.</p>`
+    },
+    {
+      id: "senza-parentesi",
+      nome: `Senza le parentesi`,
+      nota: `la stessa condizione, scritta senza <code>( )</code>`,
+      frase: `Abbiamo tolto le parentesi. Quali libri in più compariranno? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, ID_Autore, AnnoPubblicazione
+FROM Libri
+WHERE ID_Autore = «@a:1» OR ID_Autore = «@b:3» AND AnnoPubblicazione > «@anno:2010»;`,
+      ricorda: `
+        <p>Senza parentesi <code>AND</code> si valuta <strong>prima</strong> di <code>OR</code>: la condizione sull'anno vale solo per l'autore 3, e dell'autore 1 escono anche i libri vecchi.</p>
+        <p>La query non dà errore: è il risultato a essere sbagliato.</p>`
+    },
+    {
+      id: "in",
+      nome: `Con IN`,
+      nota: `<code>ID_Autore IN (1, 3)</code>`,
+      frase: `<code>IN</code> al posto di <code>OR</code>: il risultato sarà lo stesso di quello con le parentesi? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, ID_Autore, AnnoPubblicazione
+FROM Libri
+WHERE ID_Autore IN («@elenco:1, 3») AND AnnoPubblicazione > «@anno:2010»;`,
+      ricorda: `
+        <p><code>IN</code> è vero se il valore è <strong>uno di quelli dell'elenco</strong>: prende il posto di tanti <code>OR</code> sulla stessa colonna, e le parentesi non servono più.</p>`
+    },
+    {
+      id: "not",
+      nome: `Con NOT`,
+      nota: `<code>NOT ID_Autore = 1</code>`,
+      frase: `Vogliamo i libri che <strong>non</strong> sono dell'autore 1. Attenzione all'ultima riga: che cosa succede con <code>NULL</code>? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, ID_Autore, AnnoPubblicazione
+FROM Libri
+WHERE NOT ID_Autore = «@a:1»;`,
+      ricorda: `
+        <p><code>NOT</code> rovescia la condizione: restano i libri degli altri autori. È lo stesso che scrivere <code>ID_Autore != 1</code>.</p>
+        <p>Il libro senza autore resta fuori: con <code>NULL</code> il confronto dà <code>NULL</code>, e anche il suo contrario è <code>NULL</code>.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

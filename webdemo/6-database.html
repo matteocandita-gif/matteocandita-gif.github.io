@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6 · PHP e database — Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-livelli">Architettura a 3 livelli <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>PHP e database</h1>
+  <p class="domanda">Da dove arrivano i dati di una pagina come l'elenco degli insegnanti?</p>
+
+  <!-- ===== Scena animata ===== -->
+  <section class="scena tre-livelli" aria-label="Animazione: browser, web server con PHP e DBMS">
+
+    <!-- Il browser -->
+    <div class="attore" data-attore="browser">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Browser <small>(client)</small>
+        <button class="info" data-popup="pop-browser" aria-label="Cos'è il browser?">i</button>
+      </div>
+      <div class="finestra">
+        <div class="finestra-barra">
+          <label class="indirizzo" data-evidenzia-se="invito=si">
+            <span class="indirizzo-fisso">www.scuola.it/</span>
+            <input id="percorso-file" type="text" value="insegnanti.php" readonly
+                   aria-label="Indirizzo della pagina: premi Invio per ricaricarla">
+          </label>
+          <button class="ricarica" id="btn-ricarica" type="button" title="Ricarica la pagina" aria-label="Ricarica la pagina">↻</button>
+        </div>
+        <div class="finestra-contenuto">
+          <p class="stato-vuoto" data-se="browser=vuota">Pagina ancora vuota</p>
+          <p class="stato-attesa" data-se="browser=attesa">In attesa della risposta…</p>
+
+          <div class="resa compare" data-se="browser=tabella">
+            <h3>I nostri insegnanti</h3>
+            <table class="resa-tabella" id="resa-tabella"></table>
+          </div>
+          <div class="resa compare" data-se="browser=nessuno">
+            <h3>I nostri insegnanti</h3>
+            <p>Nessun insegnante trovato</p>
+          </div>
+          <div class="resa-500 compare" data-se="browser=errore500">
+            <strong>Questa pagina non funziona</strong>
+            <span>www.scuola.it non è in grado di gestire la richiesta.</span>
+            <code>HTTP ERROR 500</code>
+          </div>
+
+          <p class="nota-resa" data-se="browser=tabella|nessuno">
+            Dov'è finito il database?
+            <button class="info" data-popup="pop-confronto" aria-label="Confronta il file sul server con la pagina ricevuta">i</button>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- La rete -->
+    <div class="rete">
+      <div class="corsia" data-corsia="richiesta" data-tipo="richiesta" data-verso="avanti">
+        <span class="corsia-etichetta">richiesta <span class="freccia-testo">→</span></span>
+      </div>
+      <span class="rete-nome">Internet</span>
+      <div class="corsia" data-corsia="risposta" data-tipo="risposta" data-verso="indietro">
+        <span class="corsia-etichetta"><span class="freccia-testo">←</span> risposta</span>
+      </div>
+    </div>
+
+    <!-- Il lato server: web server + PHP e DBMS -->
+    <div class="lato-server">
+      <span class="lato-server-nome">Lato server <button class="info" data-popup="pop-computer" aria-label="Tre livelli vuol dire tre computer?">i</button></span>
+
+      <!-- Web server con PHP -->
+      <div class="attore" data-attore="server">
+        <div class="attore-titolo">
+          <span class="pallino"></span> Web server <small>+ PHP</small>
+          <button class="info" data-popup="pop-server" aria-label="Cos'è il web server?">i</button>
+        </div>
+        <div class="macchina">
+          <div class="macchina-barra">
+            <span>htdocs/<button class="file-link" id="apri-file" type="button">insegnanti.php</button></span>
+          </div>
+          <div class="interprete" data-evidenzia-se="php=lavora|errore">
+            <div class="interprete-barra">
+              Interprete PHP
+              <button class="info" data-popup="pop-fasi" aria-label="Cos'è questo pseudocodice?">i</button>
+            </div>
+            <p class="nota-pseudo"><span class="tag-pseudo">pseudocodice</span> <a href="7-mysqli.html">codice vero: tappa 7</a></p>
+            <ol class="fasi" id="fasi">
+              <li data-n="1">Mi collego al DBMS<em data-testo="e1"></em></li>
+              <li data-n="2">Scrivo la query SQL<em data-testo="e2"></em></li>
+              <li data-n="3">Faccio eseguire la query<em data-testo="e3"></em></li>
+              <li data-n="4">Chiudo la connessione<em data-testo="e4"></em></li>
+              <li data-n="5">Elaboro i risultati<em data-testo="e5"></em></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Il collegamento tra PHP e DBMS -->
+      <div class="rete ponte">
+        <div class="corsia" data-corsia="query" data-tipo="query" data-verso="avanti">
+          <span class="corsia-etichetta">query <span class="freccia-testo">→</span></span>
+        </div>
+        <span class="ponte-nome" id="ponte-nome" data-evidenzia-se="conn=aperta">
+          <span data-se="conn=chiusa">connessione<br>chiusa</span>
+          <span data-se="conn=aperta">connessione<br>aperta</span>
+          <span data-se="conn=fallita">connessione<br>fallita</span>
+        </span>
+        <div class="corsia" data-corsia="risultato" data-tipo="risultato" data-verso="indietro">
+          <span class="corsia-etichetta"><span class="freccia-testo">←</span> risultato</span>
+        </div>
+      </div>
+
+      <!-- Il DBMS -->
+      <div class="attore" data-attore="dbms">
+        <div class="attore-titolo">
+          <span class="pallino"></span> DBMS <small>(MySQL)</small>
+          <button class="info" data-popup="pop-dbms" aria-label="Cos'è il DBMS?">i</button>
+        </div>
+        <div class="database" data-spento-se="dbms=spento">
+          <div class="database-barra">dbscuolaphp › Insegnanti</div>
+          <div class="tabella-db-box">
+            <table class="tabella-db">
+              <thead><tr><th>Cognome</th><th>Nome</th><th>Materia</th></tr></thead>
+              <tbody id="righe-db"></tbody>
+            </table>
+          </div>
+          <p class="database-stato" data-se="dbms=attesa">In attesa di richieste</p>
+          <p class="database-stato" data-se="dbms=connesso">Collegato con PHP</p>
+          <p class="database-stato" data-se="dbms=esegue">Esegue: <code>SELECT Cognome, Nome, Materia FROM Insegnanti</code></p>
+          <p class="database-stato" data-se="dbms=risposto" data-testo="inviate"></p>
+          <p class="database-spento" data-se="dbms=spento">⏻ MySQL spento</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pacchetto" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Da ricordare (compare alla fine) ===== -->
+  <aside class="da-ricordare" data-se="finale=si">
+    <h2>Da ricordare <span class="caso" data-caso></span></h2>
+    <p data-se="ricorda=normale">Il browser parla solo con il web server. È <strong>PHP</strong> a interrogare il <strong>DBMS</strong> con una query SQL, e al browser arriva <strong>solo l'HTML</strong> costruito con i risultati.</p>
+    <p data-se="ricorda=normale modificata=si">Il file <code>insegnanti.php</code> non è cambiato: la pagina è diversa perché sono cambiati <strong>i dati nel database</strong>.</p>
+    <p data-se="ricorda=vuota">La query ha funzionato, ma ha restituito <strong>0 righe</strong>. Non è un errore: PHP se ne accorge e scrive un messaggio al posto della tabella.</p>
+    <p data-se="ricorda=spento">Se il DBMS è spento, PHP non riesce a collegarsi e la pagina <strong>non si può generare</strong>: il server risponde con un errore. Con XAMPP succede se dimentichi di avviare MySQL. <button class="info" data-popup="pop-500" aria-label="E con XAMPP?">i</button></p>
+  </aside>
+
+  <!-- Riapre il menu con le scelte (compare dopo la prima chiusura) -->
+  <button class="bottone altri-casi" id="btn-altri-casi" type="button" hidden>Prova con casi diversi…</button>
+
+  <!-- ===== Dietro le quinte (secondo livello, chiuso all'inizio) ===== -->
+  <details class="dettaglio compare" data-dopo-la-fine hidden>
+    <summary><strong>Dietro le quinte</strong> · i quattro messaggi, in ordine</summary>
+    <div class="dettaglio-corpo">
+      <p class="dettaglio-intro">
+        Due conversazioni diverse: browser ⇄ web server in HTTP, PHP ⇄ DBMS in SQL.
+        <button class="info" data-popup="pop-protocollo" aria-label="Come si parlano PHP e DBMS?">i</button>
+      </p>
+      <div class="messaggi">
+        <article class="messaggio" data-tipo="richiesta" data-evidenzia-se="richiesta=attiva">
+          <div class="messaggio-testa">
+            <h3>1 · Richiesta HTTP</h3>
+            <span class="verso">browser → server</span>
+          </div>
+          <p class="segnaposto" data-se="richiesta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="richiesta=attiva|vista">
+            <div class="http-parte">
+              <span class="http-nome">riga di richiesta</span>
+              <pre>GET /insegnanti.php HTTP/1.1</pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">intestazioni</span>
+              <pre>Host: www.scuola.it</pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="messaggio" data-tipo="query" data-evidenzia-se="query=attiva">
+          <div class="messaggio-testa">
+            <h3>2 · Query SQL</h3>
+            <span class="verso">PHP → DBMS</span>
+          </div>
+          <p class="segnaposto" data-se="query=nascosta">Non ancora partita</p>
+          <p class="segnaposto" data-se="query=mai">Mai partita: la connessione è fallita</p>
+          <div class="http" data-se="query=attiva|vista">
+            <div class="http-parte">
+              <span class="http-nome">comando SQL</span>
+              <pre>SELECT Cognome, Nome, Materia
+FROM Insegnanti;</pre>
+            </div>
+          </div>
+          <p class="nota" data-se="query=attiva|vista">Non è HTTP: il browser non vede mai questo messaggio.</p>
+        </article>
+
+        <article class="messaggio" data-tipo="risultato" data-evidenzia-se="risultato=attiva">
+          <div class="messaggio-testa">
+            <h3>3 · Risultato</h3>
+            <span class="verso">DBMS → PHP</span>
+          </div>
+          <p class="segnaposto" data-se="risultato=nascosta">Non ancora arrivato</p>
+          <p class="segnaposto" data-se="risultato=mai">Nessun risultato: il DBMS è spento</p>
+          <div data-se="risultato=attiva|vista">
+            <table class="tabella-db" id="risultato-tabella"></table>
+            <p class="nota" data-testo="righe-risultato"></p>
+          </div>
+        </article>
+
+        <article class="messaggio" data-tipo="risposta" data-evidenzia-se="risposta=attiva">
+          <div class="messaggio-testa">
+            <h3>4 · Risposta HTTP</h3>
+            <span class="verso">server → browser</span>
+          </div>
+          <p class="segnaposto" data-se="risposta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="risposta=attiva|vista">
+            <div class="http-parte">
+              <span class="http-nome">riga di stato</span>
+              <pre data-testo="stato"></pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">intestazioni</span>
+              <pre>Content-Type: text/html</pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">corpo</span>
+              <pre data-testo="corpo"></pre>
+            </div>
+          </div>
+          <p class="nota" data-se="risposta=attiva|vista ricorda=normale|vuota">
+            Nel corpo c'è <strong>solo HTML</strong>: niente query, niente password del database.
+          </p>
+        </article>
+      </div>
+    </div>
+  </details>
+
+</main>
+
+<!-- ===== Piè di pagina: teoria e prossima tappa ===== -->
+<footer class="piede">
+  <nav class="testata-interno" aria-label="Teoria e prossima tappa">
+    <a class="piede-teoria" data-teoria="tre-livelli">
+      <small>Teoria</small>
+      <span class="titolo-teoria"></span>
+    </a>
+    <a class="piede-prossima" id="prossima">
+      <small>Prossima tappa</small>
+      <span class="titolo-tappa"></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</footer>
+
+<!-- ===== Menu di fine simulazione ===== -->
+<div class="fine" id="fine" role="dialog" aria-modal="true" aria-labelledby="fine-titolo" hidden>
+  <div class="fine-scheda">
+    <div class="fine-testa">
+      <h2 id="fine-titolo">
+        <span data-solo-fine>✓ Simulazione finita</span>
+        <span data-solo-riapertura hidden>Prova con casi diversi</span>
+      </h2>
+      <button class="bottone primario" type="button" data-chiudi-fine>← Torna alla scena</button>
+    </div>
+
+    <p class="fine-esito" data-solo-fine>Il browser ha ricevuto <strong data-testo="esito-codice"></strong> <span data-testo="esito-dettaglio"></span></p>
+    <div class="fine-ricorda" data-solo-fine></div>
+
+    <p class="fine-oppure"><span data-solo-fine>Oppure cambia il database e ricarica tu la pagina.</span><span data-solo-riapertura hidden>Cambia il database, poi ricarica tu la pagina.</span>
+      <span class="fine-nota">Il file <code>insegnanti.php</code> resta sempre lo stesso: cambiano solo i dati, o il DBMS si spegne.</span></p>
+    <div class="prove">
+      <button class="prova-scheda" type="button" id="prova-aggiungi">
+        <strong>+ Aggiungi un insegnante</strong>
+        <small>come se qualcuno l'avesse inserito da phpMyAdmin</small>
+      </button>
+      <button class="prova-scheda" type="button" id="prova-svuota">
+        <strong>Svuota la tabella</strong>
+        <small>la query funziona, ma non trova nessuna riga</small>
+      </button>
+      <button class="prova-scheda" type="button" id="prova-dbms" aria-pressed="false">
+        <strong>Spegni il DBMS</strong>
+        <small>come quando dimentichi di avviare MySQL in XAMPP</small>
+      </button>
+    </div>
+    <p class="fine-torna"><button class="bottone" type="button" id="prova-ripristina" data-torna-partenza hidden>↺ Ripristina: 4 insegnanti, DBMS acceso</button></p>
+  </div>
+</div>
+
+
+<!-- =====================================================
+     POPUP DI APPROFONDIMENTO
+     ===================================================== -->
+
+<dialog class="popup" id="pop-livelli">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'architettura a 3 livelli</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Con il database i protagonisti diventano tre, ognuno con il suo compito:</p>
+    <ul>
+      <li><strong>presentazione</strong>: il browser, con HTML, CSS e JavaScript;</li>
+      <li><strong>applicazione</strong>: il web server con PHP, dove sta la logica;</li>
+      <li><strong>dati</strong>: il DBMS (MySQL), che conserva i dati in modo permanente e capisce SQL.</li>
+    </ul>
+    <p>Ogni livello parla solo con quello accanto: <strong>il browser non comunica mai direttamente con il database</strong>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-computer">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Tre livelli = tre computer?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>No: i livelli sono <strong>ruoli</strong>, non macchine.</p>
+    <ul>
+      <li>In un sito vero, web server e DBMS possono stare sullo stesso computer o su due computer diversi.</li>
+      <li>Con <strong>XAMPP</strong> stanno tutti sul tuo PC, browser compreso. Per questo PHP si collega al DBMS con l'indirizzo <code>127.0.0.1</code>, che vuol dire «questo computer».</li>
+    </ul>
+    <p>Anche sullo stesso PC, però, i tre programmi restano separati e si parlano scambiandosi messaggi.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-browser">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il browser (client)</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Chiede la pagina e mostra l'HTML che riceve. Non sa che i dati arrivano da un database e non potrebbe collegarsi al DBMS nemmeno volendo: non ne conosce l'indirizzo né la password.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-server">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il web server con PHP</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Come nella tappa 2, il web server (Apache) passa i file <code>.php</code> all'interprete PHP.</p>
+    <p>Qui PHP fa da <strong>intermediario</strong>: è l'unico che parla sia con il browser (attraverso il web server) sia con il DBMS. Conosce l'indirizzo del database, l'utente e la password, che restano scritti nel file sul server.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-fasi">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Pseudocodice: le 5 fasi</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p class="avviso-pseudo">Quello che vedi nel riquadro di PHP <strong>non è codice vero</strong>: sono le fasi scritte in italiano (pseudocodice). Il codice PHP vero, con le funzioni <code>mysqli</code>, lo vediamo nella tappa 7.</p>
+    <p>Quando PHP lavora con un database segue sempre le stesse fasi:</p>
+    <ol>
+      <li><strong>Connessione</strong> al database (indirizzo, utente, password, nome del database);</li>
+      <li><strong>scrittura della query</strong>, come stringa in una variabile;</li>
+      <li><strong>esecuzione della query</strong>: il DBMS la esegue e rimanda il risultato;</li>
+      <li><strong>chiusura della connessione</strong>;</li>
+      <li><strong>elaborazione dei risultati</strong>: per una SELECT si mostrano le righe.</li>
+    </ol>
+    <p>La connessione si può chiudere prima della fase 5 perché le righe sono già arrivate a PHP.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-dbms">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il DBMS (MySQL)</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Il <strong>DBMS</strong> (<em>Database Management System</em>) è il programma che gestisce i dati: li conserva in modo permanente, nelle tabelle, e risponde alle query SQL.</p>
+    <p>In XAMPP è la riga <strong>MySQL</strong> del pannello di controllo: va avviata con <strong>Start</strong>, come Apache. Il database <code>dbscuolaphp</code> si crea e si guarda con phpMyAdmin.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-protocollo">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Come si parlano PHP e DBMS</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li>Browser e web server si parlano in <strong>HTTP</strong>.</li>
+      <li>PHP e DBMS invece usano il protocollo di MySQL: PHP apre una <strong>connessione</strong> (di solito sulla porta <code>3306</code>), manda query <strong>SQL</strong> e riceve righe.</li>
+    </ul>
+    <p>Per aprire la connessione servono indirizzo, utente, password e nome del database. Il browser non vede nessuno di questi dati.</p>
+  </div>
+</dialog>
+
+<dialog class="popup largo" id="pop-confronto">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Dov'è finito il database?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="confronto compatto">
+      <div>
+        <h3>Sul server: <code>insegnanti.php</code> (in pseudocodice)</h3>
+        <pre id="confronto-file"></pre>
+      </div>
+      <div>
+        <h3>Nel browser (<kbd>Ctrl</kbd>+<kbd>U</kbd>)</h3>
+        <pre id="confronto-browser"></pre>
+      </div>
+    </div>
+    <p>Nel browser arriva solo il <strong>risultato</strong>: una tabella HTML. La query, il nome del database e la password restano sul server.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-file">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>insegnanti.php in pseudocodice</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <pre id="pop-file-contenuto"></pre>
+    <p>Questo <strong>non è il file vero</strong>: le fasi sono scritte in italiano, come commenti. Nel file vero, al posto di ogni commento c'è un'istruzione PHP: la vedremo nella tappa 7.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-500">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>E con XAMPP?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Un server pubblico nasconde i dettagli e risponde soltanto <strong>500</strong>, come nella tappa 2.</p>
+    <p>XAMPP invece mostra direttamente il messaggio di PHP, per esempio:</p>
+<pre>Fatal error: Uncaught mysqli_sql_exception:
+Impossibile stabilire la connessione.
+Rifiuto persistente del computer di destinazione
+in C:\xampp\htdocs\insegnanti.php</pre>
+    <p>Il testo esatto dipende dal sistema. Quando lo vedi, controlla prima di tutto che <strong>MySQL sia avviato</strong> nel pannello di XAMPP.</p>
+  </div>
+</dialog>
+
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/scena.js"></script>
+<script>
+  /* =====================================================
+     IL DATABASE (simulato): tabella Insegnanti
+     ===================================================== */
+  const INIZIALI = [
+    ["Rossi", "Mario", "Informatica"],
+    ["Bianchi", "Laura", "Matematica"],
+    ["Verdi", "Anna", "Economia"],
+    ["Neri", "Paolo", "Inglese"]
+  ];
+  // Insegnanti che si possono aggiungere con "Sperimenta" (al massimo 5 righe in tutto)
+  const DA_AGGIUNGERE = [
+    ["Esposito", "Giulia", "Diritto"],
+    ["Rossi", "Mario", "Informatica"],
+    ["Bianchi", "Laura", "Matematica"],
+    ["Verdi", "Anna", "Economia"],
+    ["Neri", "Paolo", "Inglese"]
+  ];
+  const MAX_RIGHE = 5;
+
+  let tabella = INIZIALI.map(r => r.slice());
+  let dbmsAcceso = true;
+  let rigaNuova = -1;          // indice della riga appena aggiunta (lampeggia una volta)
+
+  const QUERY = "SELECT Cognome, Nome, Materia FROM Insegnanti";
+
+  const SCHELETRO =
+`<!DOCTYPE html>
+<html>
+<head>
+  <title>Insegnanti</title>
+</head>
+<body>
+  <h1>I nostri insegnanti</h1>
+  <?php
+    // 1. Mi collego al DBMS
+    //    (indirizzo, utente, password, database)
+    // 2. Scrivo la query SQL:
+    //    SELECT Cognome, Nome, Materia
+    //    FROM Insegnanti
+    // 3. Faccio eseguire la query al DBMS
+    //    e tengo il risultato
+    // 4. Chiudo la connessione
+    // 5. Elaboro i risultati:
+    //    - 0 righe: "Nessun insegnante trovato"
+    //    - altrimenti: una tabella HTML,
+    //      una riga per ogni insegnante
+  ?>
+</body>
+</html>`;
+
+  const PAGINA_500 =
+`<h1>500 – Internal Server Error</h1>
+<p>Il server non è riuscito a
+completare la richiesta.</p>`;
+
+  function testoSicuro(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // L'HTML che PHP produce con le righe ricevute (è anche il corpo della risposta)
+  function htmlProdotto(righe) {
+    let dentro;
+    if (righe.length === 0) {
+      dentro = "  <p>Nessun insegnante trovato</p>";
+    } else {
+      dentro = "  <table>\n    <tr><th>Cognome</th><th>Nome</th><th>Materia</th></tr>\n" +
+        righe.map(r => "    <tr><td>" + r.join("</td><td>") + "</td></tr>").join("\n") +
+        "\n  </table>";
+    }
+    return "<!DOCTYPE html>\n<html>\n<head>\n  <title>Insegnanti</title>\n</head>\n<body>\n" +
+           "  <h1>I nostri insegnanti</h1>\n" + dentro + "\n</body>\n</html>";
+  }
+
+  /* ---------- Disegno della tabella nel DBMS ---------- */
+  function disegnaDatabase() {
+    const corpo = document.getElementById("righe-db");
+    if (tabella.length === 0) {
+      corpo.innerHTML = '<tr class="vuota"><td colspan="3">tabella vuota</td></tr>';
+    } else {
+      corpo.innerHTML = tabella.map((r, i) =>
+        '<tr data-evidenzia-se="righe=lette"' + (i === rigaNuova ? ' class="nuova"' : "") + '><td>' +
+        r.map(testoSicuro).join("</td><td>") + "</td></tr>").join("");
+    }
+    rigaNuova = -1;
+
+    // i pulsanti di "Sperimenta" si adattano allo stato del database
+    document.getElementById("prova-aggiungi").disabled = !dbmsAcceso || tabella.length >= MAX_RIGHE;
+    document.getElementById("prova-svuota").disabled = !dbmsAcceso || tabella.length === 0;
+    const bDbms = document.getElementById("prova-dbms");
+    bDbms.querySelector("strong").textContent = dbmsAcceso ? "Spegni il DBMS" : "Riaccendi il DBMS";
+    bDbms.querySelector("small").textContent = dbmsAcceso
+      ? "come quando dimentichi di avviare MySQL in XAMPP"
+      : "come premere Start su MySQL in XAMPP";
+    bDbms.setAttribute("aria-pressed", dbmsAcceso ? "false" : "true");
+  }
+
+  // Tabella HTML a partire da una fotografia delle righe (per il browser e per "Dietro le quinte")
+  function righeHtml(righe, conIntestazione) {
+    return (conIntestazione ? "<tr><th>Cognome</th><th>Nome</th><th>Materia</th></tr>" : "") +
+      righe.map(r => "<tr><td>" + r.map(testoSicuro).join("</td><td>") + "</td></tr>").join("");
+  }
+
+  /* =====================================================
+     COSTRUZIONE DEI PASSI
+     contesto: che cosa è appena cambiato ("aggiunto", "svuotata", "spento"...)
+     ===================================================== */
+  function creaScenario(contesto) {
+    const righe = tabella.map(r => r.slice());   // fotografia del database al momento della richiesta
+    const n = righe.length;
+    const nRighe = n === 1 ? "1 riga" : n + " righe";
+    const esito = dbmsAcceso ? "200 OK" : "500 Internal Server Error";
+    const modificata = JSON.stringify(righe) !== JSON.stringify(INIZIALI);
+
+    // il browser, il confronto e "Dietro le quinte" mostrano questa fotografia
+    document.getElementById("confronto-browser").innerHTML = n
+      ? conEvidenza(htmlProdotto(righe), "<table>", "</table>")
+      : conEvidenza(htmlProdotto(righe), "<p>", "</p>");
+    document.getElementById("resa-tabella").innerHTML = righeHtml(righe, true);
+    document.getElementById("risultato-tabella").innerHTML = n ? righeHtml(righe, true) : "";
+
+    // Passo 0: se l'utente ha appena cambiato il database, la didascalia spiega che cosa è cambiato
+    const ultimo = righe.length ? righe[righe.length - 1] : null;
+    const primaDidascalia = {
+      aggiunto: "Nel database ora c'è anche <strong>" + (ultimo ? testoSicuro(ultimo[1] + " " + ultimo[0]) : "") + "</strong>, ma il file PHP è lo stesso. Ora <strong>ricarica tu la pagina</strong>: premi <strong>↻</strong> nel browser (oppure ▶).",
+      svuotata: "Hai svuotato la tabella <code>Insegnanti</code>; il file PHP è lo stesso. Ora <strong>ricarica tu la pagina</strong>: premi <strong>↻</strong> nel browser (oppure ▶).",
+      spento: "Hai spento il DBMS, come se MySQL non fosse avviato. Ora <strong>ricarica tu la pagina</strong>: premi <strong>↻</strong> nel browser (oppure ▶).",
+      riacceso: "Hai riacceso il DBMS. Ora <strong>ricarica tu la pagina</strong>: premi <strong>↻</strong> nel browser (oppure ▶).",
+      ripristinato: "Database ripristinato: 4 insegnanti, DBMS acceso. Ora <strong>ricarica tu la pagina</strong>: premi <strong>↻</strong> nel browser (oppure ▶)."
+    }[contesto] || "Premi <strong>▶ Riproduci</strong> per chiedere al server la pagina <code>insegnanti.php</code>.";
+
+    const passi = [
+      { didascalia: primaDidascalia, attivo: contesto ? "dbms" : "browser" },
+      { didascalia: "Il browser prepara la <strong>richiesta HTTP</strong> per <code>insegnanti.php</code>, come per qualsiasi altra pagina.", attivo: "browser",
+        stato: { richiesta: "attiva", browser: "attesa", invito: "no" },
+        pacchetto: { corsia: "richiesta", su: "browser", etichetta: "GET /insegnanti.php" } },
+      { didascalia: "La richiesta viaggia in rete fino al web server.", attivo: "rete",
+        pacchetto: { corsia: "richiesta", da: "browser", a: "server", etichetta: "GET /insegnanti.php" } },
+      { didascalia: "Il web server passa il file <strong>.php</strong> a PHP. Qui vedi le sue fasi in <strong>pseudocodice</strong>: il codice vero è nella tappa 7.",
+        attivo: "server", stato: { richiesta: "vista", php: "lavora" } }
+    ];
+
+    if (!dbmsAcceso) {
+      // ---------- DBMS spento: la connessione fallisce ----------
+      passi.push({ didascalia: "<strong>Fase 1</strong>: PHP prova a collegarsi al DBMS…", attivo: "collegamento",
+        stato: { fase: 1 },
+        pacchetto: { corsia: "query", da: "server", a: "dbms", titolo: "connessione", etichetta: "root · dbscuolaphp" } });
+      passi.push({ didascalia: "…ma il DBMS è <strong>spento</strong> e non risponde. PHP si ferma con un errore: le altre fasi non vengono eseguite.",
+        attivo: "server", stato: { conn: "fallita", php: "errore", faseErrore: 1, query: "mai", risultato: "mai" } });
+      passi.push({ didascalia: "Il server risponde con il codice <strong>500 Internal Server Error</strong>: la pagina non si può generare.",
+        attivo: "server", stato: { risposta: "attiva" },
+        pacchetto: { corsia: "risposta", su: "server", etichetta: "500 Error" } });
+      passi.push({ didascalia: "La risposta viaggia in rete fino al browser.", attivo: "rete",
+        pacchetto: { corsia: "risposta", da: "server", a: "browser", etichetta: "500 Error" } });
+      passi.push({ didascalia: "Il browser mostra un errore: PHP non ha potuto costruire la pagina con gli insegnanti.",
+        attivo: "browser", stato: { risposta: "vista", browser: "errore500", finale: "si" } });
+
+    } else {
+      // ---------- DBMS acceso: le 5 fasi ----------
+      passi.push({ didascalia: "<strong>Fase 1</strong>: PHP si collega al <strong>DBMS</strong>, con indirizzo, utente, password e nome del database. Il DBMS accetta.",
+        attivo: "", stato: { fase: 1, conn: "aperta", dbms: "connesso" },
+        sequenza: [
+          { stato: { conn: "chiusa", dbms: "attesa" }, attivo: "collegamento", durata: 1300,
+            pacchetto: { corsia: "query", da: "server", a: "dbms", titolo: "connessione", etichetta: "root · dbscuolaphp" } },
+          { stato: { conn: "chiusa", dbms: "connesso" }, attivo: "collegamento", durata: 1300,
+            pacchetto: { corsia: "risultato", da: "dbms", a: "server", titolo: "connessione", etichetta: "OK" } }
+        ] });
+      passi.push({ didascalia: "<strong>Fase 2</strong>: PHP scrive la <strong>query SQL</strong>. Per ora è solo testo in una variabile: non è ancora partita.",
+        attivo: "server", stato: { fase: 2 } });
+      passi.push({ didascalia: "<strong>Fase 3</strong>: PHP manda la query al DBMS e aspetta il risultato.",
+        attivo: "collegamento", stato: { fase: 3, query: "attiva" },
+        pacchetto: { corsia: "query", da: "server", a: "dbms", titolo: "query SQL", etichetta: "SELECT …" } });
+      passi.push({ didascalia: n
+          ? "Il DBMS <strong>esegue la query</strong>: legge dalla tabella <code>Insegnanti</code> le colonne richieste."
+          : "Il DBMS esegue la query, ma la tabella <code>Insegnanti</code> è <strong>vuota</strong>: non c'è nessuna riga da leggere.",
+        attivo: "dbms", stato: { query: "vista", dbms: "esegue", righe: "lette" } });
+      passi.push({ didascalia: n
+          ? "Il DBMS rimanda a PHP il <strong>risultato</strong>: " + nRighe + "."
+          : "Il DBMS rimanda a PHP un risultato <strong>vuoto</strong>: 0 righe. Non è un errore!",
+        attivo: "collegamento", stato: { risultato: "attiva", dbms: "risposto" },
+        pacchetto: { corsia: "risultato", da: "dbms", a: "server", titolo: "risultato", etichetta: nRighe } });
+      passi.push({ didascalia: "<strong>Fase 4</strong>: PHP chiude la connessione. Le righe sono già arrivate: il DBMS non serve più.",
+        attivo: "server", stato: { fase: 4, conn: "chiusa", dbms: "attesa", righe: "", risultato: "vista" } });
+      passi.push({ didascalia: n
+          ? "<strong>Fase 5</strong>: PHP elabora il risultato: per ogni riga scrive con <code>echo</code> una riga della tabella HTML."
+          : "<strong>Fase 5</strong>: le righe sono 0, quindi PHP scrive «Nessun insegnante trovato» al posto della tabella.",
+        attivo: "server", stato: { fase: 5 } });
+      passi.push({ didascalia: "Il server risponde <strong>200 OK</strong> e, nel corpo, manda solo HTML. Query e password del database restano sul server.",
+        attivo: "server", stato: { risposta: "attiva" },
+        pacchetto: { corsia: "risposta", su: "server", etichetta: "200 OK" } });
+      passi.push({ didascalia: "La risposta viaggia in rete fino al browser.", attivo: "rete",
+        pacchetto: { corsia: "risposta", da: "server", a: "browser", etichetta: "200 OK" } });
+      passi.push({ didascalia: n
+          ? "Il browser disegna la tabella. Non sa nulla del database: per lui è HTML come tutte le altre pagine."
+          : "Il browser mostra il messaggio. Anche questo è semplice HTML, scritto da PHP.",
+        attivo: "browser", stato: { risposta: "vista", browser: n ? "tabella" : "nessuno", finale: "si", fase: 6 } });
+    }
+
+    return {
+      chiave: (dbmsAcceso ? "acceso:" : "spento:") + JSON.stringify(righe),   // identifica il caso (menu di fine)
+      caso: !dbmsAcceso ? "DBMS spento" : (n ? (n === 1 ? "1 insegnante" : n + " insegnanti") : "tabella vuota"),
+      statoIniziale: {
+        browser: "vuota", invito: "si", richiesta: "nascosta", query: "nascosta",
+        risultato: "nascosta", risposta: "nascosta", php: "attesa", fase: 0, faseErrore: 0,
+        conn: "chiusa", dbms: dbmsAcceso ? "attesa" : "spento",
+        righe: "", finale: "no",
+        ricorda: !dbmsAcceso ? "spento" : (n ? "normale" : "vuota"),
+        modificata: modificata ? "si" : "no"
+      },
+      testi: {
+        e1: dbmsAcceso ? "→ connessione aperta" : "→ il DBMS non risponde!",
+        e2: "→ SELECT … FROM Insegnanti",
+        e3: "→ la esegue il DBMS",
+        e4: "→ connessione chiusa",
+        e5: n ? "→ " + n + (n === 1 ? " riga" : " righe") + " nella tabella HTML" : "→ «Nessun insegnante trovato»",
+        inviate: "Ha inviato " + nRighe + " a PHP",
+        "righe-risultato": n ? nRighe + ": PHP le riceve tutte insieme." : "0 righe: il risultato è vuoto, ma la query ha funzionato.",
+        stato: "HTTP/1.1 " + esito,
+        corpo: dbmsAcceso ? htmlProdotto(righe) : PAGINA_500,
+        "esito-codice": esito,
+        "esito-dettaglio": !dbmsAcceso ? "· il DBMS è spento: la pagina non si può generare"
+                         : n ? "· la tabella con " + (n === 1 ? "1 insegnante" : n + " insegnanti")
+                         : "· «Nessun insegnante trovato»: la query ha restituito 0 righe"
+      },
+      passi: passi
+    };
+  }
+
+  /* =====================================================
+     AVVIO E INTERAZIONI
+     ===================================================== */
+  // Fasi di PHP: fatte (✓), in corso (evidenziata), con errore
+  function aggiornaFasi(numero, stato) {
+    document.querySelectorAll("#fasi li").forEach(function (li, i) {
+      const f = i + 1;
+      li.classList.toggle("fatta", f < stato.fase && stato.faseErrore !== f);
+      li.classList.toggle("evidenziato", f === stato.fase && stato.faseErrore !== f);
+      li.classList.toggle("errore", stato.faseErrore === f);
+    });
+    document.getElementById("ponte-nome").classList.toggle("errore", stato.conn === "fallita");
+  }
+
+  // Testo con una parte evidenziata (da "inizio" a "fine" compresi)
+  function conEvidenza(testo, inizio, fine) {
+    const a = testo.indexOf(inizio), b = testo.indexOf(fine, a) + fine.length;
+    if (a < 0 || b < a) return testoSicuro(testo);
+    return testoSicuro(testo.slice(0, a)) + "<mark>" + testoSicuro(testo.slice(a, b)) + "</mark>" + testoSicuro(testo.slice(b));
+  }
+  document.getElementById("confronto-file").innerHTML = conEvidenza(SCHELETRO, "<?php", "?>");
+  document.getElementById("pop-file-contenuto").textContent = SCHELETRO;
+  disegnaDatabase();
+  Scena.avvia({ scenari: { richiesta: creaScenario("") }, alPasso: aggiornaFasi });
+
+  // Ricarica della pagina: parte subito la simulazione
+  function ricarica() {
+    disegnaDatabase();
+    Scena.mostra("richiesta", creaScenario(""), true);
+  }
+  // Cambio del database: si vede il cambiamento, la simulazione resta ferma al passo 0
+  let timerCambio = null;
+  function cambiaDatabase(contesto) {
+    disegnaDatabase();
+    Scena.mostra("richiesta", creaScenario(contesto), false);
+    const db = document.querySelector(".database");
+    db.classList.remove("cambiato");
+    void db.offsetWidth;                 // fa ripartire l'animazione
+    db.classList.add("cambiato");
+    clearTimeout(timerCambio);
+    timerCambio = setTimeout(() => db.classList.remove("cambiato"), 2600);
+  }
+  function versoLaScena() {
+    document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  // Ricarica: pulsante ↻ oppure Invio nella barra
+  document.getElementById("btn-ricarica").addEventListener("click", ricarica);
+  document.getElementById("percorso-file").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); ricarica(); this.blur(); }
+  });
+
+  // Il file sul server
+  document.getElementById("apri-file").addEventListener("click", function () {
+    Scena.pausa();
+    document.getElementById("pop-file").showModal();
+  });
+
+  // Sperimenta
+  document.getElementById("prova-aggiungi").addEventListener("click", function () {
+    const giaPresenti = tabella.map(r => r.join());
+    const nuovo = DA_AGGIUNGERE.find(r => !giaPresenti.includes(r.join()));
+    if (!nuovo || tabella.length >= MAX_RIGHE) return;
+    tabella.push(nuovo.slice());
+    rigaNuova = tabella.length - 1;
+    cambiaDatabase("aggiunto"); versoLaScena();
+  });
+  document.getElementById("prova-svuota").addEventListener("click", function () {
+    tabella = [];
+    cambiaDatabase("svuotata"); versoLaScena();
+  });
+  document.getElementById("prova-dbms").addEventListener("click", function () {
+    dbmsAcceso = !dbmsAcceso;
+    cambiaDatabase(dbmsAcceso ? "riacceso" : "spento"); versoLaScena();
+  });
+  document.getElementById("prova-ripristina").addEventListener("click", function () {
+    tabella = INIZIALI.map(r => r.slice());
+    dbmsAcceso = true;
+    cambiaDatabase("ripristinato"); versoLaScena();
+  });
+</script>
+</body>
+</html>

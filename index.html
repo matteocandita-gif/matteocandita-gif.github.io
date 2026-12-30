@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dietro le quinte</title>
+  <meta name="description" content="Simulazioni e animazioni passo per passo: montare un PC, JavaScript, pagine web, PHP e SQL.">
+  <style>
+    :root {
+      --sfondo: #f5f6f8; --carta: #fff; --testo: #1c232b; --tenue: #5a6572;
+      --bordo: #dde1e6; --bordo-forte: #b9c0c9; --codice: #f3f5f8;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 112.5%; }
+    body { margin: 0; min-height: 100vh; background: var(--sfondo); color: var(--testo); font-family: var(--font); line-height: 1.5; }
+    main { max-width: 1120px; margin: 0 auto; padding: 40px 20px; }
+    h1 { margin: 0 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -.03em; line-height: 1.1; }
+    .frase { max-width: 44rem; margin: 0 0 28px; font-size: 1.1rem; color: var(--tenue); }
+    .siti { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .sito { display: flex; flex-direction: column; background: var(--carta); border: 1px solid var(--bordo); border-top: 5px solid var(--colore); border-radius: 12px; padding: 18px 20px 20px; }
+    .materia { margin: 0; font-size: .8rem; font-weight: 700; color: var(--colore); }
+    h2 { margin: 2px 0 8px; font-size: 1.35rem; letter-spacing: -.02em; line-height: 1.2; }
+    h2 a { color: inherit; text-decoration: none; }
+    h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .sito p.che-cosa { margin: 0 0 14px; font-size: .92rem; color: var(--tenue); }
+    /* una riga in esecuzione, come nelle animazioni */
+    .righe { list-style: none; margin: 0 0 16px; padding: 8px 0; background: var(--codice); border-radius: 8px; font: .8rem/1.9 var(--mono); overflow: hidden; }
+    .righe li { padding: 0 10px; border-left: 4px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tenue); }
+    .righe li.ora { background: var(--chiaro); border-left-color: var(--colore); color: var(--testo); }
+    .foto { display: block; margin: 0 0 16px; }
+    .foto img { display: block; width: 100%; height: 130px; object-fit: cover; border-radius: 8px; }
+    .argomenti { list-style: none; margin: 0 0 18px; padding: 0; }
+    .argomenti a { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--bordo); color: var(--testo); text-decoration: none; font-size: .92rem; font-weight: 600; }
+    .argomenti a::after { content: "→"; color: var(--bordo-forte); }
+    .argomenti a:hover, .argomenti a:hover::after { color: var(--colore); }
+    .entra { margin-top: auto; padding: 9px 14px; border-radius: 9px; background: var(--testo); color: #fff; text-align: center; text-decoration: none; font-weight: 600; font-size: .92rem; }
+    .entra:hover { background: var(--colore); }
+    a:focus-visible { outline: 3px solid var(--colore, #2159d6); outline-offset: 2px; border-radius: 6px; }
+    footer { max-width: 1120px; margin: 0 auto; padding: 0 20px 32px; font-size: .82rem; color: var(--tenue); }
+    .pc  { --colore: #a8471c; --chiaro: #fbe4d8; }
+    .js  { --colore: #8a5a00; --chiaro: #fff1b8; }
+    .web { --colore: #2159d6; --chiaro: #e0e9fc; }
+    .sql { --colore: #0f766e; --chiaro: #d9efec; }
+    @media (max-width: 760px) { .siti { grid-template-columns: minmax(0, 1fr); } main { padding-top: 28px; } }
+  </style>
+</head>
+<body>
+
+<main>
+  <h1>Dietro le quinte</h1>
+  <p class="frase">Simulazioni e animazioni da seguire un passo alla volta: come si monta un computer e che cosa fa quando esegue un programma, apre una pagina web o risponde a una query.</p>
+
+  <div class="siti">
+
+    <section class="sito pc">
+      <p class="materia">Hardware</p>
+      <h2><a href="pcbuilder/index.html">PC Builder</a></h2>
+      <p class="che-cosa">Un simulatore in 3D: scegli i componenti, montali e accendi il PC.</p>
+      <a class="foto" href="pcbuilder/index.html" tabindex="-1" aria-hidden="true"><img src="pcbuilder/anteprima.jpg" alt="" width="960" height="366"></a>
+      <ul class="argomenti">
+        <li><a href="pcbuilder/index.html#passo-1">I pezzi sulla scheda madre</a></li>
+        <li><a href="pcbuilder/index.html#passo-5">Il montaggio nel case</a></li>
+        <li><a href="pcbuilder/index.html#passo-8">Il monitor e le periferiche</a></li>
+      </ul>
+      <a class="entra" href="pcbuilder/index.html">Gioca dall'inizio</a>
+    </section>
+
+    <section class="sito js">
+      <p class="materia">JavaScript</p>
+      <h2><a href="jsdemo/index.html">Il codice al rallentatore</a></h2>
+      <p class="che-cosa">Si vede come cambiano le variabili, un'istruzione alla volta.</p>
+      <ul class="righe" aria-hidden="true">
+        <li>let somma = 0;</li>
+        <li>for (let i = 0; i &lt; 5; i++) {</li>
+        <li class="ora">&nbsp; somma = somma + voti[i];</li>
+        <li>}</li>
+      </ul>
+      <ul class="argomenti">
+        <li><a href="jsdemo/index.html#cap5">I cicli</a></li>
+        <li><a href="jsdemo/index.html#cap6">Gli array</a></li>
+        <li><a href="jsdemo/index.html#cap8">Le funzioni</a></li>
+      </ul>
+      <a class="entra" href="jsdemo/index.html">Tutti gli esempi</a>
+    </section>
+
+    <section class="sito web">
+      <p class="materia">HTML, PHP e MySQL</p>
+      <h2><a href="webdemo/index.html">Il web dietro le quinte</a></h2>
+      <p class="che-cosa">Il viaggio di una pagina tra browser, server e database, in 8 tappe.</p>
+      <ul class="righe" aria-hidden="true">
+        <li>GET /saluta.php?nome=Anna</li>
+        <li class="ora">$nome = $_GET["nome"];</li>
+        <li>&lt;p&gt;Ciao Anna!&lt;/p&gt;</li>
+      </ul>
+      <ul class="argomenti">
+        <li><a href="webdemo/1-statica.html">Browser e server</a></li>
+        <li><a href="webdemo/3-get.html">Dal form a PHP</a></li>
+        <li><a href="webdemo/6-database.html">PHP e database</a></li>
+      </ul>
+      <a class="entra" href="webdemo/index.html">Il percorso completo</a>
+    </section>
+
+    <section class="sito sql">
+      <p class="materia">SQL</p>
+      <h2><a href="sqldemo/index.html">SQL dietro le quinte</a></h2>
+      <p class="che-cosa">Le query eseguite una clausola alla volta: quali righe restano, e perché.</p>
+      <ul class="righe" aria-hidden="true">
+        <li>SELECT Titolo, Prezzo</li>
+        <li>FROM Libri</li>
+        <li class="ora">WHERE AnnoPubblicazione &gt; 2000;</li>
+      </ul>
+      <ul class="argomenti">
+        <li><a href="sqldemo/index.html#una-tabella">Una tabella</a></li>
+        <li><a href="sqldemo/index.html#due-tabelle">Due tabelle</a></li>
+        <li><a href="sqldemo/index.html#raggruppare">Gruppi e più tabelle</a></li>
+        <li><a href="sqldemo/prova.html">Prova tu: scrivi una query</a></li>
+      </ul>
+      <a class="entra" href="sqldemo/index.html">Tutti gli esempi</a>
+    </section>
+
+  </div>
+</main>
+
+<footer>Tutto è simulato nel browser: non serve installare niente.</footer>
+
+</body>
+</html>

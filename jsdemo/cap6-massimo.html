@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Massimo e minimo</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-idea">L'idea: il "campione in carica" <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-partenza">Perché si parte da <code>voti[0]</code>? <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Massimo e minimo</h1>
+  <p class="domanda">Come si trova il valore più grande (o più piccolo) di un array?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">massimo.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-prova="min" id="scelta-min">
+          <strong>Cerca il minimo</strong>
+          <small>stesso schema: <code>min</code> e il confronto <code>&lt;</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="max" id="scelta-max" hidden>
+          <strong>Cerca il massimo</strong>
+          <small>torna a <code>max</code> e al confronto <code>&gt;</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="zero">
+          <strong>Un errore tipico</strong>
+          <small><code>let max = 0;</code> con valori tutti negativi</small>
+        </button>
+        <button class="scelta" type="button" data-vai-campo="valori">
+          <strong>Cambia i valori</strong>
+          <small>scrivili direttamente nel codice, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-prova="partenza" id="scelta-ripristina" hidden>
+          <strong>Torna all'esempio di partenza</strong>
+          <small>i voti e la ricerca del massimo</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="max">
+      <p><code>max</code> parte dal <strong>primo elemento</strong> (<code>voti[0]</code>). A ogni giro, se la cella è <strong>più grande</strong> di <code>max</code>, il suo valore prende il posto di quello vecchio; altrimenti <code>max</code> non cambia.</p>
+      <p>Per il <strong>minimo</strong> lo schema è identico: basta il confronto <code>&lt;</code> al posto di <code>&gt;</code>.</p>
+    </div>
+    <div data-variante="min">
+      <p><code>min</code> parte dal <strong>primo elemento</strong> e a ogni giro, se la cella è <strong>più piccola</strong>, la sostituisce. Rispetto al massimo cambia solo il confronto: <code>&lt;</code> invece di <code>&gt;</code>.</p>
+    </div>
+    <div data-variante="zero">
+      <p>Con <code>let max = 0;</code> e valori <strong>tutti negativi</strong>, nessuna cella supera 0: il programma risponde <strong>0</strong>, un valore che nell'array non c'è.</p>
+      <p>Per questo si parte da <code>voti[0]</code>: un valore che fa sicuramente parte dell'array.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap6-max-min"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap6-somma.html"></a>
+      <a data-esempio="cap6-stampa.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-idea">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'idea: il "campione in carica"</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Pensa a una gara in cui i concorrenti arrivano uno alla volta. Il primo diventa subito <strong>campione</strong>. Ogni nuovo concorrente sfida il campione: se è più forte, diventa lui il campione; altrimenti non cambia niente.</p>
+    <p>Quando sono passati tutti, il campione è il più forte di tutti.</p>
+    <p>Nel codice il campione è <code>max</code>, la sfida è l'<code>if (voti[i] &gt; max)</code> e il cambio di campione è <code>max = voti[i]</code>. Nella scena l'etichetta <strong>max</strong> mostra da quale cella viene il campione in carica.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-partenza">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Perché si parte da <code>voti[0]</code>?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>max</code> deve partire da un valore che sta <strong>davvero nell'array</strong>: il primo elemento va benissimo. Partire da 0 sembra comodo, ma se i valori sono tutti negativi nessuno lo supera e il risultato è sbagliato (prova "Un errore tipico" nel menu di fine).</p>
+    <p>Il ciclo del libro parte da <code>i = 0</code>: il primo confronto è <code>voti[0] &gt; voti[0]</code>, cioè un valore con sé stesso. È falso e non fa danni. Si può anche partire da <code>i = 1</code> e risparmiare un giro.</p>
+    <p>Con un array vuoto <code>voti[0]</code> non esiste (<code>undefined</code>): per questo qui serve almeno un valore.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Qui compaiono le variabili che esistono <strong>in quel momento</strong>. Ogni variabile è un <strong>contenitore</strong> con un nome: dentro c'è il suo valore. In <span style="background:var(--cambiato);padding:0 4px">giallo</span> quella appena creata o cambiata, con il valore che c'era prima.</p>
+    <p>Nell'array, l'etichetta blu <code>i = …</code> indica la cella che si sta confrontando; l'etichetta <span style="background:var(--segno);color:#fff;border-radius:999px;padding:0 6px;font-size:.85em;font-weight:700">max</span> indica la cella da cui viene il valore che c'è adesso in <code>max</code>.</p>
+    <p><code>max</code> contiene un <strong>valore</strong>, non una posizione: l'etichetta serve solo a vedere da dove arriva.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Codice del libro (cap. 6, "Calcolo di massimo e minimo").
+     variante: "max" | "min" | "zero" (errore tipico: let max = 0 con valori negativi)
+     ===================================================== */
+  const VOTI_INIZIALI = [6, 6.5, 4, 8, 3];
+  const TEMPERATURE = [-3, -7, -1, -5];
+
+  function programma(valori, variante, introduzione) {
+    const n = valori.length;
+    const cerco = variante === "min" ? "min" : "max";
+    const op = variante === "min" ? "<" : ">";
+    const arr = variante === "zero" ? "temperature" : "voti";
+    const frase = variante === "min" ? "Il valore più piccolo trovato è " : "Il valore più grande trovato è ";
+    const confronto = (a, b) => (variante === "min" ? a < b : a > b);
+    const parola = variante === "min" ? "più piccolo" : "più grande";
+
+    const righe = [
+      "let " + arr + " = [«@valori:" + valori.join(", ") + "»];",
+      variante === "zero" ? "let max = 0;" : "let " + cerco + " = «primo:" + arr + "[0]»;",
+      "",
+      "for («init:let i = 0»; «cond:i < " + arr + ".length»; «inc:i++») {",
+      "    if («se:" + arr + "[i] " + op + " " + cerco + "») {",
+      "        «assegna:" + cerco + " = " + arr + "[i]»;",
+      "    }",
+      "}",
+      "console.log(«log:\"" + frase + "\" + " + cerco + "»);"
+    ];
+
+    const passi = [];
+    const vArr = { nome: arr, valore: valori };
+    let segnata = null;            // cella da cui viene il valore che c'è in max/min
+    const seg = () => (segnata === null ? undefined : { array: arr, indice: segnata, etichetta: cerco });
+    const mem = (m, i) => {
+      const r = [vArr, { nome: cerco, valore: m }];
+      if (i !== undefined) r.push({ nome: "i", valore: i });
+      return r;
+    };
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>, oppure <kbd>→</kbd> per eseguirlo un'istruzione alla volta. I valori si possono cambiare direttamente nel codice.",
+      memoria: [], console: []
+    });
+    passi.push({
+      riga: 1,
+      didascalia: "Si crea l'array <code>" + arr + "</code> con " + n + (n === 1 ? " elemento." : " elementi."),
+      memoria: [vArr], cambiate: [arr], console: []
+    });
+
+    let m;
+    if (variante === "zero") {
+      m = 0;
+      passi.push({
+        riga: 2,
+        didascalia: "<code>max</code> parte da <strong>0</strong>. Sembra un buon inizio… ma 0 non è uno dei valori dell'array.",
+        memoria: mem(m), cambiate: ["max"], console: []
+      });
+    } else {
+      m = valori[0];
+      segnata = 0;
+      passi.push({
+        riga: 2, frammento: "primo",
+        valuta: { su: "primo", righe: [
+          { testo: arr + "[0]" },
+          { testo: String(m), nota: "nella cella 0 c'è " + m + " → va in " + cerco }
+        ] },
+        didascalia: "<code>" + cerco + "</code> parte dal <strong>primo elemento</strong>: per ora il " + parola + " che conosciamo è " + m + ".",
+        memoria: mem(m), cambiate: [cerco], segnata: seg(), console: []
+      });
+    }
+    passi.push({
+      riga: 4, frammento: "init",
+      didascalia: "Inizia il ciclo: <code>let i = 0</code>. Ora si confronta ogni cella con <code>" + cerco + "</code>.",
+      memoria: mem(m, 0), cambiate: ["i"], segnata: seg(), console: []
+    });
+
+    for (let i = 0; ; i++) {
+      // condizione del for
+      const vera = i < n;
+      passi.push({
+        riga: 4, frammento: "cond", lunghezza: arr,
+        valuta: { su: "cond", esito: vera, righe: [
+          { testo: "i < " + arr + ".length" },
+          { testo: "«" + i + "» < «" + n + "»", nota: "i vale " + i + ", " + arr + ".length vale " + n },
+          { testo: String(vera), nota: vera ? "vero: si entra nel ciclo" : "falso: il ciclo finisce" }
+        ] },
+        didascalia: vera
+          ? "<code>" + i + " &lt; " + n + "</code> è vero: si esegue il corpo del ciclo."
+          : "<code>" + i + " &lt; " + n + "</code> è falso: il ciclo finisce. Tutte le celle sono state confrontate.",
+        memoria: mem(m, i), segnata: seg(), console: []
+      });
+      if (!vera) break;
+
+      // if: confronto tra la cella e max
+      const v = valori[i];
+      const entra = confronto(v, m);
+      passi.push({
+        riga: 5, frammento: "se", letta: { array: arr, indice: i },
+        valuta: { su: "se", esito: entra, righe: [
+          { testo: arr + "[i] " + op + " " + cerco },
+          { testo: arr + "[«" + i + "»] " + op + " «" + m + "»", nota: "i vale " + i + ", " + cerco + " vale " + m },
+          { testo: "«" + v + "» " + op + " " + m, nota: "nella cella " + i + " c'è " + v },
+          { testo: String(entra), nota: entra ? "vero: si entra nell'if" : "falso: si salta l'if" }
+        ] },
+        didascalia: entra
+          ? "<code>" + v + " " + op + " " + m + "</code> è vero: " + v + " è " + parola + " di " + m + ", quindi si entra nell'<code>if</code>."
+          : (v === m && i === segnata
+              ? "La cella " + i + " è proprio quella da cui viene <code>" + cerco + "</code>: <code>" + v + " " + op + " " + m + "</code> è falso. <code>" + cerco + "</code> non cambia."
+              : "<code>" + v + " " + op + " " + m + "</code> è falso: <code>" + cerco + "</code> <strong>non cambia</strong> e la riga 6 si salta."),
+        memoria: mem(m, i), segnata: seg(), console: []
+      });
+
+      // assegnazione (solo se il confronto è vero)
+      if (entra) {
+        const prima = m;
+        m = v;
+        segnata = i;
+        passi.push({
+          riga: 6, frammento: "assegna", letta: { array: arr, indice: i },
+          valuta: { su: "assegna", righe: [
+            { testo: arr + "[i]" },
+            { testo: arr + "[«" + i + "»]", nota: "i vale " + i },
+            { testo: String(v), nota: "→ va in " + cerco + " (al posto di " + prima + ")" }
+          ] },
+          didascalia: "<code>" + cerco + "</code> diventa <strong>" + v + "</strong>: è il " + parola + " trovato finora (cella " + i + ").",
+          memoria: mem(m, i), cambiate: [cerco], segnata: seg(), console: []
+        });
+      }
+
+      // incremento
+      passi.push({
+        riga: 4, frammento: "inc",
+        didascalia: "<code>i++</code>: <code>i</code> aumenta di 1 e vale <strong>" + (i + 1) + "</strong>. Si torna a controllare la condizione.",
+        memoria: mem(m, i + 1), cambiate: ["i"], segnata: seg(), console: []
+      });
+    }
+
+    const stampa = frase + m;
+    passi.push({
+      riga: 9, frammento: "log",
+      valuta: { su: "log", righe: [
+        { testo: "\"" + frase + "\" + " + cerco },
+        { testo: "\"" + frase + "\" + «" + m + "»", nota: cerco + " vale " + m },
+        { testo: "\"" + stampa + "\"", nota: "testo + numero: si uniscono" }
+      ] },
+      didascalia: variante === "zero"
+        ? "Il ciclo è finito: si stampa <strong>" + stampa + "</strong>. Ma 0 non è nessuna delle temperature!"
+        : "Il ciclo è finito: si stampa <strong>" + stampa + "</strong>. L'etichetta mostra da quale cella viene.",
+      memoria: mem(m), segnata: seg(), console: [stampa]
+    });
+
+    return { nome: variante, righe: righe, passi: passi };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { valori: VOTI_INIZIALI, variante: "max" };
+  const ripristina = document.getElementById("scelta-ripristina");
+
+  function carica(frase) {
+    Esempio.carica(programma(stato.valori, stato.variante, frase));
+    ripristina.hidden = stato.variante === "max" && stato.valori.join("|") === VOTI_INIZIALI.join("|");
+    document.getElementById("scelta-min").hidden = stato.variante === "min";
+    document.getElementById("scelta-max").hidden = stato.variante !== "min";
+  }
+
+  Esempio.avvia({
+    puntatori: { voti: "i", temperature: "i" },
+    alCampo: function (nome, testo) {
+      const pezzi = testo.split(",").map(x => x.trim());
+      if (pezzi.length === 1 && pezzi[0] === "") return "Serve almeno un valore: con un array vuoto la cella 0 non esiste.";
+      if (pezzi.some(x => x === "")) return "C'è un elemento vuoto: controlla le virgole.";
+      const valori = pezzi.map(Number);
+      const sbagliato = pezzi.find((x, k) => isNaN(valori[k]));
+      if (sbagliato !== undefined) return "«" + sbagliato + "» non è un numero (per i decimali si usa il punto: 6.5).";
+      if (valori.length > 8) return "Al massimo 8 valori, così le celle entrano nello schermo.";
+      stato.valori = valori;
+      carica("Hai cambiato i valori: ora sono " + valori.length + ". Prima di partire: quale sarà il risultato? Premi <strong>▶</strong>.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      let frase;
+      if (prova === "min") {
+        stato.variante = "min";
+        if (stato.valori === TEMPERATURE) stato.valori = VOTI_INIZIALI;
+        frase = "Ora si cerca il <strong>minimo</strong>: cambiano solo il nome (<code>min</code>) e il confronto (<code>&lt;</code>). Premi <strong>▶</strong>.";
+      } else if (prova === "max") {
+        stato.variante = "max";
+        if (stato.valori === TEMPERATURE) stato.valori = VOTI_INIZIALI;
+        frase = "Si torna a cercare il <strong>massimo</strong>. Premi <strong>▶</strong>.";
+      } else if (prova === "zero") {
+        stato.variante = "zero";
+        stato.valori = TEMPERATURE;
+        frase = "Ora <code>max</code> parte da <strong>0</strong> e le temperature sono tutte sotto zero. Quale sarà il risultato? Premi <strong>▶</strong>.";
+      } else {
+        stato.variante = "max";
+        stato.valori = VOTI_INIZIALI;
+        frase = "Il programma è tornato quello di partenza. Premi <strong>▶ Riproduci</strong>.";
+      }
+      carica(frase);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

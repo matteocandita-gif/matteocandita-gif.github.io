@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>I campi calcolati</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Un <strong>campo calcolato</strong> è una colonna che non esiste nella tabella: il suo valore si calcola riga per riga con una formula o una funzione.</p>
+    <pre>Prezzo * 80 / 100
+ROUND(Prezzo / 1.22, 2)
+YEAR(DataNascita)</pre>
+    <p>Vive solo nel risultato: <strong>la tabella non cambia</strong>. Con <code>AS</code> gli si dà un nome.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Quando esiste il nome dato con AS</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Il nome nasce quando si esegue il <code>SELECT</code>. Chi viene eseguito <strong>prima</strong> non lo conosce, chi viene <strong>dopo</strong> sì:</p>
+    <ul>
+      <li><code>WHERE</code>: prima del <code>SELECT</code>, il nome non si può usare;</li>
+      <li><code>ORDER BY</code>: dopo il <code>SELECT</code>, il nome si può usare.</li>
+    </ul>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "libreria",
+    concetti: [{ popup: "pop-1", testo: `Che cosa sono` }, { popup: "pop-2", testo: `Quando esiste il nome` }],
+    teoria: ["select", "funzioni"], vedi: ["order-by.html", "update-delete.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `SELECT Titolo, Prezzo, Prezzo * «@p:80» / 100 AS PrezzoScontato
+FROM Libri;`,
+      ricorda: `
+        <p>La formula si calcola <strong>una volta per ogni riga</strong>. Il risultato è una colonna in più, che esiste solo in questa query.</p>`
+    },
+    {
+      id: "alias-where",
+      nome: `Un errore tipico`,
+      nota: `il nome <code>PrezzoScontato</code> nel <code>WHERE</code>`,
+      frase: `Vogliamo solo i libri con il prezzo scontato sotto i 12 euro. Guarda i numeri nei pallini: chi si esegue prima, <code>WHERE</code> o <code>SELECT</code>? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, Prezzo, Prezzo * 80 / 100 AS PrezzoScontato
+FROM Libri
+WHERE PrezzoScontato < 12;`,
+      ricorda: `
+        <p>Il <code>WHERE</code> si esegue <strong>prima</strong> del <code>SELECT</code>: il nome <code>PrezzoScontato</code> non esiste ancora, e MySQL dà errore.</p>
+        <p>Nel <code>WHERE</code> si riscrive la formula: <code>WHERE Prezzo * 80 / 100 &lt; 12</code>.</p>`
+    },
+    {
+      id: "formula-where",
+      nome: `La formula nel WHERE`,
+      nota: `il modo corretto di filtrare`,
+      frase: `La formula è scritta due volte: nel <code>WHERE</code> e nel <code>SELECT</code>. Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, Prezzo, Prezzo * 80 / 100 AS PrezzoScontato
+FROM Libri
+WHERE Prezzo * 80 / 100 < «@m:12»;`,
+      ricorda: `
+        <p>Nel <code>WHERE</code> la formula si <strong>riscrive</strong>: si calcola lì per scegliere le righe, e di nuovo nel <code>SELECT</code> per mostrarla.</p>`
+    },
+    {
+      id: "alias-order",
+      nome: `Il nome in ORDER BY`,
+      nota: `<code>ORDER BY PrezzoScontato</code>`,
+      frase: `Lo stesso nome, ma in <code>ORDER BY</code>. Questa volta funzionerà? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, Prezzo * 80 / 100 AS PrezzoScontato
+FROM Libri
+ORDER BY PrezzoScontato;`,
+      ricorda: `
+        <p><code>ORDER BY</code> si esegue <strong>dopo</strong> il <code>SELECT</code>: il nome dato con <code>AS</code> esiste già e si può usare.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

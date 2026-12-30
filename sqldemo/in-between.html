@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Che cosa sostituiscono</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>IN</code> e <code>BETWEEN</code> non aggiungono niente di nuovo: accorciano condizioni che si scrivono anche con <code>OR</code> e <code>AND</code>.</p>
+    <pre>ID_Autore IN (1, 3)
+ID_Autore = 1 OR ID_Autore = 3
+
+Prezzo BETWEEN 12 AND 18
+Prezzo &gt;= 12 AND Prezzo &lt;= 18</pre>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Con NOT</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>NOT IN</code> e <code>NOT BETWEEN</code> tengono i valori <strong>fuori</strong> dall'elenco o dall'intervallo:</p>
+    <pre>WHERE ID_Autore NOT IN (1, 3)
+WHERE Prezzo NOT BETWEEN 12 AND 18</pre>
+    <p>Le righe con <code>NULL</code> restano fuori in tutti e due i casi.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "libreria",
+    concetti: [{ popup: "pop-1", testo: `Che cosa sostituiscono` }, { popup: "pop-2", testo: `Con NOT` }],
+    teoria: ["select"], vedi: ["like.html", "and-or.html"],
+    casi: [
+    {
+      id: "base",
+      frase: `I libri pubblicati tra il 2000 e il 2011. Quelli usciti proprio nel 2011 ci saranno? Premi <strong>▶</strong> oppure <kbd>→</kbd>.`,
+      sql: `SELECT Titolo, AnnoPubblicazione
+FROM Libri
+WHERE AnnoPubblicazione BETWEEN «@a:2000» AND «@b:2011»;`,
+      ricorda: `
+        <p><code>BETWEEN</code> cerca i valori in un intervallo, <strong>estremi compresi</strong>: anche i libri del 2011 vanno bene.</p>`
+    },
+    {
+      id: "rovescio",
+      nome: `Un errore tipico`,
+      nota: `<code>BETWEEN 2011 AND 2000</code>`,
+      frase: `Gli stessi due anni, ma scambiati. Cambia qualcosa? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, AnnoPubblicazione
+FROM Libri
+WHERE AnnoPubblicazione BETWEEN «@a:2011» AND «@b:2000»;`,
+      ricorda: `
+        <p>Il <strong>valore più piccolo va scritto per primo</strong>. Al contrario nessun anno può essere insieme maggiore di 2011 e minore di 2000: il risultato è vuoto, senza errori.</p>`
+    },
+    {
+      id: "date",
+      nome: `Con le date`,
+      nota: `gli autori nati tra il 1920 e il 1960`,
+      frase: `<code>BETWEEN</code> funziona anche con le date. Premi <strong>▶</strong>.`,
+      sql: `SELECT Nome, Cognome, DataNascita
+FROM Autori
+WHERE DataNascita BETWEEN '«@a:1920-01-01»' AND '«@b:1960-12-31»';`,
+      ricorda: `
+        <p>Con le <strong>date</strong> funziona allo stesso modo: si scrivono tra apici, nella forma anno-mese-giorno.</p>`
+    },
+    {
+      id: "in",
+      nome: `Un elenco di valori`,
+      nota: `<code>IN ('Fisica', 'Matematica')</code>`,
+      frase: `Gli studenti di Fisica o di Matematica. Premi <strong>▶</strong>.`,
+      db: "universita",
+      sql: `SELECT nome, cognome, corso_di_laurea
+FROM Studenti
+WHERE corso_di_laurea IN ('Fisica', 'Matematica');`,
+      ricorda: `
+        <p><code>IN</code> tiene le righe il cui valore è <strong>uno di quelli dell'elenco</strong>. I testi vanno tra apici, ognuno con i suoi.</p>`
+    },
+    {
+      id: "not-in",
+      nome: `Fuori dall'elenco`,
+      nota: `<code>NOT IN (1, 3)</code>`,
+      frase: `Tutti i libri, tranne quelli degli autori 1 e 3. Quello senza autore ci sarà? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, ID_Autore
+FROM Libri
+WHERE ID_Autore NOT IN («@e:1, 3»);`,
+      ricorda: `
+        <p><code>NOT IN</code> tiene i valori <strong>fuori dall'elenco</strong>. Il libro senza autore non compare: con <code>NULL</code> non si può dire che l'autore sia diverso da 1 e da 3.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

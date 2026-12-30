@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8 · Tutto insieme — Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-insieme">Tappe 4 + 6 + 7 <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Tutto insieme</h1>
+  <p class="domanda">Cosa succede quando un form salva dei dati nel database?</p>
+
+  <!-- ===== Scena animata ===== -->
+  <section class="scena tre-livelli tutto-insieme" aria-label="Animazione: dal form al database e ritorno">
+
+    <!-- Il browser -->
+    <div class="attore" data-attore="browser">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Browser <small>(client)</small>
+        <button class="info" data-popup="pop-browser" aria-label="Cosa fa il browser?">i</button>
+      </div>
+      <div class="finestra">
+        <div class="finestra-barra">
+          <label class="indirizzo">
+            <span class="indirizzo-fisso">www.scuola.it/</span>
+            <b data-se="browser=form">nuovo.html</b><b data-se="browser=attesa|ok|errore">esegui_inserisci.php</b>
+          </label>
+        </div>
+        <div class="finestra-contenuto">
+          <!-- La pagina con il form -->
+          <form class="form-finto quattro" id="form-demo" data-se="browser=form" autocomplete="off">
+            <h3>Nuovo insegnante</h3>
+            <div class="riga-campo">
+              <label for="campo-codf" class="pz-codf">Cod_F</label>
+              <input id="campo-codf" type="text" maxlength="12" spellcheck="false">
+            </div>
+            <div class="riga-campo">
+              <label for="campo-nome" class="pz-nome">Nome</label>
+              <input id="campo-nome" type="text" maxlength="12" spellcheck="false">
+            </div>
+            <div class="riga-campo">
+              <label for="campo-cognome" class="pz-cognome">Cognome</label>
+              <input id="campo-cognome" type="text" maxlength="12" spellcheck="false">
+            </div>
+            <div class="riga-campo">
+              <label for="campo-materia" class="pz-materia">Materia</label>
+              <input id="campo-materia" type="text" maxlength="12" spellcheck="false">
+            </div>
+            <div class="riga-invio">
+              <button type="submit" class="invia-finto">Invia</button>
+              <a class="link-scheda" data-popup="pop-form">Il codice del form</a>
+            </div>
+          </form>
+
+          <p class="stato-attesa" data-se="browser=attesa">In attesa della risposta…</p>
+
+          <div class="resa compare" data-se="browser=ok">
+            <h3>Nuovo insegnante</h3>
+            <p>Inserimento riuscito!</p>
+            <a class="link-scheda torna-form" href="#">← Torna al form</a>
+          </div>
+          <div class="resa compare" data-se="browser=errore">
+            <h3>Nuovo insegnante</h3>
+            <p class="messaggio-die" data-testo="messaggio-die"></p>
+            <a class="link-scheda torna-form" href="#">← Torna al form</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- La rete -->
+    <div class="rete">
+      <div class="corsia" data-corsia="richiesta" data-tipo="richiesta" data-verso="avanti">
+        <span class="corsia-etichetta">richiesta <span class="freccia-testo">→</span></span>
+      </div>
+      <span class="rete-nome">Internet</span>
+      <div class="corsia" data-corsia="risposta" data-tipo="risposta" data-verso="indietro">
+        <span class="corsia-etichetta"><span class="freccia-testo">←</span> risposta</span>
+      </div>
+    </div>
+
+    <!-- Il lato server -->
+    <div class="lato-server">
+      <span class="lato-server-nome">Lato server <button class="info" data-popup="pop-computer" aria-label="Tre livelli vuol dire tre computer?">i</button></span>
+
+      <!-- Web server con PHP -->
+      <div class="attore" data-attore="server">
+        <div class="attore-titolo">
+          <span class="pallino"></span> Web server <small>+ PHP</small>
+        </div>
+        <div class="macchina">
+          <div class="macchina-barra">
+            <span>htdocs/<button class="file-link" id="apri-file" type="button">esegui_inserisci.php</button></span>
+            <button class="info" data-popup="pop-fasi" aria-label="Le istruzioni eseguite da PHP">i</button>
+          </div>
+          <div class="interprete" data-evidenzia-se="php=lavora|errore">
+            <ol class="fasi vere" id="fasi">
+              <li data-n="•"><span>$nome = $_POST[…]; …</span></li>
+              <li data-n="1"><span>mysqli_connect(…)</span></li>
+              <li data-n="2"><span>$query = "INSERT …";</span></li>
+              <li data-n="3"><span>mysqli_query(…) or die</span></li>
+              <li data-n="4"><span>mysqli_close(…)</span></li>
+              <li data-n="5"><span>echo "Inserimento…";</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Il collegamento tra PHP e DBMS -->
+      <div class="rete ponte">
+        <div class="corsia" data-corsia="query" data-tipo="query" data-verso="avanti">
+          <span class="corsia-etichetta">query <span class="freccia-testo">→</span></span>
+        </div>
+        <span class="ponte-nome" id="ponte-nome" data-evidenzia-se="conn=aperta">
+          <span data-se="conn=chiusa">connessione<br>chiusa</span>
+          <span data-se="conn=aperta">connessione<br>aperta</span>
+        </span>
+        <div class="corsia" data-corsia="risultato" data-tipo="risultato" data-verso="indietro">
+          <span class="corsia-etichetta"><span class="freccia-testo">←</span> risposta</span>
+        </div>
+      </div>
+
+      <!-- Il DBMS -->
+      <div class="attore" data-attore="dbms">
+        <div class="attore-titolo">
+          <span class="pallino"></span> DBMS <small>(MySQL)</small>
+          <button class="info" data-popup="pop-chiave" aria-label="Cod_F, la chiave primaria">i</button>
+        </div>
+        <div class="database" id="database">
+          <div class="database-barra">dbscuolaphp › Insegnanti</div>
+          <div class="tabella-db-box scorre" id="box-db">
+            <table class="tabella-db">
+              <thead><tr><th>Cod_F</th><th>Cognome</th><th>Nome</th><th>Materia</th></tr></thead>
+              <tbody id="righe-db"></tbody>
+            </table>
+          </div>
+          <p class="database-stato" data-se="dbms=attesa">In attesa di richieste</p>
+          <p class="database-stato" data-se="dbms=connesso">Collegato con PHP</p>
+          <p class="database-stato" data-se="dbms=esegue">Esegue la <code>INSERT</code>…</p>
+          <p class="database-stato" data-se="dbms=fatto">1 riga inserita</p>
+          <p class="database-stato" data-se="dbms=errore"><strong style="color: var(--errore)" data-testo="errore-breve"></strong></p>
+        </div>
+      </div>
+
+      <!-- La query costruita da PHP -->
+      <div class="query-costruita" data-evidenzia-se="evQuery=si">
+        <div class="query-costruita-titolo">La query costruita da PHP <button class="info" data-popup="pop-costruzione" aria-label="Come PHP costruisce la query">i</button></div>
+        <div class="query-costruita-corpo">
+        <p class="vuota-nota" data-se="q=">Non ancora scritta: PHP la costruisce nella fase 2.</p>
+        <pre id="query-testo" data-se="q=0|1|2|3|4"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="pacchetto" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== Comandi ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Da ricordare ===== -->
+  <aside class="da-ricordare" data-se="finale=si">
+    <h2>Da ricordare <span class="caso" data-caso></span></h2>
+    <p data-se="esito=ok|vuoto">I dati del form arrivano a PHP in <code>$_POST</code>, PHP li mette <strong>dentro la query</strong> e il DBMS li salva <strong>in modo permanente</strong>. Se ora qualcuno apre <code>insegnanti.php</code> (tappa 6), vede anche il nuovo insegnante.</p>
+    <p data-se="esito=vuoto">Il DBMS ha accettato anche il campo <strong>vuoto</strong>: nessun errore. Controllare che i dati abbiano senso tocca a chi scrive il codice PHP. <a class="link-approfondimento" data-pagina="3b-campi-vuoti.html">Campi vuoti e isset →</a></p>
+    <p data-se="esito=apostrofo">L'apostrofo ha <strong>chiuso la stringa SQL in anticipo</strong>: i dati scritti nel form sono diventati parte del <strong>codice</strong> della query. È per sbaglio, ma chi lo fa apposta può cambiare il significato della query: è la <strong>SQL injection</strong> (vedi sotto).</p>
+    <p data-se="esito=duplicato">Cod_F è la <strong>chiave primaria</strong>: due righe non possono avere lo stesso valore. Il DBMS rifiuta la riga e <code>or die</code> mostra il suo messaggio.</p>
+    <p data-se="esito=apostrofo|duplicato">La risposta HTTP è comunque <strong>200 OK</strong>: per HTTP è andato tutto bene, l'errore è scritto dentro la pagina.</p>
+  </aside>
+
+  <!-- Riapre il menu con le scelte (compare dopo la prima chiusura) -->
+  <button class="bottone altri-casi" id="btn-altri-casi" type="button" hidden>Prova con casi diversi…</button>
+
+  <!-- ===== Sicurezza: prima solo il titolo, i dettagli dopo la prima simulazione ===== -->
+  <section class="sicurezza">
+    <h2>⚠ Attenzione: va bene per imparare, non per un sito vero</h2>
+    <p data-dopo-la-fine hidden>Qui il problema più serio è il primo: i dati scritti nel form finiscono direttamente dentro la query.</p>
+    <table class="tabella-sicurezza" data-dopo-la-fine hidden>
+      <thead><tr><th>Problema</th><th>Qui</th><th>In un sito vero</th></tr></thead>
+      <tbody>
+        <tr>
+          <th>Dati dell'utente nella query</th>
+          <td>Con <code>D'Amico</code> la query si rompe per sbaglio. Chi lo fa <strong>apposta</strong> può scrivere nel form pezzi di SQL che cambiano la query, per leggere o cancellare dati: è la <strong>SQL injection</strong>.</td>
+          <td>Si usano le <strong>prepared statement</strong>: la query e i dati viaggiano separati, e i dati non vengono mai eseguiti come SQL. Con esse anche <code>D'Amico</code> funziona.</td>
+        </tr>
+        <tr>
+          <th>Messaggi di errore</th>
+          <td><code>or die</code> mostra a tutti i messaggi interni del DBMS, con i nomi delle tabelle e pezzi della query.</td>
+          <td>Si gestiscono le eccezioni (<code>try/catch</code>), l'errore si registra in un file di log e l'utente vede una pagina generica.</td>
+        </tr>
+        <tr>
+          <th>Credenziali</th>
+          <td>Utente <code>root</code> senza password, scritto nel file.</td>
+          <td>Un utente con pochi permessi e una password robusta, in un file di configurazione fuori da <code>htdocs</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== Dietro le quinte ===== -->
+  <details class="dettaglio compare" data-dopo-la-fine hidden>
+    <summary><strong>Dietro le quinte</strong> · i quattro messaggi, in ordine</summary>
+    <div class="dettaglio-corpo">
+      <div class="messaggi">
+        <article class="messaggio" data-tipo="richiesta" data-evidenzia-se="richiesta=attiva">
+          <div class="messaggio-testa"><h3>1 · Richiesta HTTP</h3><span class="verso">browser → server</span></div>
+          <p class="segnaposto" data-se="richiesta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="richiesta=attiva|vista">
+            <div class="http-parte"><span class="http-nome">riga di richiesta</span><pre>POST /esegui_inserisci.php HTTP/1.1</pre></div>
+            <div class="http-parte"><span class="http-nome">intestazioni</span><pre>Host: www.scuola.it
+Content-Type: application/x-www-form-urlencoded</pre></div>
+            <div class="http-parte"><span class="http-nome">corpo</span><pre data-testo="corpo-post"></pre></div>
+          </div>
+        </article>
+
+        <article class="messaggio" data-tipo="query" data-evidenzia-se="query=attiva">
+          <div class="messaggio-testa"><h3>2 · Query SQL</h3><span class="verso">PHP → DBMS</span></div>
+          <p class="segnaposto" data-se="query=nascosta">Non ancora partita</p>
+          <div class="http" data-se="query=attiva|vista">
+            <div class="http-parte"><span class="http-nome">comando SQL</span><pre data-testo="query-sql"></pre></div>
+          </div>
+        </article>
+
+        <article class="messaggio" data-tipo="risultato" data-evidenzia-se="rispDb=attiva">
+          <div class="messaggio-testa"><h3>3 · Risposta del DBMS</h3><span class="verso">DBMS → PHP</span></div>
+          <p class="segnaposto" data-se="rispDb=nascosta">Non ancora arrivata</p>
+          <div class="http" data-se="rispDb=attiva|vista">
+            <div class="http-parte"><span class="http-nome">esito</span><pre data-testo="risposta-db"></pre></div>
+          </div>
+        </article>
+
+        <article class="messaggio" data-tipo="risposta" data-evidenzia-se="risposta=attiva">
+          <div class="messaggio-testa"><h3>4 · Risposta HTTP</h3><span class="verso">server → browser</span></div>
+          <p class="segnaposto" data-se="risposta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="risposta=attiva|vista">
+            <div class="http-parte"><span class="http-nome">riga di stato</span><pre>HTTP/1.1 200 OK</pre></div>
+            <div class="http-parte"><span class="http-nome">corpo</span><pre data-testo="corpo-risposta"></pre></div>
+          </div>
+          <p class="nota" data-se="risposta=attiva|vista esito=apostrofo|duplicato">La pagina si interrompe dopo il messaggio: <code>die</code> ha fermato lo script prima della fine dell'HTML.</p>
+        </article>
+      </div>
+    </div>
+  </details>
+
+</main>
+
+<!-- ===== Piè di pagina ===== -->
+<footer class="piede">
+  <nav class="testata-interno" aria-label="Teoria e prossima tappa">
+    <a class="piede-teoria" data-teoria="mysqli">
+      <small>Teoria</small>
+      <span class="titolo-teoria"></span>
+    </a>
+    <a class="piede-prossima" id="prossima">
+      <small>Prossima tappa</small>
+      <span class="titolo-tappa"></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</footer>
+
+<!-- ===== Menu di fine simulazione ===== -->
+<div class="fine" id="fine" role="dialog" aria-modal="true" aria-labelledby="fine-titolo" hidden>
+  <div class="fine-scheda">
+    <div class="fine-testa">
+      <h2 id="fine-titolo">
+        <span data-solo-fine>✓ Simulazione finita</span>
+        <span data-solo-riapertura hidden>Prova con casi diversi</span>
+      </h2>
+      <button class="bottone primario" type="button" data-chiudi-fine>← Torna alla scena</button>
+    </div>
+
+    <p class="fine-esito" data-solo-fine>Il browser ha ricevuto <strong data-testo="esito-codice"></strong> <span data-testo="esito-dettaglio"></span></p>
+    <div class="fine-ricorda" data-solo-fine></div>
+
+    <p class="fine-oppure"><span data-solo-fine>Oppure prova dati diversi: scegli una scheda, poi completa tu il form.</span><span data-solo-riapertura hidden>Scegli una scheda, poi completa tu il form:</span></p>
+    <div class="prove">
+      <button class="prova-scheda" type="button" data-se="esito=ok|vuoto" data-prova="dinuovo">
+        <strong>Invia di nuovo gli stessi dati</strong>
+        <small>che cosa risponderà il DBMS?</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="apostrofo">
+        <strong>Un cognome con l'apostrofo</strong>
+        <small>D'Amico: che cosa succede alla query?</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="duplicato">
+        <strong>Un Cod_F già usato</strong>
+        <small>ROS01 è già nella tabella</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="vuoto">
+        <strong>Un campo vuoto</strong>
+        <small>la materia non viene scritta</small>
+      </button>
+      <button class="prova-scheda" type="button" data-prova="libero">
+        <strong>Compila tu il form</strong>
+        <small>con i dati che vuoi</small>
+      </button>
+    </div>
+    <p class="fine-torna"><button class="bottone" type="button" id="prova-ripristina" hidden>↺ Ripristina la tabella: 4 insegnanti iniziali</button></p>
+  </div>
+</div>
+
+
+<!-- =====================================================
+     POPUP
+     ===================================================== -->
+
+<dialog class="popup" id="pop-insieme">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Tutto insieme</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li>dalla <strong>tappa 4</strong>: il form con <code>method="post"</code> e i dati nel corpo della richiesta;</li>
+      <li>dalla <strong>tappa 6</strong>: i tre livelli, browser · web server con PHP · DBMS;</li>
+      <li>dalla <strong>tappa 7</strong>: il codice mysqli con le 5 fasi e <code>or die</code>.</li>
+    </ul>
+    <p>La novità: stavolta i dati <strong>entrano</strong> nel database con una <code>INSERT</code>, invece di uscirne.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-browser">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il browser</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Mostra la pagina <code>nuovo.html</code> con il form. Quando premi <strong>Invia</strong> manda i dati a <code>esegui_inserisci.php</code> con una richiesta <strong>POST</strong>, come nella tappa 4. Del database non sa nulla.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-form">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il codice del form</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+<pre>&lt;form action="esegui_inserisci.php" method="post"&gt;
+  Cod_F   &lt;input type="text" name="codf"&gt;
+  Nome    &lt;input type="text" name="nome"&gt;
+  Cognome &lt;input type="text" name="cognome"&gt;
+  Materia &lt;input type="text" name="materia"&gt;
+  &lt;input type="submit" value="Invia"&gt;
+&lt;/form&gt;</pre>
+    <p>I <code>name</code> diventano le chiavi di <code>$_POST</code>: <code>$_POST["codf"]</code>, <code>$_POST["nome"]</code>…</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-computer">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Tre livelli = tre computer?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>No: i livelli sono <strong>ruoli</strong>. Con XAMPP web server e DBMS stanno sul tuo PC, e PHP si collega al DBMS con l'indirizzo <code>127.0.0.1</code>, cioè «questo computer».</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-fasi">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le istruzioni eseguite</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Nel riquadro viola (l'interprete PHP) c'è una riga per ogni fase, con l'istruzione principale. Prima delle 5 fasi, PHP legge i dati del form da <code>$_POST</code>.</p>
+    <p>Per una <code>INSERT</code> la fase 5 è semplice: non ci sono righe da mostrare, basta dire che l'inserimento è riuscito. Il file completo si apre cliccando su <code>esegui_inserisci.php</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-chiave">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Cod_F, la chiave primaria</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>Cod_F</code> è la <strong>chiave primaria</strong> della tabella <code>Insegnanti</code>: identifica ogni insegnante, quindi due righe non possono avere lo stesso valore.</p>
+    <p>Se si prova a inserire un Cod_F già presente, il DBMS rifiuta la riga con un errore <code>Duplicate entry</code>. Qui usiamo codici brevi inventati (<code>ROS01</code>, <code>ESP01</code>) per farli stare nello schermo.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-costruzione">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Come PHP costruisce la query</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Nel file la query è una stringa tra virgolette doppie con dentro delle variabili:</p>
+<pre>"... VALUES ('$codf', '$nome', '$cognome', '$materia');"</pre>
+    <p>Quando esegue la riga, PHP sostituisce ogni variabile con il suo valore, cioè con quello che l'utente ha scritto nel form. Gli apici singoli <code>'…'</code> servono a SQL per delimitare i testi.</p>
+    <p>Per questo un apostrofo scritto nel form è un problema: SQL lo scambia per la fine del testo.</p>
+  </div>
+</dialog>
+
+<dialog class="popup largo" id="pop-file">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il file esegui_inserisci.php</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Nuovo insegnante&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Nuovo insegnante&lt;/h1&gt;
+  &lt;?php
+    mysqli_report(MYSQLI_REPORT_OFF);
+    $codf = $_POST["codf"];
+    $nome = $_POST["nome"];
+    $cognome = $_POST["cognome"];
+    $materia = $_POST["materia"];
+    // 1. Connessione al database
+    $connessione = mysqli_connect("127.0.0.1", "root", "", "dbscuolaphp")
+        or die("Impossibile stabilire una connessione al DB");
+    // 2. Scrittura della query
+    $query = "INSERT INTO Insegnanti(Cod_F, Nome, Cognome, Materia)
+              VALUES ('$codf', '$nome', '$cognome', '$materia');";
+    // 3. Esecuzione della query
+    mysqli_query($connessione, $query)
+        or die("Errore nella query: " . mysqli_error($connessione));
+    // 4. Chiusura della connessione
+    mysqli_close($connessione);
+    // 5. Elaborazione dei risultati: per una INSERT basta un messaggio
+    echo "&lt;p&gt;Inserimento riuscito!&lt;/p&gt;";
+  ?&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+    <p>È il file del libro, con la riga <code>mysqli_report</code> (tappa 7) e il messaggio di <code>mysqli_error</code> nel secondo <code>or die</code>.</p>
+  </div>
+</dialog>
+
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/scena.js"></script>
+<script>
+  /* =====================================================
+     IL DATABASE (simulato) E I DATI DEL FORM
+     ===================================================== */
+  const INIZIALI = [
+    ["ROS01", "Rossi", "Mario", "Informatica"],
+    ["BIA01", "Bianchi", "Laura", "Matematica"],
+    ["VER01", "Verdi", "Anna", "Economia"],
+    ["NER01", "Neri", "Paolo", "Inglese"]
+  ];
+  // Valori con cui si compila il form per le prove di "Sperimenta"
+  const PROVE = {
+    normale:   { codf: "ESP01", nome: "Giulia", cognome: "Esposito", materia: "Diritto" },
+    apostrofo: { codf: "DAM01", nome: "Sara", cognome: "D'Amico", materia: "Chimica" },
+    duplicato: { codf: "ROS01", nome: "Marco", cognome: "Russo", materia: "Storia" },
+    vuoto:     { codf: "GAL01", nome: "Luca", cognome: "Galli", materia: "" }
+  };
+  const CAMPI = ["codf", "nome", "cognome", "materia"];
+
+  let tabella = INIZIALI.map(r => r.slice());
+  let scenarioCorrente = null;    // per sapere se la riga nuova è già stata salvata
+
+  function testoSicuro(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  /* Richieste del menu di fine simulazione: il form è già compilato, tranne il campo
+     che conta (es. il cognome D'Amico), che lo studente deve scrivere. Finché è vuoto
+     vale il valore richiesto: se lo studente preme ▶ senza scrivere, compare da solo. */
+  let istruzione = null;          // didascalia del primo passo
+  let attesa = null;              // { campo, valore } da scrivere
+
+  function valoriForm() {
+    const v = {};
+    CAMPI.forEach(c => v[c] = document.getElementById("campo-" + c).value);
+    if (attesa && attesa.campo && v[attesa.campo] === "") v[attesa.campo] = attesa.valore;
+    return v;
+  }
+  function annullaRichieste() {
+    istruzione = null;
+    attesa = null;
+    CAMPI.forEach(function (c) {
+      const campo = document.getElementById("campo-" + c);
+      campo.placeholder = "";
+      campo.classList.remove("con-suggerimento");
+    });
+  }
+  function confronta(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function aggiornaRipristina() {
+    document.getElementById("prova-ripristina").hidden = confronta(tabella, INIZIALI);
+  }
+  function compilaForm(v) {
+    CAMPI.forEach(c => document.getElementById("campo-" + c).value = v[c]);
+  }
+  // Corpo della richiesta POST: come lo codifica il browser
+  function codifica(t) {
+    return encodeURIComponent(t).replace(/%20/g, "+").replace(/'/g, "%27");
+  }
+
+  /* =====================================================
+     COSTRUZIONE DEI PASSI
+     ===================================================== */
+  function creaScenario(contesto) {
+    const v = valoriForm();
+    const righe = tabella.map(r => r.slice());   // il database al momento dell'invio
+
+    // --- che cosa risponderà il DBMS ---
+    const conApostrofo = CAMPI.some(c => v[c].includes("'"));
+    const doppione = righe.find(r => r[0].toLowerCase() === v.codf.toLowerCase());
+    const esito = conApostrofo ? "apostrofo" : doppione ? "duplicato"
+                : CAMPI.some(c => v[c].trim() === "") ? "vuoto" : "ok";
+    const riuscito = esito === "ok" || esito === "vuoto";
+
+    // --- la query, così come la scrive PHP ---
+    const riga1 = "INSERT INTO Insegnanti(Cod_F, Nome, Cognome, Materia)";
+    const riga2 = "VALUES ('" + v.codf + "', '" + v.nome + "', '" + v.cognome + "', '" + v.materia + "');";
+    let messaggioDb, erroreBreve;
+    if (esito === "apostrofo") {
+      // l'errore di sintassi comincia subito dopo l'apostrofo che chiude la stringa in anticipo
+      let pos = "VALUES ('".length, vicino = "";
+      for (const c of CAMPI) {
+        const i = v[c].indexOf("'");
+        if (i >= 0) { vicino = riga2.slice(pos + i + 1); break; }
+        pos += v[c].length + "', '".length;
+      }
+      messaggioDb = "You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '" + vicino + "' at line 2";
+      erroreBreve = "Errore di sintassi SQL";
+    } else if (esito === "duplicato") {
+      messaggioDb = "Duplicate entry '" + v.codf + "' for key 'PRIMARY'";
+      erroreBreve = "Cod_F già presente";
+    }
+    const messaggioDie = riuscito ? "" : "Errore nella query: " + messaggioDb;
+
+    // --- la tabella del DBMS (la riga nuova compare solo dopo la INSERT) ---
+    let html = righe.map(r =>
+      "<tr" + (doppione && r === doppione ? ' data-evidenzia-se="dbmsErr=duplicato"' : "") + "><td>" +
+      [r[0], r[1], r[2], r[3]].map(testoSicuro).join("</td><td>") + "</td></tr>").join("");
+    if (riuscito) {
+      html += '<tr class="inserita" data-se="inserita=si"><td>' +
+        [v.codf, v.cognome, v.nome, v.materia].map(testoSicuro).join("</td><td>") + "</td></tr>";
+    }
+    document.getElementById("righe-db").innerHTML = html;
+
+    // --- la fascia della query: le variabili lasciano il posto ai valori, uno alla volta ---
+    const pezzo = function (campo, k) {
+      const dopo = [];
+      for (let q = k; q <= 4; q++) dopo.push(q);
+      const prima = [];
+      for (let q = 0; q < k; q++) prima.push(q);
+      const valore = testoSicuro(v[campo]).replace(/&#39;/g, '<span class="apostrofo">\'</span>');
+      return '<span class="variabile" data-se="q=' + prima.join("|") + '">$' + campo + "</span>" +
+             '<span class="valore pz-' + campo + '" data-se="q=' + dopo.join("|") + '">' + valore + "</span>";
+    };
+    document.getElementById("query-testo").innerHTML =
+      riga1 + "\nVALUES ('" + pezzo("codf", 1) + "', '" + pezzo("nome", 2) + "', '" +
+      pezzo("cognome", 3) + "', '" + pezzo("materia", 4) + "');";
+
+    const corpoPost = CAMPI.map(c => c + "=" + codifica(v[c])).join("&");
+    const nome = "<code>esegui_inserisci.php</code>";
+
+    // --- i passi ---
+    const primaDidascalia = {
+      apostrofo: "Nel cognome c'è un <strong>apostrofo</strong>: <code>D'Amico</code>. Premi <strong>Invia</strong> e guarda che cosa succede alla query.",
+      duplicato: "Il Cod_F <code>ROS01</code> è <strong>già nella tabella</strong>. Premi <strong>Invia</strong> e guarda che cosa risponde il DBMS.",
+      vuoto: "Il campo Materia è <strong>vuoto</strong>. Premi <strong>Invia</strong> e guarda che cosa finisce nel database.",
+      ripristina: "Tabella ripristinata: 4 insegnanti. Compila il form e premi <strong>Invia</strong>."
+    }[contesto] || "Compila il form e premi <strong>Invia</strong>, oppure premi <strong>▶ Riproduci</strong>.";
+    const didascaliaIniziale = istruzione || primaDidascalia;
+
+    const passi = [
+      { didascalia: didascaliaIniziale, attivo: "browser" },
+      { didascalia: "Il browser prepara una richiesta <strong>POST</strong> per " + nome + ": i dati del form vanno nel <strong>corpo</strong>.",
+        attivo: "browser", stato: { richiesta: "attiva", browser: "attesa" },
+        pacchetto: { corsia: "richiesta", su: "browser", etichetta: "POST /esegui_inserisci.php", corpo: corpoPost } },
+      { didascalia: "La richiesta viaggia in rete fino al web server.", attivo: "rete",
+        pacchetto: { corsia: "richiesta", da: "browser", a: "server", etichetta: "POST /esegui_inserisci.php", corpo: corpoPost } },
+      { didascalia: "Il web server passa il file a PHP, che prima di tutto legge i dati del form da <code>$_POST</code>.",
+        attivo: "server", stato: { richiesta: "vista", php: "lavora", fase: 1 } },
+      { didascalia: "<strong>Fase 1</strong>: PHP si collega al DBMS con <code>mysqli_connect</code>. Il DBMS accetta.",
+        attivo: "", stato: { fase: 2, conn: "aperta", dbms: "connesso" },
+        sequenza: [
+          { stato: { conn: "chiusa", dbms: "attesa" }, attivo: "collegamento", durata: 1100,
+            pacchetto: { corsia: "query", da: "server", a: "dbms", titolo: "connessione", etichetta: "root · dbscuolaphp" } },
+          { stato: { conn: "chiusa", dbms: "connesso" }, attivo: "collegamento", durata: 1100,
+            pacchetto: { corsia: "risultato", da: "dbms", a: "server", titolo: "connessione", etichetta: "OK" } }
+        ] },
+      { didascalia: "<strong>Fase 2</strong>: PHP scrive la query. Al posto di ogni variabile mette <strong>quello che è stato scritto nel form</strong>.",
+        attivo: "server", stato: { fase: 3, q: "4", evQuery: "si" }, durata: 9000,
+        sequenza: [0, 1, 2, 3, 4].map(q => ({ stato: { q: String(q), evQuery: "si" }, attivo: "server", durata: 800 })) },
+      { didascalia: "<strong>Fase 3</strong>: <code>mysqli_query</code> manda la query al DBMS.",
+        attivo: "collegamento", stato: { fase: 4, evQuery: "", query: "attiva", dbms: "esegue" },
+        pacchetto: { corsia: "query", da: "server", a: "dbms", titolo: "query SQL", etichetta: "INSERT …" } }
+    ];
+
+    if (riuscito) {
+      passi.push({ didascalia: esito === "vuoto"
+          ? "Il DBMS aggiunge la riga alla tabella, anche con la materia <strong>vuota</strong>: per lui una stringa vuota è un valore valido."
+          : "Il DBMS esegue la <code>INSERT</code> e <strong>aggiunge la riga</strong> alla tabella <code>Insegnanti</code>.",
+        attivo: "dbms", stato: { query: "vista", inserita: "si", dbms: "fatto" } });
+      passi.push({ didascalia: "Il DBMS risponde a PHP: <strong>1 riga inserita</strong>.",
+        attivo: "collegamento", stato: { rispDb: "attiva" },
+        pacchetto: { corsia: "risultato", da: "dbms", a: "server", titolo: "risposta", etichetta: "1 riga inserita" } });
+      passi.push({ didascalia: "<strong>Fase 4</strong>: PHP chiude la connessione con <code>mysqli_close</code>.",
+        attivo: "server", stato: { fase: 5, conn: "chiusa", dbms: "attesa", rispDb: "vista" } });
+      passi.push({ didascalia: "<strong>Fase 5</strong>: per una <code>INSERT</code> non ci sono righe da mostrare. PHP scrive <em>Inserimento riuscito!</em>",
+        attivo: "server", stato: { fase: 6 } });
+    } else {
+      passi.push({ didascalia: esito === "apostrofo"
+          ? "Il DBMS legge la query, ma l'apostrofo di <code>D'Amico</code> <strong>chiude il testo</strong> dopo la D: il resto non ha senso in SQL."
+          : "Il DBMS prova ad aggiungere la riga, ma il Cod_F <code>" + testoSicuro(v.codf) + "</code> c'è già: la <strong>chiave primaria</strong> non si può ripetere.",
+        attivo: "dbms", stato: { query: "vista", dbms: "errore", dbmsErr: esito, evQuery: esito === "apostrofo" ? "si" : "" } });
+      passi.push({ didascalia: "Il DBMS risponde a PHP con un <strong>errore</strong>: la riga non viene inserita.",
+        attivo: "collegamento", stato: { rispDb: "attiva", evQuery: "" },
+        pacchetto: { corsia: "risultato", da: "dbms", a: "server", titolo: "errore", etichetta: erroreBreve } });
+      passi.push({ didascalia: "<code>mysqli_query</code> restituisce <strong>false</strong>: scatta <code>or die</code>, che scrive il messaggio del DBMS e ferma lo script.",
+        attivo: "server", stato: { rispDb: "vista", php: "errore", faseErrore: 4, dbmsErr: "" } });
+    }
+
+    passi.push({ didascalia: riuscito
+        ? "Il server risponde <strong>200 OK</strong>: nel corpo c'è la pagina prodotta da PHP."
+        : "Il server risponde comunque <strong>200 OK</strong>: per HTTP è andato tutto bene, l'errore è scritto dentro la pagina.",
+      attivo: "server", stato: { risposta: "attiva" },
+      pacchetto: { corsia: "risposta", su: "server", etichetta: "200 OK" } });
+    passi.push({ didascalia: "La risposta viaggia in rete fino al browser.", attivo: "rete",
+      pacchetto: { corsia: "risposta", da: "server", a: "browser", etichetta: "200 OK" } });
+    passi.push({ didascalia: riuscito
+        ? "Il browser mostra il messaggio. Il nuovo insegnante ora è <strong>salvato nel database</strong>."
+        : "Il browser mostra il messaggio di errore. Nel database non è cambiato nulla.",
+      attivo: "browser", stato: { risposta: "vista", browser: riuscito ? "ok" : "errore", finale: "si", fase: riuscito ? 7 : 4 } });
+
+    const inizioPagina = "<!DOCTYPE html>\n<html>\n<head>\n  <title>Nuovo insegnante</title>\n</head>\n<body>\n  <h1>Nuovo insegnante</h1>\n";
+    const dettaglioEsito = riuscito
+      ? "· «Inserimento riuscito!»: la riga di " + v.cognome + " ora è nel database" + (esito === "vuoto" ? ", con la materia vuota" : "")
+      : "· ma dentro la pagina c'è l'errore: " + (esito === "apostrofo" ? "sintassi SQL sbagliata" : "Cod_F già presente") +
+        ". La riga non è stata inserita";
+    return {
+      chiave: JSON.stringify(v) + "|" + righe.length,   // identifica il caso (menu di fine)
+      caso: (v.cognome || "(cognome vuoto)") + " · " + (v.codf || "(Cod_F vuoto)"),
+      statoIniziale: {
+        browser: "form", richiesta: "nascosta", query: "nascosta", rispDb: "nascosta", risposta: "nascosta",
+        php: "attesa", fase: 0, faseErrore: 0, conn: "chiusa", dbms: "attesa", q: "", evQuery: "",
+        inserita: "", dbmsErr: "", finale: "no", esito: esito
+      },
+      testi: {
+        "messaggio-die": messaggioDie,
+        "errore-breve": erroreBreve || "",
+        "corpo-post": corpoPost,
+        "query-sql": riga1 + "\n" + riga2,
+        "risposta-db": riuscito ? "OK: 1 riga inserita" : "ERRORE: " + messaggioDb,
+        "esito-codice": "200 OK",
+        "esito-dettaglio": dettaglioEsito,
+        "corpo-risposta": inizioPagina + (riuscito ? "  <p>Inserimento riuscito!</p>\n</body>\n</html>" : "  " + messaggioDie)
+      },
+      passi: passi,
+      riga: riuscito ? [v.codf, v.cognome, v.nome, v.materia] : null,
+      salvata: false
+    };
+  }
+
+  /* =====================================================
+     A OGNI PASSO: fasi di PHP e salvataggio della riga nuova
+     ===================================================== */
+  function alPasso(numero, stato) {
+    // partiti i dati, la richiesta del menu è soddisfatta (il campo vuoto si compila da solo)
+    if (numero >= 1 && (attesa || istruzione)) {
+      if (attesa && attesa.campo) {
+        const campo = document.getElementById("campo-" + attesa.campo);
+        if (campo.value === "") campo.value = attesa.valore;
+      }
+      annullaRichieste();
+    }
+    document.querySelectorAll("#fasi li").forEach(function (li, i) {
+      const f = i + 1;
+      const fermo = stato.faseErrore && f > stato.faseErrore;
+      li.classList.toggle("fatta", f < stato.fase && stato.faseErrore !== f && !fermo);
+      li.classList.toggle("evidenziato", f === stato.fase && stato.faseErrore !== f);
+      li.classList.toggle("errore", stato.faseErrore === f);
+      li.classList.toggle("spento", Boolean(fermo));
+    });
+    document.getElementById("database").classList.toggle("errore-db", stato.dbms === "errore");
+    // quando il DBMS ha inserito la riga, da quel momento fa parte del database
+    if (stato.inserita === "si" && scenarioCorrente && !scenarioCorrente.salvata) {
+      tabella.push(scenarioCorrente.riga);
+      scenarioCorrente.salvata = true;
+    }
+    aggiornaRipristina();
+    // la riga nuova (o quella in conflitto) deve essere visibile nel riquadro del DBMS
+    const box = document.getElementById("box-db");
+    const riga = box.querySelector("tr.inserita:not([hidden]), tr.evidenziato");
+    if (riga) {
+      const r = riga.getBoundingClientRect(), b = box.getBoundingClientRect();
+      const intestazione = box.querySelector("thead").getBoundingClientRect().height;
+      if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 2;
+      else if (r.top < b.top + intestazione) box.scrollTop -= b.top + intestazione - r.top;
+    }
+  }
+
+  function nuovoScenario(contesto, parti) {
+    scenarioCorrente = creaScenario(contesto);
+    Scena.mostra("invio", scenarioCorrente, parti);
+    const box = document.getElementById("box-db");
+    box.scrollTop = 0;
+  }
+
+  /* =====================================================
+     AVVIO E INTERAZIONI
+     ===================================================== */
+  compilaForm(PROVE.normale);
+  scenarioCorrente = creaScenario("");
+  Scena.avvia({ scenari: { invio: scenarioCorrente }, alPasso: alPasso });
+
+  const form = document.getElementById("form-demo");
+  // se si cambiano i dati, la simulazione riparte dal primo passo
+  form.addEventListener("input", () => nuovoScenario("", false));
+  // Invia = parte la richiesta
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    nuovoScenario("", true);
+  });
+
+  // "Torna al form" (come il tasto Indietro del browser): i dati restano quelli di prima
+  document.querySelectorAll(".torna-form").forEach(a => a.addEventListener("click", function (e) {
+    e.preventDefault();
+    nuovoScenario("", false);
+  }));
+
+  // Il file PHP completo
+  document.getElementById("apri-file").addEventListener("click", function () {
+    Scena.pausa();
+    document.getElementById("pop-file").showModal();
+  });
+
+  /* ---------- Schede del menu di fine simulazione ---------- */
+  // ogni prova: valori del form, campo da far scrivere allo studente, didascalia
+  const RICHIESTE = {
+    apostrofo: { valori: PROVE.apostrofo, campo: "cognome",
+      testo: "Nel form manca il cognome: scrivi <code>D'Amico</code>, con l'apostrofo, e premi <strong>Invia</strong>. Che cosa succederà alla query?" },
+    duplicato: { valori: PROVE.duplicato, campo: "codf",
+      testo: "Come Cod_F scrivi <code>ROS01</code>, che è già nella tabella, e premi <strong>Invia</strong>. Che cosa risponderà il DBMS?" },
+    vuoto: { valori: PROVE.vuoto, campo: "materia",
+      testo: "Questa volta lascia <strong>vuota</strong> la materia e premi <strong>Invia</strong>. Che cosa finisce nel database?" },
+    libero: { valori: { codf: "", nome: "", cognome: "", materia: "" }, campo: null,
+      testo: "Compila il form con i dati che vuoi e premi <strong>Invia</strong>." },
+    dinuovo: { valori: null, campo: null,
+      testo: "Il form ha ancora gli stessi dati: premi di nuovo <strong>Invia</strong>. Che cosa risponderà il DBMS?" }
+  };
+  function versoLaScena(campo) {
+    document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (campo) campo.focus({ preventScroll: true });
+  }
+  document.querySelectorAll("[data-prova]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const r = RICHIESTE[b.dataset.prova];
+      annullaRichieste();
+      if (r.valori) compilaForm(r.valori);
+      istruzione = r.testo;
+      let campo = null;
+      if (r.campo) {
+        attesa = { campo: r.campo, valore: r.valori[r.campo] };
+        campo = document.getElementById("campo-" + r.campo);
+        campo.value = "";
+        campo.placeholder = r.valori[r.campo] === "" ? "(vuoto)" : r.valori[r.campo];
+        campo.classList.add("con-suggerimento");
+      } else if (b.dataset.prova === "libero") {
+        campo = document.getElementById("campo-codf");
+      } else {
+        campo = document.querySelector("#form-demo .invia-finto");
+      }
+      nuovoScenario("", false);
+      versoLaScena(campo);
+    });
+  });
+  // Ripristina: tabella iniziale e form di partenza
+  document.getElementById("prova-ripristina").addEventListener("click", function () {
+    annullaRichieste();
+    tabella = INIZIALI.map(r => r.slice());
+    compilaForm(PROVE.normale);
+    nuovoScenario("ripristina", false);
+    aggiornaRipristina();
+    versoLaScena();
+  });
+</script>
+</body>
+</html>

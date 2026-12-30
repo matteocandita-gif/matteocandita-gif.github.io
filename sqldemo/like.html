@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>I caratteri jolly</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <ul>
+      <li><code>%</code>: <strong>qualsiasi testo</strong>, anche vuoto</li>
+      <li><code>_</code>: <strong>un solo carattere</strong>, qualsiasi</li>
+    </ul>
+    <pre>'Mar%'    comincia per Mar
+'%ia'     finisce per ia
+'%nome%'  contiene nome
+'Mar_a'   Mar, un carattere, a</pre>
+    <p>Funzionano solo con <code>LIKE</code>: con <code>=</code> sono caratteri come gli altri.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Maiuscole e minuscole</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Con le impostazioni predefinite MySQL <strong>non distingue</strong> le maiuscole dalle minuscole: <code>LIKE 'mar%'</code> trova anche <em>Maria</em>. Vale anche per <code>=</code>.</p>
+    <p>Altri DBMS invece le distinguono.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "universita",
+    concetti: [{ popup: "pop-1", testo: `I caratteri jolly` }, { popup: "pop-2", testo: `Maiuscole e minuscole` }],
+    teoria: ["select"], vedi: ["in-between.html", "and-or.html"],
+    casi: [
+    {
+      id: "base",
+      guarda: ["Marco"],
+      sql: `SELECT nome, cognome
+FROM Studenti
+WHERE nome LIKE '«@m:Mar%»';`,
+      ricorda: `
+        <p><code>LIKE</code> cerca i testi fatti in un certo modo. <code>%</code> vuol dire «qualsiasi testo»: <code>'Mar%'</code> trova tutto ciò che <strong>comincia</strong> per <em>Mar</em>.</p>`
+    },
+    {
+      id: "contiene",
+      nome: `In qualsiasi posizione`,
+      nota: `<code>LIKE '%nome%'</code>`,
+      frase: `I libri che hanno la parola <em>nome</em> nel titolo, ovunque sia. Premi <strong>▶</strong>.`,
+      db: "libreria",
+      sql: `SELECT Titolo
+FROM Libri
+WHERE Titolo LIKE '«@m:%nome%»';`,
+      ricorda: `
+        <p>Con un <code>%</code> prima e uno dopo si cerca un testo <strong>in qualsiasi posizione</strong>: è la ricerca che si usa di solito nelle pagine web.</p>`
+    },
+    {
+      id: "un-carattere",
+      nome: `Un solo carattere`,
+      nota: `<code>LIKE 'Mar_a'</code>`,
+      frase: `Al posto del trattino basso ci va un carattere qualsiasi. <em>Maria</em> e <em>Marco</em> vanno bene tutti e due? Premi <strong>▶</strong>.`,
+      guarda: ["Marco"],
+      sql: `SELECT nome, cognome
+FROM Studenti
+WHERE nome LIKE '«@m:Mar_a»';`,
+      ricorda: `
+        <p><code>_</code> sta al posto di <strong>un solo</strong> carattere: <em>Maria</em> va bene (la <em>i</em>), <em>Marco</em> no, perché finisce per <em>o</em>.</p>`
+    },
+    {
+      id: "uguale",
+      nome: `Un errore tipico`,
+      nota: `<code>= 'Mar%'</code> al posto di <code>LIKE</code>`,
+      frase: `La stessa ricerca, ma con l'uguale. Quanti studenti troverà? Premi <strong>▶</strong>.`,
+      sql: `SELECT nome, cognome
+FROM Studenti
+WHERE nome = 'Mar%';`,
+      ricorda: `
+        <p>Con <code>=</code> il <code>%</code> <strong>non è un carattere jolly</strong>: si cerca uno studente che si chiama proprio «Mar%». MySQL non dà errore, il risultato è vuoto.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

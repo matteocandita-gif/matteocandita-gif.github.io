@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Che cos'è NULL</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>NULL</code> vuol dire che <strong>il valore manca</strong>. Non è zero, non è un testo vuoto e non è la parola «NULL».</p>
+    <p>In questa tabella manca l'anno (e l'autore) di <em>Le mille e una notte</em>, una raccolta anonima nata nel corso di secoli.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Vero, falso o NULL</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Se un valore manca, non si può dire se è uguale a un altro, più grande o più piccolo. Per questo ogni confronto con <code>NULL</code> dà <code>NULL</code>, non vero e non falso.</p>
+    <pre>NULL = 2011     →  NULL
+NULL = NULL     →  NULL
+NULL IS NULL    →  VERO</pre>
+    <p>Il <code>WHERE</code> tiene solo le righe con la condizione <strong>vera</strong>: con <code>NULL</code> la riga viene scartata.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "libreria",
+    concetti: [{ popup: "pop-1", testo: `Che cos'è NULL` }, { popup: "pop-2", testo: `Vero, falso o NULL` }],
+    teoria: ["select"], vedi: ["and-or.html", "left-join.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `SELECT Titolo, AnnoPubblicazione
+FROM Libri
+WHERE AnnoPubblicazione IS NULL;`,
+      ricorda: `
+        <p>Per cercare i valori che mancano si scrive <code>IS NULL</code>, per quelli che ci sono <code>IS NOT NULL</code>.</p>`
+    },
+    {
+      id: "uguale",
+      nome: `Un errore tipico`,
+      nota: `<code>= NULL</code> al posto di <code>IS NULL</code>`,
+      frase: `Ora c'è <code>= NULL</code>. Guarda il confronto nell'ultima riga, dove l'anno manca. Premi <strong>▶</strong>.`,
+      guarda: ["Le mille e una notte"],
+      sql: `SELECT Titolo, AnnoPubblicazione
+FROM Libri
+WHERE AnnoPubblicazione = NULL;`,
+      ricorda: `
+        <p><code>= NULL</code> <strong>non trova mai niente</strong>, nemmeno le righe dove il valore manca: il confronto dà <code>NULL</code>, e il <code>WHERE</code> tiene solo le righe con la condizione vera.</p>
+        <p>MySQL non dà errore: il risultato è vuoto e basta. Si scrive <code>IS NULL</code>.</p>`
+    },
+    {
+      id: "pieni",
+      nome: `Solo quelli pieni`,
+      nota: `<code>IS NOT NULL</code>`,
+      frase: `Ora vogliamo i libri di cui conosciamo l'anno. Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, AnnoPubblicazione
+FROM Libri
+WHERE AnnoPubblicazione IS NOT NULL;`,
+      ricorda: `
+        <p><code>IS NOT NULL</code> tiene le righe in cui il valore <strong>c'è</strong>.</p>`
+    },
+    {
+      id: "diverso",
+      nome: `Diverso da 2011`,
+      nota: `<code>!= 2011</code>: la riga con NULL compare?`,
+      frase: `I libri con l'anno <strong>diverso</strong> da 2011: secondo te <em>Le mille e una notte</em> ci sarà? Premi <strong>▶</strong>.`,
+      sql: `SELECT Titolo, AnnoPubblicazione
+FROM Libri
+WHERE AnnoPubblicazione != «@anno:2011»;`,
+      ricorda: `
+        <p>La riga con l'anno <code>NULL</code> resta fuori: non si può dire che un valore sconosciuto sia <strong>diverso</strong> da 2011.</p>
+        <p>Per tenerla si aggiunge una condizione: <code>WHERE AnnoPubblicazione != 2011 OR AnnoPubblicazione IS NULL</code>.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

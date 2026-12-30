@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Funzione senza return</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html" data-nome-sito></a></div>
+    <nav id="menu" aria-label="Esempi"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-stampa">Stampare o restituire? <span class="info" aria-hidden="true">i</span></button>
+    <button class="etichetta" data-popup="pop-argomenti">Variabile o valore scritto? <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Funzione senza return</h1>
+  <p class="domanda">Che cosa restituisce una funzione che non ha return?</p>
+
+  <!-- ===== Palco: scena + comandi (+ menu di fine esecuzione in sovraimpressione) ===== -->
+  <div class="palco">
+
+  <!-- ===== Scena: codice · variabili · console ===== -->
+  <section class="scena" aria-label="Esecuzione del programma, un'istruzione alla volta">
+    <div class="riquadro riquadro-codice">
+      <div class="riquadro-titolo">
+        <span class="file">saluto.js</span>
+        <button class="info" data-popup="pop-codice" aria-label="Come si legge il codice">i</button>
+      </div>
+      <ol class="codice" id="codice"></ol>
+      <div class="valuta" id="valuta" hidden></div>
+    </div>
+
+    <div class="colonna-destra">
+      <div class="riquadro">
+        <div class="riquadro-titolo">Variabili
+          <button class="info" data-popup="pop-memoria" aria-label="Come si leggono le variabili">i</button>
+        </div>
+        <div class="memoria" id="memoria"></div>
+      </div>
+      <div class="riquadro">
+        <div class="riquadro-titolo">Console
+          <button class="info" data-popup="pop-console" aria-label="Cos'è la console">i</button>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Menu di fine esecuzione (compare sopra la scena alla fine) ===== -->
+  <div class="fine" id="fine" hidden role="dialog" aria-modal="true" aria-labelledby="fine-titolo">
+    <div class="fine-scheda">
+      <div class="fine-testa">
+        <h2 id="fine-titolo">Esecuzione finita</h2>
+        <button class="bottone primario scelta-codice" type="button" data-chiudi-fine
+                title="Chiudi: rivedi i passi con ‹ › o riparti con ↺ Rivedi">← Torna al codice</button>
+      </div>
+      <div class="fine-esito" data-solo-fine>
+        <span class="fine-etichetta">Nella console</span>
+        <div class="fine-console" id="fine-console"></div>
+      </div>
+      <div class="fine-ricorda" id="fine-ricorda" data-solo-fine></div>
+      <h3 class="fine-domanda" data-solo-fine>Oppure prova con un caso diverso:</h3>
+      <div class="fine-scelte">
+        <button class="scelta" type="button" data-prova="salva">
+          <strong>Salva il risultato</strong>
+          <small><code>let r = generaSaluto(nomeUtente);</code> e poi <code>console.log(r);</code></small>
+        </button>
+        <button class="scelta" type="button" data-prova="ritorna">
+          <strong>Con <code>return</code></strong>
+          <small>la funzione restituisce il saluto invece di stamparlo</small>
+        </button>
+        <button class="scelta" type="button" data-vai-campo="nome">
+          <strong>Cambia il nome</strong>
+          <small>scrivilo direttamente nel codice, poi premi Invio</small>
+        </button>
+        <button class="scelta" type="button" data-prova="normale" id="scelta-ripristina" hidden>
+          <strong>Torna all'esempio di partenza</strong>
+          <small>le due chiamate, con una variabile e con un valore</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /palco -->
+
+  <!-- ===== Da ricordare: alla prima esecuzione compare nel menu di fine;
+       dopo, resta qui sotto (con il testo dell'ultima prova completata) ===== -->
+  <aside class="da-ricordare" data-dopo-la-fine hidden>
+    <h2>Da ricordare</h2>
+    <div data-variante="normale">
+      <p>Una funzione senza <code>return</code> arriva alla <code>}</code> e <strong>restituisce <code>undefined</code></strong>, cioè "nessun valore". Serve a <strong>fare</strong> qualcosa (qui: stampare), non a calcolare un risultato: la chiamata si scrive da sola, senza salvarla.</p>
+      <p>L'argomento può essere una <strong>variabile</strong> (si passa il suo valore) o un <strong>valore scritto direttamente</strong>: per la funzione è uguale, il parametro riceve comunque un valore.</p>
+    </div>
+    <div data-variante="salva">
+      <p>Il valore di una chiamata senza <code>return</code> è <code>undefined</code>: salvarlo in <code>r</code> non serve, e <code>console.log(r)</code> stampa <code>undefined</code>. È come fare <code>let r = console.log("ciao")</code>.</p>
+    </div>
+    <div data-variante="ritorna">
+      <p>Con <code>return</code> la funzione <strong>non stampa</strong>: restituisce il testo e decide il programma principale che cosa farne (qui lo salva in <code>r</code> e lo stampa).</p>
+      <p>Funzioni che <strong>stampano</strong> (come <code>console.log</code>) e funzioni che <strong>restituiscono</strong> (come <code>prompt</code>): le prime si chiamano e basta, delle seconde si salva il risultato.</p>
+    </div>
+  </aside>
+
+  <!-- ===== Dopo il primo giro: riaprire il menu dei casi diversi ===== -->
+  <p class="altri-casi" data-dopo-la-fine hidden>
+    <button class="bottone" type="button" id="btn-altri-casi">Prova con casi diversi…</button>
+  </p>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <div class="piede-teorie">
+      <a class="piede-teoria" data-teoria="cap8-funzioni"><small>Teoria</small> <span class="titolo-teoria"></span></a>
+    </div>
+    <p class="vedi-anche"><small>Vedi anche</small>
+      <a data-esempio="cap8-return.html"></a>
+      <a data-esempio="cap8-guardia.html"></a>
+    </p>
+  </div>
+</footer>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-stampa">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Stampare o restituire?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <dl class="tre-parti">
+      <dt>stampa</dt><dd>la funzione mostra qualcosa nella console e <strong>non restituisce niente</strong> (cioè <code>undefined</code>). Esempio: <code>console.log</code>. Si chiama e basta: <code>console.log(lista);</code></dd>
+      <dt>restituisce</dt><dd>la funzione calcola un valore e lo dà al programma con <code>return</code>. Esempio: <code>prompt</code>. Il risultato si salva: <code>let n = prompt("…");</code></dd>
+    </dl>
+    <p>Salvare il risultato di una funzione che stampa non serve: si ottiene <code>undefined</code> (prova "Salva il risultato" nel menu di fine).</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-argomenti">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Variabile o valore scritto?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <pre>generaSaluto(nomeUtente);   // argomento = una variabile
+generaSaluto("Luisa");      // argomento = un valore scritto direttamente</pre>
+    <p>In tutti e due i casi alla funzione arriva un <strong>valore</strong>: con la variabile, il valore che contiene in quel momento (<code>"Mario"</code>).</p>
+    <p>Il parametro <code>nome</code> è una variabile <strong>locale</strong> e <strong>diversa</strong> da <code>nomeUtente</code>: riceve una copia del valore. I nomi possono anche essere diversi, conta l'ordine.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-locali">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Variabili locali</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Le variabili create dentro una funzione (compresi i parametri) sono <strong>locali</strong>: esistono solo mentre la funzione è in esecuzione.</p>
+    <p>Nella scena la funzione si esegue in una <strong>finestra viola</strong> che si apre alla chiamata: le variabili locali vivono solo lì dentro e spariscono quando la finestra si chiude.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-parti">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Parametri e argomenti</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>I <strong>parametri</strong> sono i nomi nella definizione (<code>nome</code>); gli <strong>argomenti</strong> sono i valori nella chiamata (<code>"Luisa"</code>).</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-memoria">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Le variabili</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>In alto ci sono le variabili del <strong>programma principale</strong>: la funzione definita e <code>nomeUtente</code>.</p>
+    <p>Durante ogni chiamata si apre la <strong>finestra della funzione</strong> (viola), con il parametro <code>nome</code>. Quando la funzione arriva alla <code>}</code> senza un <code>return</code>, la finestra mostra "restituisce <code>undefined</code>" e poi si chiude.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  /* =====================================================
+     IL PROGRAMMA E I SUOI PASSI
+     Esempio del vecchio sito (cap. 8, funzione senza return).
+     variante: "normale" (due chiamate: con una variabile e con un valore)
+               | "salva" (let r = generaSaluto(...); console.log(r) → undefined)
+               | "ritorna" (la funzione restituisce il saluto invece di stamparlo)
+     ===================================================== */
+  const NOME_INIZIALE = "Mario";
+  const FUNZIONE = { nome: "generaSaluto", valore: { funzione: ["nome"] } };
+
+  function programma(nomeUtente, variante, introduzione) {
+    const ritorna = variante === "ritorna";
+    const corpo = '"Benvenuto, " + nome + "!"';
+    const FUN = [
+      "function generaSaluto(«params:nome») {",
+      ritorna ? "    «ret:return " + corpo + "»;" : "    console.log(«msg:" + corpo + "»);",
+      "}"
+    ];
+    const righe = [
+      "function generaSaluto(nome) {",
+      ritorna ? "    return " + corpo + ";" : "    console.log(" + corpo + ");",
+      "}",
+      ""
+    ];
+    if (variante === "normale") {
+      righe.push("// Prima chiamata: con una variabile",
+                 'let nomeUtente = "«@nome:' + nomeUtente + '»";',
+                 "generaSaluto(«arg:nomeUtente»);",
+                 "",
+                 "// Seconda chiamata: con un valore scritto",
+                 'generaSaluto(«arg2:"Luisa"»);');
+    } else {
+      righe.push('let nomeUtente = "«@nome:' + nomeUtente + '»";',
+                 "let r = generaSaluto(«arg:nomeUtente»);",
+                 "console.log(«log:r»);");
+    }
+    const rigaNome = variante === "normale" ? 6 : 5;
+
+    const passi = [];
+    const principale = [FUNZIONE];
+    const uscita = [];
+    const mem = () => principale.slice();
+
+    passi.push({
+      didascalia: introduzione || "Il programma è pronto. Premi <strong>▶ Riproduci</strong>, oppure <kbd>→</kbd> per eseguirlo un'istruzione alla volta. Il nome si può cambiare nel codice.",
+      memoria: [], console: []
+    });
+    passi.push({
+      righe: [1, 2, 3],
+      didascalia: "Righe 1-3: si <strong>definisce</strong> la funzione <code>generaSaluto</code>. Per ora non si esegue niente." +
+                  (ritorna ? " Questa volta la funzione ha un <code>return</code>." : " Nota: nella funzione non c'è nessun <code>return</code>."),
+      memoria: mem(), cambiate: ["generaSaluto"], console: []
+    });
+    principale.push({ nome: "nomeUtente", valore: nomeUtente });
+    passi.push({
+      riga: rigaNome,
+      didascalia: "Si crea la variabile <code>nomeUtente</code> con il testo <code>\"" + nomeUtente + "\"</code>.",
+      memoria: mem(), cambiate: ["nomeUtente"], console: []
+    });
+
+    // una chiamata: valore = il testo passato; da = "variabile" | "valore"; riga = riga della chiamata
+    function chiamata(valore, da, riga, frArg, primaVolta) {
+      const titolo = 'generaSaluto("' + valore + '")';
+      const saluto = "Benvenuto, " + valore + "!";
+      const finestra = (r, fr, extra) => Object.assign({
+        titolo: titolo, righe: FUN, riga: r, frammento: fr,
+        variabili: [{ nome: "nome", valore: valore, parametro: true }],
+        cambiate: [], ritorno: riga, definizione: [1, 2, 3] }, extra || {});
+      // la chiamata
+      passi.push(da === "variabile" ? {
+        riga: riga, frammento: frArg,
+        valuta: { su: frArg, righe: [
+          { testo: "nomeUtente" },
+          { testo: '"' + valore + '"', nota: "si passa il valore della variabile" }
+        ] },
+        didascalia: "Si <strong>chiama</strong> la funzione passando una <strong>variabile</strong>: alla funzione arriva il suo valore, <code>\"" + valore + "\"</code>.",
+        memoria: mem(), console: uscita.slice()
+      } : {
+        riga: riga, frammento: frArg,
+        didascalia: "Seconda chiamata: questa volta l'argomento è un <strong>valore scritto direttamente</strong>, <code>\"" + valore + "\"</code>. Nessuna variabile.",
+        memoria: mem(), console: uscita.slice()
+      });
+      // la finestra si apre vuota: prima si guarda il codice della funzione
+      passi.push({
+        attesa: riga,
+        chiamata: finestra(0, undefined, { variabili: [] }),
+        didascalia: primaVolta
+          ? "Si apre la <strong>finestra della funzione</strong>: qui dentro si eseguirà il codice di <code>generaSaluto</code>. Le variabili locali, per ora, non ci sono."
+          : "Si apre di nuovo la finestra, <strong>vuota</strong>: il <code>nome</code> della chiamata di prima non esiste più.",
+        memoria: mem(), console: uscita.slice()
+      });
+      // parametri
+      passi.push({
+        attesa: riga,
+        chiamata: finestra(1, "params", { cambiate: ["nome"] }),
+        valuta: { elenco: true, righe: [{ testo: 'nome = «"' + valore + '"»', nota: "l'argomento → il parametro" }] },
+        didascalia: primaVolta
+          ? "Il parametro <code>nome</code> riceve <code>\"" + valore + "\"</code>. <code>nome</code> è una variabile <strong>locale</strong>, diversa da <code>nomeUtente</code>: riceve solo una copia del valore."
+          : "Questa volta il parametro <code>nome</code> vale <code>\"" + valore + "\"</code>.",
+        memoria: mem(), console: uscita.slice()
+      });
+      // corpo
+      const calcolo = [
+        { testo: corpo },
+        { testo: '"Benvenuto, " + «"' + valore + '"» + "!"', nota: 'nome vale "' + valore + '"' }
+      ];
+      if (ritorna) {
+        calcolo.push({ testo: '"' + saluto + '"', nota: "→ restituito: si torna alla riga " + riga });
+        passi.push({
+          attesa: riga,
+          chiamata: finestra(2, "ret", { restituisce: saluto }),
+          valuta: { su: "ret", righe: calcolo },
+          didascalia: "<code>return</code> <strong>restituisce</strong> il testo <code>\"" + saluto + "\"</code>: la funzione non stampa niente, finisce e torna alla riga " + riga + ".",
+          memoria: mem(), console: uscita.slice()
+        });
+        return saluto;
+      }
+      calcolo.push({ testo: '"' + saluto + '"', nota: "→ va nella console" });
+      uscita.push(saluto);
+      passi.push({
+        attesa: riga,
+        chiamata: finestra(2, "msg"),
+        valuta: { su: "msg", righe: calcolo },
+        didascalia: "Nella funzione <code>console.log</code> <strong>stampa</strong> il saluto: nella console compare <strong>" + saluto + "</strong>.",
+        memoria: mem(), console: uscita.slice()
+      });
+      passi.push({
+        attesa: riga,
+        chiamata: finestra(3, undefined, { restituisce: undefined }),
+        didascalia: "Si arriva alla <code>}</code> <strong>senza</strong> incontrare un <code>return</code>: la funzione finisce e restituisce <code>undefined</code>, cioè \"nessun valore\".",
+        memoria: mem(), console: uscita.slice()
+      });
+      return undefined;
+    }
+
+    if (variante === "normale") {
+      chiamata(nomeUtente, "variabile", 7, "arg", true);
+      passi.push({
+        riga: 7,
+        didascalia: "La finestra si chiude e si torna alla riga 7. La chiamata vale <code>undefined</code>, ma nessuno lo usa: va bene così, questa funzione serve a <strong>stampare</strong>, non a calcolare.",
+        memoria: mem(), console: uscita.slice()
+      });
+      chiamata("Luisa", "valore", 10, "arg2", false);
+      passi.push({
+        riga: 10,
+        didascalia: "Si torna alla riga 10 e il programma finisce. Nella console ci sono due saluti: uno per chiamata.",
+        memoria: mem(), console: uscita.slice()
+      });
+    } else {
+      const r = chiamata(nomeUtente, "variabile", 6, "arg", true);
+      principale.push({ nome: "r", valore: r });
+      passi.push({
+        riga: 6,
+        valuta: { righe: [
+          { testo: "generaSaluto(nomeUtente)" },
+          { testo: r === undefined ? "undefined" : '"' + r + '"', nota: "il valore restituito → va in r" }
+        ] },
+        didascalia: r === undefined
+          ? "La finestra si chiude e si torna alla riga 6: la chiamata vale <code>undefined</code>, e <code>undefined</code> va in <code>r</code>. Il saluto è stato stampato, ma <strong>non restituito</strong>."
+          : "La finestra si chiude e si torna alla riga 6: la chiamata vale <code>\"" + r + "\"</code>, che va in <code>r</code>.",
+        memoria: mem(), cambiate: ["r"], console: uscita.slice()
+      });
+      uscita.push(r === undefined ? "undefined" : r);
+      passi.push({
+        riga: 7, frammento: "log",
+        valuta: { su: "log", esito: r === undefined ? false : undefined, righe: [
+          { testo: "r" },
+          { testo: r === undefined ? "undefined" : '"' + r + '"', nota: "r vale " + (r === undefined ? "undefined" : '"' + r + '"') + " → va nella console" }
+        ] },
+        didascalia: r === undefined
+          ? "<code>console.log(r)</code> stampa <strong>undefined</strong>: salvare il risultato di una funzione che stampa non serve a niente."
+          : "<code>console.log(r)</code> stampa il saluto. Ora è il programma principale a decidere che cosa farne.",
+        memoria: mem(), console: uscita.slice()
+      });
+    }
+    return { nome: variante, righe: righe, passi: passi };
+  }
+
+  /* ---------- Avvio ---------- */
+  const stato = { nome: NOME_INIZIALE, variante: "normale" };
+  const ripristina = document.getElementById("scelta-ripristina");
+
+  function carica(frase) {
+    Esempio.carica(programma(stato.nome, stato.variante, frase));
+    ripristina.hidden = stato.variante === "normale" && stato.nome === NOME_INIZIALE;
+  }
+
+  Esempio.avvia({
+    alCampo: function (nome, testo) {
+      const t = testo.replace(/^["'`]+|["'`]+$/g, "").trim();
+      if (/["'`\\]/.test(t)) return "Dentro il nome non si possono scrivere virgolette.";
+      if (t.length > 12) return "Al massimo 12 lettere, così il saluto entra nello schermo.";
+      stato.nome = t;
+      carica("Hai cambiato il nome: ora <code>nomeUtente</code> vale <code>\"" + t + "\"</code>. Premi <strong>▶</strong>.");
+      return null;
+    }
+  });
+  carica();
+
+  /* ---------- Casi diversi (nel menu di fine esecuzione) ---------- */
+  document.querySelectorAll("[data-prova]").forEach(function (scelta) {
+    scelta.addEventListener("click", function () {
+      const prova = scelta.dataset.prova;
+      const frasi = {
+        salva: "Ora il risultato della chiamata viene salvato in <code>r</code> e poi stampato. Che cosa conterrà <code>r</code>? Premi <strong>▶</strong>.",
+        ritorna: "Ora la funzione ha un <code>return</code>: restituisce il saluto invece di stamparlo. Guarda chi stampa, questa volta. Premi <strong>▶</strong>.",
+        normale: "Il programma è tornato quello di partenza. Premi <strong>▶ Riproduci</strong>."
+      };
+      stato.variante = prova;
+      if (prova === "normale") stato.nome = NOME_INIZIALE;
+      carica(frasi[prova]);
+      Esempio.chiudiMenu();
+      document.querySelector(".palco").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  document.querySelectorAll("[data-vai-campo]").forEach(function (scelta) {
+    scelta.addEventListener("click", () => Esempio.vaiAlCampo(scelta.dataset.vaiCampo));
+  });
+</script>
+</body>
+</html>

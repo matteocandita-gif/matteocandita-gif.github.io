@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campi vuoti e isset — Approfondimento — Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <div class="titolo-con-scelta">
+    <div>
+      <p class="occhiello"><span class="etichetta-scheda">Approfondimento della tappa 3</span></p>
+      <h1>Campi vuoti e <code class="titolo-codice">isset</code></h1>
+      <p class="domanda">Che cosa arriva a PHP se un campo è vuoto o non scelto?</p>
+    </div>
+    <div class="scelta-versione" role="group" aria-label="Versione di saluta.php">
+      <span>Codice PHP:</span>
+      <button type="button" data-versione="senza" class="attiva">senza controlli</button>
+      <button type="button" data-versione="con">con controlli</button>
+    </div>
+  </div>
+
+  <!-- ===== Scena animata ===== -->
+  <section class="scena" aria-label="Animazione: campi vuoti e campi non inviati">
+
+    <!-- Il browser -->
+    <div class="attore" data-attore="browser">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Browser <small>(client)</small>
+      </div>
+      <div class="finestra">
+        <div class="finestra-barra">
+          <span class="finestra-punti"><i></i><i></i><i></i></span>
+          <label class="indirizzo" data-evidenzia-se="url=dati|attesa">
+            <span class="indirizzo-fisso">www.scuola.it/</span>
+            <input id="percorso-file" type="text" value="form.html" maxlength="80"
+                   spellcheck="false" autocomplete="off"
+                   aria-label="Indirizzo della pagina (puoi scriverci anche i dati)">
+          </label>
+        </div>
+        <div class="finestra-contenuto">
+          <p class="url-completo" data-se="url=dati browser=attesa|saluto|form"><span data-testo="url-completo"></span></p>
+
+          <!-- Il form -->
+          <form class="form-finto etichette-larghe" id="form-demo" data-se="browser=form" autocomplete="off">
+            <div class="riga-campo">
+              <label for="campo-nome">Nome</label>
+              <input id="campo-nome" type="text" value="" maxlength="30">
+              <code class="nome-campo pz-nome">name="nome"</code>
+            </div>
+            <div class="riga-campo riga-radio">
+              <span class="etichetta-radio">Indirizzo</span>
+              <span class="gruppo-radio">
+                <label><input type="radio" name="indirizzo-demo" value="sia"> SIA</label>
+                <label><input type="radio" name="indirizzo-demo" value="afm"> AFM</label>
+              </span>
+              <code class="nome-campo pz-classe">name="indirizzo"</code>
+            </div>
+            <div class="riga-invio">
+              <button type="submit" class="invia-finto">Invia</button>
+              <button type="button" class="svuota-radio" id="svuota-radio">togli la scelta</button>
+            </div>
+          </form>
+
+          <!-- Il browser costruisce l'indirizzo -->
+          <div class="sorgente-form compare" data-se="browser=codice">
+<pre class="codice-form">&lt;form action="saluta.php" method="get"&gt;
+  &lt;input type="text" <span class="hl hl-nome evidenziato">name="nome"</span>&gt;
+  &lt;input type="radio"
+      <span class="hl hl-classe evidenziato">name="indirizzo"</span> value="sia"&gt;
+  &lt;input type="radio"
+      <span class="hl hl-classe evidenziato">name="indirizzo"</span> value="afm"&gt;</pre>
+            <p class="url-costruita"><span class="pz-action">saluta.php?</span><span class="pz-nome" data-testo="u-nome"></span><span class="pz-classe" data-se="inviatoInd=si" data-testo="u-ind"></span> <span class="pezzo-mancante" data-se="inviatoInd=no">✗ indirizzo non inviato</span></p>
+          </div>
+
+          <p class="stato-attesa" data-se="browser=attesa">In attesa della risposta…</p>
+
+          <div class="resa compare" data-se="browser=saluto">
+            <p class="avviso-php" data-se="avviso=si" data-testo="avviso-breve"></p>
+            <h3 data-testo="riga1"></h3>
+            <p data-testo="riga2"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- La rete -->
+    <div class="rete">
+      <div class="corsia" data-corsia="richiesta" data-tipo="richiesta" data-verso="avanti">
+        <span class="corsia-etichetta">richiesta <span class="freccia-testo">→</span></span>
+      </div>
+      <span class="rete-nome">Internet</span>
+      <div class="corsia" data-corsia="risposta" data-tipo="risposta" data-verso="indietro">
+        <span class="corsia-etichetta"><span class="freccia-testo">←</span> risposta</span>
+      </div>
+    </div>
+
+    <!-- Il web server con l'interprete PHP -->
+    <div class="attore" data-attore="server">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Web server <small>(Apache + PHP)</small>
+      </div>
+      <div class="macchina">
+        <div class="macchina-barra">htdocs/saluta.php <span class="versione-file" data-testo="versione-file"></span></div>
+
+        <div class="interprete" data-evidenzia-se="php=get|esegue|prodotto">
+          <div class="interprete-barra">
+            Interprete PHP
+            <button class="info" data-popup="pop-isset" aria-label="Cos'è isset?">i</button>
+          </div>
+          <p class="interprete-nota" data-se="php=attesa">In attesa della richiesta</p>
+
+          <div data-se="php=get">
+            <pre class="output-php array-get" data-testo="array-get"></pre>
+            <p class="interprete-nota">I dati arrivati in <code>$_GET</code></p>
+          </div>
+
+          <!-- Versione SENZA controlli -->
+          <ol class="codice-php stretto" data-se="php=esegue versione=senza">
+            <li data-evidenzia-se="vuotoNome=si"><span>$nome = $_GET["nome"];</span><em data-testo="v-nome"></em></li>
+            <li data-evidenzia-se="inviatoInd=no"><span>$ind = $_GET["indirizzo"];</span><em data-testo="v-ind"></em></li>
+            <li><span>echo "&lt;p&gt;Ciao $nome!&lt;/p&gt;";</span><em>stampa</em></li>
+            <li><span>echo "&lt;p&gt;Indirizzo $ind&lt;/p&gt;";</span><em>stampa</em></li>
+          </ol>
+
+          <!-- Versione CON controlli: il ramo non eseguito si spegne -->
+          <ol class="codice-php stretto con-rami" data-se="php=esegue versione=con">
+            <li class="condizione"><span>if (isset($_GET["indirizzo"]))</span><em data-testo="v-isset"></em></li>
+            <li class="ramo" data-spento-se="inviatoInd=no"><span>&nbsp;&nbsp;$ind = $_GET["indirizzo"];</span></li>
+            <li class="ramo" data-spento-se="inviatoInd=si"><span>else $ind = "non scelto";</span></li>
+            <li><span>$nome = $_GET["nome"];</span><em data-testo="v-nome"></em></li>
+            <li class="condizione"><span>if ($nome == "")</span><em data-testo="v-vuoto"></em></li>
+            <li class="ramo" data-spento-se="vuotoNome=no"><span>&nbsp;&nbsp;echo "&lt;p&gt;Nome mancante!&lt;/p&gt;";</span></li>
+            <li class="ramo" data-spento-se="vuotoNome=si"><span>else echo "&lt;p&gt;Ciao $nome!&lt;/p&gt;";</span></li>
+            <li><span>echo "&lt;p&gt;Indirizzo $ind&lt;/p&gt;";</span></li>
+          </ol>
+
+          <div data-se="php=prodotto">
+            <pre class="output-php" data-testo="output"></pre>
+            <p class="interprete-nota">L'output prende il posto del codice PHP</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pacchetto" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== Comandi ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Da ricordare ===== -->
+  <aside class="da-ricordare" data-se="finale=si">
+    <h2>Da ricordare <span class="caso" data-caso></span></h2>
+    <div class="tabella-scorrevole">
+      <table class="tabella-ricorda">
+        <thead><tr><th>Caso</th><th>Cosa arriva a PHP</th><th>Come si controlla</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Campo lasciato vuoto</strong><br><small>testo, numero, data, password…</small></td><td>la chiave <strong>c'è</strong>, il valore è <code>""</code></td><td><code>if ($nome == "")</code></td></tr>
+          <tr><td><strong>Campo non inviato</strong><br><small>radio o checkbox non scelti, dato tolto dall'URL</small></td><td>la chiave <strong>non c'è</strong></td><td><code>if (isset($_GET["indirizzo"]))</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Il tranello:</strong> per un campo di testo vuoto <code>isset</code> è <strong>vero</strong>: la chiave esiste, anche se il valore è vuoto. Per sapere se è stato scritto qualcosa serve <code>== ""</code>. <button class="info" data-popup="pop-empty" aria-label="E la funzione empty?">i</button></p>
+  </aside>
+
+  <!-- Riapre il menu con le scelte (compare dopo la prima chiusura) -->
+  <button class="bottone altri-casi" id="btn-altri-casi" type="button" hidden>Prova con casi diversi…</button>
+</main>
+
+<footer class="piede">
+  <nav class="testata-interno" aria-label="Teoria e ritorno al percorso">
+    <a class="piede-teoria" data-teoria="form-php">
+      <small>Teoria</small>
+      <span class="titolo-teoria"></span>
+    </a>
+    <a class="piede-prossima" id="prossima" data-torna="3-get.html">
+      <small>Torna alla tappa</small>
+      <span class="titolo-tappa"></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</footer>
+
+<!-- ===== Menu di fine simulazione ===== -->
+<div class="fine" id="fine" role="dialog" aria-modal="true" aria-labelledby="fine-titolo" hidden>
+  <div class="fine-scheda">
+    <div class="fine-testa">
+      <h2 id="fine-titolo">
+        <span data-solo-fine>✓ Simulazione finita</span>
+        <span data-solo-riapertura hidden>Prova con casi diversi</span>
+      </h2>
+      <button class="bottone primario" type="button" data-chiudi-fine>← Torna alla scena</button>
+    </div>
+
+    <p class="fine-esito" data-solo-fine>Il browser ha ricevuto <strong data-testo="esito-codice"></strong> <span data-testo="esito-dettaglio"></span></p>
+    <div class="fine-ricorda" data-solo-fine></div>
+
+    <p class="fine-oppure"><span data-solo-fine>Oppure prova con un caso diverso: scegli una scheda, poi compila tu il form o scrivi tu l'indirizzo.</span><span data-solo-riapertura hidden>Scegli una scheda, poi compila tu il form o scrivi tu l'indirizzo:</span></p>
+    <div class="prove">
+      <button class="prova-scheda" type="button" data-cambia-versione="con" data-se="versione=senza">
+        <strong>Stessi dati, con controlli</strong>
+        <small>saluta.php controlla i dati con isset e == ""</small>
+      </button>
+      <button class="prova-scheda" type="button" data-cambia-versione="senza" data-se="versione=con">
+        <strong>Stessi dati, senza controlli</strong>
+        <small>torna al saluta.php che non controlla niente</small>
+      </button>
+      <button class="prova-scheda" type="button" data-chiedi-form="Luca|sia">
+        <strong>Tutto compilato</strong>
+        <small>nome scritto e indirizzo scelto</small>
+      </button>
+      <button class="prova-scheda" type="button" data-chiedi-form="|sia">
+        <strong>Nome vuoto</strong>
+        <small>il campo di testo lasciato vuoto</small>
+      </button>
+      <button class="prova-scheda" type="button" data-chiedi-form="Luca|">
+        <strong>Nessun indirizzo</strong>
+        <small>il radio non scelto</small>
+      </button>
+      <button class="prova-scheda" type="button" data-chiedi-form="|">
+        <strong>Entrambi mancanti</strong>
+        <small>nome vuoto e nessun indirizzo</small>
+      </button>
+      <button class="prova-scheda" type="button" data-chiedi-url="saluta.php?nome=Zorro">
+        <strong>Scrivi tu l'indirizzo</strong>
+        <small>i dati nella barra, senza passare dal form</small>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== POPUP ===== -->
+<dialog class="popup" id="pop-isset">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>La funzione isset</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>isset($_GET["indirizzo"])</code> risponde a una sola domanda: <strong>la chiave <code>"indirizzo"</code> esiste in <code>$_GET</code>?</strong></p>
+    <ul>
+      <li><code>true</code> → il dato è arrivato (anche se fosse una stringa vuota);</li>
+      <li><code>false</code> → il dato non è arrivato: leggerlo darebbe un Warning.</li>
+    </ul>
+    <p>Per questo si usa prima di leggere radio, checkbox e qualunque dato che potrebbe mancare.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-empty">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>E la funzione empty?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Esiste anche <code>empty($_GET["nome"])</code>: è vera se la chiave <strong>non esiste</strong> oppure se il valore è <strong>vuoto</strong>. Fa i due controlli in uno.</p>
+    <p>Attenzione però: per <code>empty</code> anche <code>"0"</code> è vuoto. Se qualcuno scrive 0 come età, <code>empty</code> lo considera un campo non compilato.</p>
+  </div>
+</dialog>
+
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/scena.js"></script>
+<script>
+  const campoNome = document.getElementById("campo-nome");
+  const radio = Array.from(document.querySelectorAll('input[name="indirizzo-demo"]'));
+  const barra = document.getElementById("percorso-file");
+  let versione = "senza";
+  let origine = "form";
+  let ultimiDati = [["nome", ""]];   // ultimi dati usati (per rifare la scena cambiando versione)
+  let indirizzoConDati = "";
+
+  /* Richieste del menu di fine simulazione: allo studente si chiede di compilare
+     il form (o di scrivere l'indirizzo). Finché non tocca il form valgono i dati
+     richiesti: se preme ▶ senza fare niente, il form si compila da solo. */
+  let istruzione = null;          // didascalia del primo passo
+  let richiesta = null;           // { nome, ind } richiesti nel form
+  let toccato = false;            // lo studente ha cambiato il form dopo la richiesta
+  let attesaUrl = null;           // indirizzo che lo studente deve scrivere nella barra
+  const SUGGERIMENTO_BARRA = barra.placeholder;
+  const etichettaRadio = v => radio.find(r => r.value === v).parentElement;
+
+  function testoSicuro(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function annullaRichieste() {
+    istruzione = null;
+    richiesta = null;
+    toccato = false;
+    attesaUrl = null;
+    campoNome.placeholder = "";
+    campoNome.classList.remove("con-suggerimento");
+    radio.forEach(r => r.parentElement.classList.remove("con-suggerimento"));
+    barra.placeholder = SUGGERIMENTO_BARRA;
+    barra.parentElement.classList.remove("con-suggerimento");
+  }
+  // i dati richiesti, finché lo studente non tocca il form
+  function datiCorrenti() {
+    if (!richiesta || toccato) return datiDalForm();
+    const dati = [["nome", richiesta.nome]];
+    if (richiesta.ind) dati.push(["indirizzo", richiesta.ind]);
+    return dati;
+  }
+
+  function datiDalForm() {
+    const scelto = radio.find(r => r.checked);
+    const dati = [["nome", campoNome.value]];
+    if (scelto) dati.push(["indirizzo", scelto.value]);   // il radio non scelto non viene inviato
+    return dati;
+  }
+
+  /* =====================================================
+     COSTRUZIONE DEI PASSI
+     ===================================================== */
+  function creaScenario(origineDati, dati) {
+    const valore = k => { const d = dati.find(c => c[0] === k); return d ? d[1] : null; };
+    const nome = valore("nome"), ind = valore("indirizzo");
+    const query = new URLSearchParams(dati).toString();
+    indirizzoConDati = "saluta.php" + (query ? "?" + query : "");
+
+    const nomeManca = nome === null, nomeVuoto = nome === "", indManca = ind === null;
+    const conControlli = versione === "con";
+
+    // --- che cosa succede in PHP ---
+    const avvisi = [];
+    let r1, r2;
+    if (conControlli) {
+      const indTesto = indManca ? "non scelto" : ind;
+      if (nomeManca) avvisi.push('Warning: Undefined array key "nome"');
+      r1 = (nome ?? "") === "" ? "Nome mancante!" : "Ciao " + nome + "!";
+      r2 = "Indirizzo " + indTesto;
+    } else {
+      if (nomeManca) avvisi.push('Warning: Undefined array key "nome"');
+      if (indManca) avvisi.push('Warning: Undefined array key "indirizzo"');
+      r1 = "Ciao " + (nome ?? "") + "!";
+      r2 = "Indirizzo " + (ind ?? "");
+    }
+    const output = avvisi.map(a => "<b>Warning</b>" + a.slice(7)).join("<br>\n") + (avvisi.length ? "<br>\n" : "") +
+                   "<p>" + r1 + "</p>\n<p>" + r2 + "</p>";
+
+    // --- didascalie che dipendono dal caso ---
+    const cosaParte = [];
+    if (!nomeManca) cosaParte.push(nomeVuoto ? "il nome vuoto parte comunque (<code>nome=</code>)" : "parte <code>nome=" + (nome.length > 12 ? "…" : "") + "</code>");
+    cosaParte.push(indManca ? "il radio non scelto <strong>non parte affatto</strong>" : "parte anche <code>indirizzo=" + ind + "</code>");
+
+    let inGet;
+    if (nomeManca && indManca) inGet = "In <code>$_GET</code> non c'è nessuna delle due chiavi.";
+    else if (indManca) inGet = "In <code>$_GET</code> la chiave <code>nome</code> c'è" + (nomeVuoto ? " (vale <code>\"\"</code>)" : "") + ", la chiave <code>indirizzo</code> <strong>non esiste</strong>.";
+    else if (nomeVuoto) inGet = "In <code>$_GET</code> ci sono tutte e due le chiavi, ma <code>nome</code> vale <code>\"\"</code>.";
+    else inGet = "In <code>$_GET</code> ci sono tutte e due le chiavi, con i loro valori.";
+
+    let esegue;
+    if (!conControlli) {
+      if (indManca || nomeManca) esegue = "Senza controlli PHP prova a leggere una chiave che <strong>non esiste</strong>: <strong>Warning!</strong>" + (nomeVuoto ? " E con il nome vuoto stampa «Ciao !»." : "");
+      else if (nomeVuoto) esegue = "Senza controlli il nome vuoto passa: PHP stampa «Ciao !», senza accorgersi di niente.";
+      else esegue = "Tutto è arrivato: anche senza controlli il codice funziona.";
+    } else {
+      esegue = "<code>isset</code> è <strong>" + (indManca ? "false" : "true") + "</strong>" + (indManca ? " → ramo <code>else</code>" : "") +
+               "; <code>$nome == \"\"</code> è <strong>" + ((nome ?? "") === "" ? "vero" : "falso") + "</strong>. Il ramo non eseguito si spegne." +
+               (nomeManca ? " Ma <code>nome</code> non è controllato con <code>isset</code>: <strong>Warning</strong>!" : "");
+    }
+
+    const passi = [];
+    if (origineDati === "form") {
+      passi.push({ didascalia: istruzione || "Compila il form come vuoi: puoi lasciare vuoto il nome o non scegliere l'indirizzo. Poi premi <strong>Invia</strong> o <strong>▶</strong>.",
+        attivo: "browser" });
+      passi.push({ didascalia: "Nell'indirizzo: " + cosaParte.join("; ") + ".",
+        attivo: "browser", stato: { browser: "codice", url: "dati" } });
+    } else {
+      passi.push({ didascalia: istruzione || "Hai scritto i dati <strong>a mano</strong> nella barra: c'è solo quello che hai scritto.",
+        attivo: "browser" });
+    }
+    passi.push({ didascalia: "La richiesta viaggia fino al server.", attivo: "rete",
+      stato: { browser: "attesa", url: "dati" },
+      pacchetto: { corsia: "richiesta", da: "browser", a: "server", etichetta: "GET /" + indirizzoConDati } });
+    passi.push({ didascalia: inGet, attivo: "server", stato: { php: "get" } });
+    passi.push({ didascalia: esegue, attivo: "server", stato: { php: "esegue" } });
+    passi.push({ didascalia: "Al posto del codice resta solo l'<strong>output</strong>" + (avvisi.length ? ", Warning compreso." : "."),
+      attivo: "server", stato: { php: "prodotto" } });
+    passi.push({ didascalia: "La risposta torna al browser.", attivo: "rete",
+      pacchetto: { corsia: "risposta", da: "server", a: "browser", etichetta: "200 OK" } });
+    passi.push({ didascalia: avvisi.length ? "Il browser mostra la pagina, con il Warning in cima: il visitatore lo vede!"
+                                           : (conControlli ? "Il browser mostra una risposta pulita, anche con i dati mancanti." : "Il browser mostra la risposta."),
+      attivo: "browser", stato: { browser: "saluto", finale: "si" } });
+
+    const mostra = v => v === null ? "⚠ non esiste" : '"' + v + '"';
+    const quantiAvvisi = avvisi.length === 1 ? "un Warning" : avvisi.length + " Warning";
+    const nomeVersione = conControlli ? "con controlli" : "senza controlli";
+    return {
+      chiave: versione + "|" + origineDati + ":" + indirizzoConDati,   // identifica il caso (menu di fine)
+      caso: (origineDati === "form"
+              ? (nome || "(nome vuoto)") + ", " + (indManca ? "nessun indirizzo" : ind.toUpperCase())
+              : indirizzoConDati) + " · " + nomeVersione,
+      statoIniziale: {
+        browser: "form", url: origineDati === "form" ? "form" : (attesaUrl !== null ? "attesa" : "dati"),
+        php: "attesa", finale: "no",
+        versione: versione, avviso: avvisi.length ? "si" : "no",
+        inviatoInd: indManca ? "no" : "si", vuotoNome: (nome ?? "") === "" ? "si" : "no"
+      },
+      testi: {
+        "url-completo": "www.scuola.it/" + indirizzoConDati,
+        "u-nome": nomeManca ? "" : new URLSearchParams([["nome", nome]]).toString(),
+        "u-ind": indManca ? "" : "&" + new URLSearchParams([["indirizzo", ind]]).toString(),
+        "array-get": dati.length ? dati.map(c => '$_GET["' + c[0] + '"]  →  "' + c[1] + '"').join("\n") + (indManca ? '\n$_GET["indirizzo"]  →  ⚠ non esiste' : "") + (nomeManca ? '\n$_GET["nome"]  →  ⚠ non esiste' : "")
+                                 : "$_GET è vuoto",
+        "v-nome": mostra(nome),
+        "v-ind": mostra(ind),
+        "v-isset": indManca ? "→ false" : "→ true",
+        "v-vuoto": (nome ?? "") === "" ? "→ vero" : "→ falso",
+        output: output,
+        riga1: r1,
+        riga2: r2,
+        "avviso-breve": avvisi.join(" · "),
+        "versione-file": conControlli ? "(con controlli)" : "(senza controlli)",
+        "esito-codice": "200 OK",
+        "esito-dettaglio": (avvisi.length ? "· la pagina, con " + quantiAvvisi + " in cima"
+                                          : "· «" + r1 + "» «" + r2 + "»") + " (codice " + nomeVersione + ")"
+      },
+      passi: passi
+    };
+  }
+
+  /* =====================================================
+     AVVIO E INTERAZIONI
+     ===================================================== */
+  function mostra(parti) {
+    Scena.mostra("richiesta", creaScenario(origine, ultimiDati), parti);
+  }
+  function mostraForm(parti) {
+    origine = "form";
+    ultimiDati = datiCorrenti();
+    mostra(parti);
+  }
+
+  Scena.avvia({
+    scenari: { richiesta: creaScenario("form", datiDalForm()) },
+    alPasso: function (n, stato) {
+      if (n >= 1) {
+        // partiti i dati: se lo studente non ha compilato il form, si compila da solo
+        if (richiesta && !toccato) {
+          campoNome.value = richiesta.nome;
+          radio.forEach(r => { r.checked = (r.value === richiesta.ind); });
+        }
+        if (istruzione || richiesta || attesaUrl !== null) annullaRichieste();
+      }
+      if (attesaUrl !== null) return;                  // la barra aspetta che lo studente scriva
+      if (document.activeElement === barra) return;
+      barra.value = (stato.url === "dati" || stato.url === "attesa") ? indirizzoConDati : "form.html";
+    }
+  });
+
+  // Cambiando versione la scena resta allo stesso passo: si confronta subito
+  document.querySelectorAll("[data-versione]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      versione = b.dataset.versione;
+      document.querySelectorAll("[data-versione]").forEach(x => x.classList.toggle("attiva", x === b));
+      const passo = Scena.passo();
+      mostra(false);
+      Scena.vai(passo);
+    });
+  });
+
+  // lo studente cambia il form: valgono i dati che ha scritto
+  function formToccato() {
+    if (attesaUrl !== null) annullaRichieste();       // ha scelto il form invece della barra
+    if (richiesta) toccato = true;
+    mostraForm(false);
+  }
+  campoNome.addEventListener("input", formToccato);
+  radio.forEach(r => r.addEventListener("change", formToccato));
+  document.getElementById("svuota-radio").addEventListener("click", function () {
+    radio.forEach(r => r.checked = false);
+    formToccato();
+  });
+  document.getElementById("form-demo").addEventListener("submit", function (e) {
+    e.preventDefault();
+    mostraForm(true);
+    document.activeElement.blur();
+  });
+
+  // Indirizzo scritto a mano
+  barra.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const scritto = (barra.value === "" && attesaUrl !== null) ? attesaUrl : barra.value;
+    annullaRichieste();
+    barra.blur();
+    const pulito = scritto.trim().replace(/^(https?:\/\/)?www\.scuola\.it/i, "").replace(/^\/+/, "");
+    const [file, q] = pulito.split(/\?(.*)/s);
+    if (file !== "saluta.php") { mostraForm(false); return; }
+    origine = "url";
+    ultimiDati = Array.from(new URLSearchParams(q || ""));
+    mostra(true);
+  });
+
+  /* ---------- Schede del menu di fine simulazione ---------- */
+  function versoLaScena(campo) {
+    document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (campo) campo.focus({ preventScroll: true });
+  }
+  const valoreCodice = v => "<code>" + testoSicuro(v) + "</code>";
+
+  // Si chiede di compilare il form: si svuota, i valori richiesti sono suggeriti
+  document.querySelectorAll("[data-chiedi-form]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const [n, i] = b.dataset.chiediForm.split("|");
+      annullaRichieste();
+      richiesta = { nome: n, ind: i };
+      istruzione = "Nel form " +
+        (n ? "scrivi " + valoreCodice(n) + " nel nome" : "lascia <strong>vuoto</strong> il nome") + " e " +
+        (i ? "scegli <strong>" + i.toUpperCase() + "</strong> come indirizzo" : "<strong>non scegliere</strong> l'indirizzo") +
+        ", poi premi <strong>Invia</strong>.";
+      campoNome.value = "";
+      radio.forEach(r => { r.checked = false; });
+      campoNome.placeholder = n || "(vuoto)";
+      campoNome.classList.add("con-suggerimento");
+      if (i) etichettaRadio(i).classList.add("con-suggerimento");
+      mostraForm(false);
+      versoLaScena(campoNome);
+    });
+  });
+
+  // Si chiede di scrivere l'indirizzo nella barra: la barra si svuota
+  document.querySelectorAll("[data-chiedi-url]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const indirizzo = b.dataset.chiediUrl;
+      annullaRichieste();
+      istruzione = "Questa volta niente form: nella barra degli indirizzi scrivi " + valoreCodice(indirizzo) +
+                   " e premi <strong>Invio</strong>.";
+      attesaUrl = indirizzo;
+      barra.value = "";
+      barra.placeholder = indirizzo;
+      barra.parentElement.classList.add("con-suggerimento");
+      campoNome.value = "";
+      radio.forEach(r => { r.checked = false; });
+      const [, q] = indirizzo.split(/\?(.*)/s);
+      origine = "url";
+      ultimiDati = Array.from(new URLSearchParams(q || ""));
+      mostra(false);
+      versoLaScena(barra);
+    });
+  });
+
+  // Stessi dati, con l'altra versione di saluta.php
+  document.querySelectorAll("[data-cambia-versione]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      annullaRichieste();
+      versione = b.dataset.cambiaVersione;
+      document.querySelectorAll("[data-versione]").forEach(x => x.classList.toggle("attiva", x.dataset.versione === versione));
+      istruzione = "Ora <code>saluta.php</code> è la versione <strong>" + (versione === "con" ? "con" : "senza") +
+                   " controlli</strong>. Premi <strong>▶ Riproduci</strong> per inviare gli stessi dati.";
+      mostra(false);
+      versoLaScena();
+    });
+  });
+</script>
+</body>
+</html>

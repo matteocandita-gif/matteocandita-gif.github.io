@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body class="home">
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Tutti i siti</a><a class="marchio" href="index.html" data-nome-sito></a></div>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Apertura: il nome e una frase ===== -->
+  <section class="eroe-home">
+    <h1 data-nome-sito></h1>
+    <p>Query SQL eseguite <strong>una clausola alla volta</strong>: si vede quali righe restano, come si uniscono le tabelle e come si formano i gruppi.</p>
+  </section>
+
+  <!-- ===== Primo passo: l'argomento (costruito da config.js) ===== -->
+  <h2 class="home-passo" id="passo-capitoli"><span>1</span> Scegli un argomento</h2>
+  <div class="capitoli-scelta" id="capitoli" role="tablist" aria-label="Argomenti"></div>
+
+  <!-- ===== Secondo passo: l'esempio dell'argomento scelto (compare dopo la scelta) ===== -->
+  <section class="passo-esempi" id="passo-esempi" hidden>
+    <h2 class="home-passo"><span>2</span> Scegli un esempio</h2>
+    <div class="esempi-capitolo" id="esempi" role="tabpanel"></div>
+  </section>
+
+  <!-- ===== La prova libera ===== -->
+  <section class="home-prova">
+    <div><h2>Prova tu</h2><p>Scrivi una query qualsiasi su queste tabelle e guardala eseguire un passo alla volta.</p></div>
+    <a class="bottone" href="prova.html">Scrivi una query →</a>
+  </section>
+
+</main>
+
+<footer class="piede">
+  <div class="testata-interno">
+    <small>Le tabelle riprendono gli esempi del capitolo SQL del libro. Il sito funziona anche senza connessione.</small>
+  </div>
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script>
+  /* =====================================================
+     HOME: prima si sceglie l'argomento, poi l'esempio
+     L'argomento scelto finisce nell'indirizzo (index.html#due-tabelle): dal libro o da Moodle
+     si può aprire la Home già sull'argomento giusto, e le pagine degli esempi ci tornano.
+     ===================================================== */
+  const scelta = document.getElementById("capitoli");
+  const esempi = document.getElementById("esempi");
+  const passo2 = document.getElementById("passo-esempi");
+  const quanti = n => n + (n === 1 ? " esempio" : " esempi");
+
+  // i riquadri degli argomenti
+  ARGOMENTI.forEach(function (argomento) {
+    const pronti = argomento.esempi.filter(e => e.pronta).length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "capitolo-scelta";
+    b.id = "tab-" + argomento.id;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-controls", "esempi");
+    b.dataset.id = argomento.id;
+    b.innerHTML = '<span class="cs-num">' + argomento.libro + "</span>" +
+                  '<strong class="cs-titolo"></strong>' +
+                  '<span class="cs-descrizione"></span>' +
+                  '<span class="cs-quanti">' + quanti(pronti) + "</span>";
+    b.querySelector(".cs-titolo").textContent = argomento.breve || argomento.titolo;
+    b.querySelector(".cs-descrizione").textContent = argomento.descrizione || "";
+    b.addEventListener("click", () => mostra(argomento.id, true));
+    scelta.appendChild(b);
+  });
+
+  // frecce sinistra/destra tra gli argomenti (come le schede di un programma)
+  scelta.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const tutti = Array.from(scelta.children);
+    const k = tutti.indexOf(document.activeElement);
+    if (k < 0) return;
+    const prossimo = tutti[(k + (e.key === "ArrowRight" ? 1 : tutti.length - 1)) % tutti.length];
+    prossimo.focus();
+    mostra(prossimo.dataset.id, true);
+  });
+
+  // una scheda d'esempio: titolo, domanda, qualche riga di codice
+  function scheda(esempio) {
+    const s = document.createElement(esempio.pronta ? "a" : "div");
+    s.className = "scheda" + (esempio.pronta ? "" : " non-pronta");
+    if (esempio.pronta) s.href = esempio.file;
+    const titolo = document.createElement("h3");
+    titolo.textContent = esempio.titolo;
+    const domanda = document.createElement("p");
+    domanda.textContent = esempio.domanda;
+    const codice = document.createElement("pre");
+    codice.textContent = esempio.anteprima;
+    s.append(titolo, domanda, codice);
+    if (!esempio.pronta) {
+      const stato = document.createElement("span");
+      stato.className = "stato";
+      stato.textContent = "In costruzione";
+      s.appendChild(stato);
+    }
+    return s;
+  }
+
+  // gli esempi dell'argomento scelto, divisi nei loro gruppi (se ci sono)
+  function mostra(id, daClic) {
+    const argomento = ARGOMENTI.find(c => c.id === id);
+    if (!argomento) { nessuno(); return; }
+    scelta.querySelectorAll(".capitolo-scelta").forEach(function (b) {
+      const attivo = b.dataset.id === argomento.id;
+      b.setAttribute("aria-selected", attivo ? "true" : "false");
+      b.tabIndex = attivo ? 0 : -1;
+    });
+    esempi.setAttribute("aria-labelledby", "tab-" + argomento.id);
+    esempi.innerHTML = "";
+    const testa = document.createElement("p");
+    testa.className = "esempi-testa";
+    testa.innerHTML = "<span>" + argomento.libro + "</span> ";
+    testa.appendChild(document.createTextNode(argomento.titolo));
+    esempi.appendChild(testa);
+
+    const gruppi = [];
+    argomento.esempi.forEach(function (e) {
+      const nome = e.gruppo || "";
+      let g = gruppi.find(x => x.nome === nome);
+      if (!g) gruppi.push(g = { nome: nome, esempi: [] });
+      g.esempi.push(e);
+    });
+    gruppi.forEach(function (g) {
+      const blocco = document.createElement("div");
+      blocco.className = "esempi-gruppo";
+      if (g.nome) {
+        const h = document.createElement("h3");
+        h.className = "gruppo-titolo";
+        h.textContent = g.nome;
+        blocco.appendChild(h);
+      }
+      const schede = document.createElement("div");
+      schede.className = "schede";
+      g.esempi.forEach(e => schede.appendChild(scheda(e)));
+      blocco.appendChild(schede);
+      esempi.appendChild(blocco);
+    });
+    passo2.hidden = false;
+    passo2.classList.remove("compare"); void passo2.offsetWidth; passo2.classList.add("compare");
+    if (daClic) {
+      history.replaceState(null, "", "#" + argomento.id);
+      // se gli esempi restano in fondo allo schermo, la pagina scorre fino agli argomenti:
+      // si vedono insieme l'argomento scelto e gli esempi
+      const alto = passo2.getBoundingClientRect().top;
+      if (alto > window.innerHeight * 0.6) document.getElementById("passo-capitoli").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  // nessun argomento scelto: solo i riquadri degli argomenti
+  function nessuno() {
+    scelta.querySelectorAll(".capitolo-scelta").forEach(function (b, k) {
+      b.setAttribute("aria-selected", "false");
+      b.tabIndex = k === 0 ? 0 : -1;
+    });
+    passo2.hidden = true;
+  }
+
+  // all'apertura: l'argomento dell'indirizzo (#due-tabelle, es. tornando da un esempio); altrimenti nessuno
+  function dallIndirizzo() {
+    const m = location.hash.slice(1);
+    if (m) mostra(m, false);
+    else nessuno();
+  }
+  window.addEventListener("hashchange", dallIndirizzo);
+  dallIndirizzo();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>La chiave esterna</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Una <strong>chiave esterna</strong> è una colonna che contiene il valore della chiave primaria di un'altra tabella. Qui <code>studente_id</code> di <code>Progetti</code> dice a quale studente appartiene il progetto.</p>
+    <p>Nello schema relazionale si indica con l'asterisco: Progetti(<u>id</u>, titolo, studente_id*).</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'integrità referenziale</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Il vincolo dice: un valore scritto nella chiave esterna <strong>deve esistere</strong> nella chiave primaria a cui si riferisce. Il DBMS lo controlla:</p>
+    <ul>
+      <li>quando si <strong>inserisce</strong> o si modifica una riga con la chiave esterna;</li>
+      <li>quando si <strong>elimina</strong> una riga a cui altre sono collegate.</li>
+    </ul>
+    <p>Per l'eliminazione il comportamento predefinito è impedirla (<code>RESTRICT</code>); quando si crea la tabella si può scegliere anche <code>CASCADE</code> (si eliminano anche le righe collegate) o <code>SET NULL</code> (si perde il collegamento).</p>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "universita",
+    concetti: [{ popup: "pop-1", testo: `La chiave esterna` }, { popup: "pop-2", testo: `L'integrità referenziale` }],
+    teoria: ["integrita", "dml"], vedi: ["inner-join.html", "update-delete.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `INSERT INTO Progetti (titolo, studente_id)
+VALUES ('App per la scuola', «@s:5»);`,
+      ricorda: `
+        <p>Prima di inserire la riga il DBMS controlla che il valore della <strong>chiave esterna</strong> esista nella tabella collegata.</p>
+        <p>La colonna <code>id</code> non è nella query: è <code>AUTO_INCREMENT</code>, il valore lo sceglie MySQL.</p>`
+    },
+    {
+      id: "non-esiste",
+      nome: `Uno studente che non c'è`,
+      nota: `<code>studente_id</code> = 9`,
+      frase: `Lo studente numero 9 non c'è. MySQL accetterà la riga? Premi <strong>▶</strong>.`,
+      sql: `INSERT INTO Progetti (titolo, studente_id)
+VALUES ('App per la scuola', «@s:9»);`,
+      ricorda: `
+        <p>Lo studente 9 non esiste: l'inserimento viene <strong>rifiutato</strong> e la tabella non cambia. È il vincolo di <strong>integrità referenziale</strong>.</p>`
+    },
+    {
+      id: "null",
+      nome: `Nessuno studente`,
+      nota: `<code>studente_id</code> = <code>NULL</code>`,
+      frase: `Un progetto ancora da assegnare: al posto dello studente c'è <code>NULL</code>. Premi <strong>▶</strong>.`,
+      sql: `INSERT INTO Progetti (titolo, studente_id)
+VALUES ('Da assegnare', NULL);`,
+      ricorda: `
+        <p>Una chiave esterna facoltativa può essere <code>NULL</code>: il progetto esiste, ma <strong>non è collegato</strong> a nessuno studente.</p>`
+    },
+    {
+      id: "elimina",
+      nome: `Elimina uno studente`,
+      nota: `<code>DELETE</code> dello studente 4, che ha due progetti`,
+      frase: `Elena Neri ha due progetti. Che cosa succede se si elimina la sua riga? Premi <strong>▶</strong>.`,
+      sql: `DELETE FROM Studenti
+WHERE id = «@s:4»;`,
+      ricorda: `
+        <p>Non si può eliminare uno studente che ha dei progetti: resterebbero collegati a una riga che non esiste più.</p>
+        <p>Prima si eliminano o si riassegnano i progetti, poi si elimina lo studente.</p>`
+    },
+    {
+      id: "cascade",
+      nome: `Elimina, con CASCADE`,
+      nota: `la stessa <code>DELETE</code>, ma la chiave esterna è <code>ON DELETE CASCADE</code>`,
+      frase: `La query è la stessa, ma <code>Progetti</code> è stata creata con <code>ON DELETE CASCADE</code> (guarda sotto la query). Che fine fanno i due progetti? Premi <strong>▶</strong>.`,
+      vincoli: { "Progetti.studente_id": { suElimina: "CASCADE" } },
+      sql: `DELETE FROM Studenti
+WHERE id = «@s:4»;`,
+      ricorda: `
+        <p>Con <code>ON DELETE CASCADE</code> le righe collegate si eliminano <strong>insieme</strong> alla riga a cui si riferiscono. È comodo, ma si perdono dati anche in altre tabelle.</p>
+        <p>La scelta si fa quando si <strong>crea la tabella</strong>: nella <code>DELETE</code> non si vede.</p>`
+    },
+    {
+      id: "set-null",
+      nome: `Elimina, con SET NULL`,
+      nota: `la chiave esterna è <code>ON DELETE SET NULL</code>`,
+      frase: `Ora <code>Progetti</code> è stata creata con <code>ON DELETE SET NULL</code>. I progetti resteranno? Premi <strong>▶</strong>.`,
+      vincoli: { "Progetti.studente_id": { suElimina: "SET NULL" } },
+      sql: `DELETE FROM Studenti
+WHERE id = «@s:4»;`,
+      ricorda: `
+        <p>Con <code>ON DELETE SET NULL</code> i progetti restano, ma <strong>non sono più collegati</strong> a nessuno. Si può scegliere solo se la chiave esterna può essere <code>NULL</code>.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>

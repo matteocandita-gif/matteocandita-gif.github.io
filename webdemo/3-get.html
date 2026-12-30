@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3 · Dal form a PHP: GET — Il web dietro le quinte</title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<header class="testata">
+  <div class="testata-interno">
+    <div class="marchi"><a class="tutti-siti" href="../index.html" title="Tutti i siti" aria-label="Tutti i siti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><a class="marchio" href="index.html">Il web dietro le quinte</a></div>
+    <nav class="percorso" id="percorso" aria-label="Tappe del percorso"></nav>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===== Titolo ===== -->
+  <p class="occhiello">
+    <button class="etichetta" data-popup="pop-livelli">Architettura a 2 livelli <span class="info" aria-hidden="true">i</span></button>
+  </p>
+  <h1>Dal form a PHP: GET</h1>
+  <p class="domanda">Come arrivano a PHP i dati scritti in un form?</p>
+
+  <!-- ===== Scena animata ===== -->
+  <section class="scena" aria-label="Animazione: invio di un form con GET">
+
+    <!-- Il browser -->
+    <div class="attore" data-attore="browser">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Browser <small>(client)</small>
+        <button class="info" data-popup="pop-browser" aria-label="Cos'è il browser?">i</button>
+      </div>
+      <div class="finestra">
+        <div class="finestra-barra">
+          <span class="finestra-punti"><i></i><i></i><i></i></span>
+          <label class="indirizzo" data-evidenzia-se="url=dati|attesa">
+            <span class="indirizzo-fisso">www.scuola.it/</span>
+            <input id="percorso-file" type="text" value="form.html" maxlength="80"
+                   spellcheck="false" autocomplete="off"
+                   aria-label="Indirizzo della pagina (puoi scriverci anche i dati)">
+          </label>
+          <button class="info" data-popup="pop-url" aria-label="Com'è fatto un indirizzo con i dati?">i</button>
+        </div>
+        <div class="finestra-contenuto">
+          <!-- L'indirizzo completo, ben leggibile quando contiene i dati -->
+          <p class="url-completo" data-se="url=dati browser=attesa|saluto|errore404|form"><span data-testo="url-completo"></span></p>
+
+          <!-- La pagina form.html, già arrivata al browser -->
+          <form class="form-finto" id="form-demo" data-se="browser=form" autocomplete="off">
+            <div class="riga-campo">
+              <label for="campo-nome">Nome</label>
+              <input id="campo-nome" type="text" value="" maxlength="30" data-campo="nome">
+              <code class="nome-campo pz-nome">name="nome"</code>
+            </div>
+            <div class="riga-campo">
+              <label for="campo-classe">Classe</label>
+              <input id="campo-classe" type="text" value="" maxlength="30" data-campo="classe">
+              <code class="nome-campo pz-classe">name="classe"</code>
+            </div>
+            <div class="riga-invio">
+              <button type="submit" class="invia-finto">Invia</button>
+              <a class="link-scheda" data-pagina="scheda-form.html">Come si scrive un form?</a>
+            </div>
+          </form>
+
+          <!-- Il browser guarda il codice del form e costruisce l'indirizzo -->
+          <div class="sorgente-form compare" data-se="browser=codice">
+            <p class="sorgente-titolo">Il codice di <code>form.html</code></p>
+<pre class="codice-form">&lt;form <span class="hl hl-action" data-evidenzia-se="codice=metodo|campi">action="saluta.php"</span>
+      <span class="hl hl-action" data-evidenzia-se="codice=metodo|campi">method="get"</span>&gt;
+  &lt;input type="text" <span class="hl hl-nome" data-evidenzia-se="codice=campi">name="nome"</span>&gt;
+  &lt;input type="text" <span class="hl hl-classe" data-evidenzia-se="codice=campi">name="classe"</span>&gt;
+  &lt;input type="submit" value="Invia"&gt;
+&lt;/form&gt;</pre>
+            <p class="url-costruita"><span class="pz-action">saluta.php?</span><span class="pz-nome" data-se="codice=campi" data-testo="u-nome"></span><span class="pz-classe" data-se="codice=campi" data-testo="u-classe"></span></p>
+          </div>
+
+          <p class="stato-vuoto" data-se="browser=vuota">Pagina ancora vuota</p>
+          <p class="stato-attesa" data-se="browser=attesa">In attesa della risposta…</p>
+
+          <div class="resa compare" data-se="browser=saluto">
+            <p class="avviso-php" data-se="avviso=si" data-testo="avviso-breve"></p>
+            <h3 data-testo="saluto1"></h3>
+            <p data-testo="saluto2"></p>
+          </div>
+          <div class="resa resa-errore compare" data-se="browser=errore404">
+            <h3>404 – Pagina non trovata</h3>
+            <p>Il file richiesto non esiste su questo server.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- La rete -->
+    <div class="rete">
+      <div class="corsia" data-corsia="richiesta" data-tipo="richiesta" data-verso="avanti">
+        <span class="corsia-etichetta">richiesta <span class="freccia-testo">→</span></span>
+      </div>
+      <span class="rete-nome">Internet</span>
+      <div class="corsia" data-corsia="risposta" data-tipo="risposta" data-verso="indietro">
+        <span class="corsia-etichetta"><span class="freccia-testo">←</span> risposta</span>
+      </div>
+    </div>
+
+    <!-- Il web server con l'interprete PHP -->
+    <div class="attore" data-attore="server">
+      <div class="attore-titolo">
+        <span class="pallino"></span> Web server <small>(Apache + PHP)</small>
+        <button class="info" data-popup="pop-server" aria-label="Cos'è il web server?">i</button>
+      </div>
+      <div class="macchina">
+        <div class="macchina-barra">cartella del sito: htdocs/</div>
+        <ul class="cartella compatta">
+          <li data-evidenzia-se="file=form.html"><button class="file-link" data-file="form.html">form.html</button></li>
+          <li data-evidenzia-se="file=saluta.php"><button class="file-link" data-file="saluta.php">saluta.php</button></li>
+          <li class="esito-ricerca errore" data-se="file=mancante" data-testo="cercato"></li>
+        </ul>
+
+        <div class="interprete" data-evidenzia-se="php=get|esegue|prodotto">
+          <div class="interprete-barra">
+            Interprete PHP
+            <button class="info" data-popup="pop-php" aria-label="Cos'è l'interprete PHP?">i</button>
+          </div>
+          <p class="interprete-nota" data-se="php=attesa">In attesa di un file <code>.php</code></p>
+
+          <!-- I dati dell'indirizzo diventano l'array $_GET -->
+          <div data-se="php=get">
+            <pre class="output-php array-get" data-testo="array-get"></pre>
+            <p class="interprete-nota">I dati dell'indirizzo, pronti in <code>$_GET</code> <button class="info" data-popup="pop-get" aria-label="Cos'è $_GET?">i</button></p>
+          </div>
+
+          <!-- Il codice di saluta.php, con i valori -->
+          <ol class="codice-php" data-se="php=esegue">
+            <li data-evidenzia-se="mancaNome=si"><span>$nome = $_GET["nome"];</span><em data-testo="v-nome"></em></li>
+            <li data-evidenzia-se="mancaClasse=si"><span>$classe = $_GET["classe"];</span><em data-testo="v-classe"></em></li>
+            <li><span>echo "&lt;p&gt;Ciao $nome!&lt;/p&gt;";</span><em>stampa</em></li>
+            <li><span>echo "&lt;p&gt;Classe $classe&lt;/p&gt;";</span><em>stampa</em></li>
+          </ol>
+
+          <div data-se="php=prodotto">
+            <pre class="output-php" data-testo="output"></pre>
+            <p class="interprete-nota">L'output prende il posto del codice PHP</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pacchetto" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== Comandi: riproduzione automatica + passi manuali ===== -->
+  <div class="comandi">
+    <div class="didascalia-box">
+      <p class="contatore"><span id="contatore"></span> · <span class="modo" id="modo"></span></p>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+    </div>
+    <div class="pulsanti">
+      <div class="trasporto">
+        <button class="bottone icona" id="btn-indietro" type="button" aria-label="Passo precedente" title="Passo precedente (←)">‹</button>
+        <button class="bottone primario" id="btn-play" type="button">▶ Riproduci</button>
+        <button class="bottone icona" id="btn-avanti" type="button" aria-label="Passo successivo" title="Passo successivo (→)">›</button>
+      </div>
+      <p class="tasti">
+        <button class="velocita" id="btn-velocita" type="button"></button>
+        · <kbd>Spazio</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> un passo
+      </p>
+    </div>
+    <div class="puntini" id="puntini" aria-label="Avanzamento"></div>
+  </div>
+
+  <!-- ===== Da ricordare (compare alla fine) ===== -->
+  <aside class="da-ricordare" data-se="finale=si">
+    <h2>Da ricordare <span class="caso" data-caso></span></h2>
+    <p data-se="ricorda=get">Con <strong>GET</strong> i dati del form viaggiano <strong>nell'indirizzo</strong>: si vedono nella barra, restano nella cronologia e chiunque può modificarli a mano. In PHP si leggono con <code>$_GET["name del campo"]</code>.</p>
+    <p data-se="codificato=si">Spazi e lettere accentate nell'indirizzo vengono <strong>codificati</strong> (per esempio <code>+</code> e <code>%C3%B2</code>); PHP li riceve già decodificati. <button class="info" data-popup="pop-codifica" aria-label="Perché vengono codificati?">i</button></p>
+    <p data-se="ricorda=vuoto">Un campo lasciato vuoto <strong>arriva comunque</strong>: <code>$_GET["nome"]</code> esiste, ma contiene una stringa vuota. Il form non ti protegge: se il dato è obbligatorio, PHP deve controllarlo.</p>
+    <p data-se="ricorda=manca">PHP accetta qualunque dato arrivi nell'indirizzo, <strong>anche senza passare dal form</strong>. Se un dato manca, <code>$_GET</code> non ha quella chiave e PHP segnala un <strong>Warning</strong>.</p>
+    <p data-se="ricorda=vuoto|manca"><a class="link-approfondimento" data-pagina="3b-campi-vuoti.html">Approfondimento: campi vuoti, dati mancanti e <code>isset</code> →</a></p>
+    <p data-se="ricorda=errore404">Il file non esiste: il server risponde <strong>404</strong>. I dati nell'indirizzo non servono a niente se nessuno li legge.</p>
+  </aside>
+
+  <!-- Riapre il menu con le scelte (compare dopo la prima chiusura) -->
+  <button class="bottone altri-casi" id="btn-altri-casi" type="button" hidden>Prova con casi diversi…</button>
+
+  <!-- ===== Dietro le quinte (secondo livello, chiuso all'inizio) ===== -->
+  <details class="dettaglio compare" data-dopo-la-fine hidden>
+    <summary><strong>Dietro le quinte</strong> · il testo esatto dei messaggi HTTP</summary>
+    <div class="dettaglio-corpo">
+      <p class="dettaglio-intro">
+        Browser e server si scambiano semplice testo, fatto così.
+        <button class="info" data-popup="pop-http" aria-label="Cos'è HTTP?">i</button>
+      </p>
+      <div class="messaggi">
+        <article class="messaggio" data-tipo="richiesta" data-evidenzia-se="richiesta=attiva">
+          <div class="messaggio-testa">
+            <h3>Richiesta HTTP</h3>
+            <span class="verso">browser → server</span>
+            <button class="info" data-popup="pop-richiesta" aria-label="Com'è fatta una richiesta?">i</button>
+          </div>
+          <p class="segnaposto" data-se="richiesta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="richiesta=attiva|vista">
+            <div class="http-parte">
+              <span class="http-nome">riga di richiesta</span>
+              <pre data-testo="riga"></pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">intestazioni</span>
+              <pre>Host: www.scuola.it</pre>
+            </div>
+          </div>
+          <p class="nota" data-se="richiesta=attiva|vista">
+            Con GET la richiesta <strong>non ha corpo</strong>: i dati stanno tutti nella prima riga, dopo il <code>?</code>.
+          </p>
+        </article>
+
+        <article class="messaggio" data-tipo="risposta" data-evidenzia-se="risposta=attiva">
+          <div class="messaggio-testa">
+            <h3>Risposta HTTP</h3>
+            <span class="verso">server → browser</span>
+            <button class="info" data-popup="pop-risposta" aria-label="Com'è fatta una risposta?">i</button>
+          </div>
+          <p class="segnaposto" data-se="risposta=nascosta">Non ancora partita</p>
+          <div class="http" data-se="risposta=attiva|vista">
+            <div class="http-parte">
+              <span class="http-nome">riga di stato</span>
+              <pre data-testo="stato"></pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">intestazioni</span>
+              <pre>Content-Type: text/html</pre>
+            </div>
+            <div class="http-parte">
+              <span class="http-nome">corpo</span>
+              <pre data-testo="corpo"></pre>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </details>
+
+  <!-- ===== Prova dal vivo (non serve PHP) ===== -->
+  <section class="dal-vivo compare" data-dopo-la-fine hidden>
+    <span class="dal-vivo-etichetta">Prova dal vivo</span>
+    <p>I motori di ricerca usano proprio un form con <code>method="get"</code>. Fai una ricerca, per esempio su <a href="https://duckduckgo.com/?q=protocollo+HTTP" target="_blank" rel="noopener">DuckDuckGo</a> o Google, e guarda la barra: trovi <code>?q=protocollo+HTTP</code>. Il campo di ricerca ha <code>name="q"</code>. Prova a cambiare la parola direttamente nella barra e premi Invio.</p>
+  </section>
+</main>
+
+<!-- ===== Piè di pagina: teoria e prossima tappa ===== -->
+<footer class="piede">
+  <nav class="testata-interno" aria-label="Teoria e prossima tappa">
+    <a class="piede-teoria" data-teoria="form-php">
+      <small>Teoria</small>
+      <span class="titolo-teoria"></span>
+    </a>
+    <a class="piede-prossima" id="prossima">
+      <small>Prossima tappa</small>
+      <span class="titolo-tappa"></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</footer>
+
+<!-- ===== Menu di fine simulazione ===== -->
+<div class="fine" id="fine" role="dialog" aria-modal="true" aria-labelledby="fine-titolo" hidden>
+  <div class="fine-scheda">
+    <div class="fine-testa">
+      <h2 id="fine-titolo">
+        <span data-solo-fine>✓ Simulazione finita</span>
+        <span data-solo-riapertura hidden>Prova con casi diversi</span>
+      </h2>
+      <button class="bottone primario" type="button" data-chiudi-fine>← Torna alla scena</button>
+    </div>
+
+    <p class="fine-esito" data-solo-fine>Il browser ha ricevuto <strong data-testo="esito-codice"></strong> <span data-testo="esito-dettaglio"></span></p>
+    <div class="fine-ricorda" data-solo-fine></div>
+
+    <p class="fine-oppure"><span data-solo-fine>Oppure prova con un caso diverso: scegli una scheda, poi compila tu il form o scrivi tu l'indirizzo.</span><span data-solo-riapertura hidden>Scegli una scheda, poi compila tu il form o scrivi tu l'indirizzo:</span></p>
+    <div class="prove">
+      <button class="prova-scheda" type="button" data-chiedi-form="Niccolò Rossi|4A">
+        <strong>Nome con spazi e accenti</strong>
+        <small>Niccolò Rossi: come viaggia nell'indirizzo?</small>
+      </button>
+      <button class="prova-scheda" type="button" data-chiedi-form="|4A">
+        <strong>Lascia vuoto il nome</strong>
+        <small>il campo vuoto arriva lo stesso a PHP?</small>
+      </button>
+      <button class="prova-scheda" type="button" data-chiedi-url="saluta.php?nome=Zorro">
+        <strong>Scrivi tu l'indirizzo</strong>
+        <small>i dati nella barra, senza passare dal form</small>
+      </button>
+      <button class="prova-scheda" type="button" data-compila-tu>
+        <strong>Compila tu il form</strong>
+        <small>con i dati che vuoi</small>
+      </button>
+    </div>
+    <p class="fine-torna"><button class="bottone" type="button" data-torna-partenza hidden>↺ Torna all'esempio di partenza</button></p>
+  </div>
+</div>
+
+
+<!-- =====================================================
+     POPUP DI APPROFONDIMENTO
+     ===================================================== -->
+
+<dialog class="popup" id="pop-livelli">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Ancora «2 livelli»</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>I protagonisti sono sempre due: il <strong>client</strong> (il browser) e il <strong>server</strong> (Apache con PHP). Il form non aggiunge nessuno: cambia solo <em>che cosa</em> viaggia nella richiesta.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-browser">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il browser e il form</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>La pagina <code>form.html</code> è già arrivata al browser, come nella tappa 1. Quando premi <strong>Invia</strong>, è il browser a raccogliere i dati dei campi e a preparare la nuova richiesta verso il file indicato nell'<code>action</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-url">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Un indirizzo con i dati</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="url-parti">
+      <span class="url-percorso">/saluta.php<small>il file (action)</small></span>
+      <span class="url-protocollo">?<small>inizio dati</small></span>
+      <span class="url-dominio">nome=Luca<small>name=valore</small></span>
+      <span class="url-protocollo">&amp;<small>separatore</small></span>
+      <span class="url-dominio">classe=4A<small>name=valore</small></span>
+    </div>
+    <p>La parte dopo il <code>?</code> si chiama <strong>query string</strong>. In questa pagina puoi anche scriverla a mano nella barra e premere Invio, senza usare il form.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-server">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Il web server</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Apache riceve la richiesta per <code>saluta.php</code>. Essendo un file <code>.php</code> lo passa all'interprete, e gli consegna anche i dati che ha trovato dopo il <code>?</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-php">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'interprete PHP</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Prima di eseguire il file, PHP legge la query string e la trasforma nell'array <code>$_GET</code>. Poi esegue il codice: ogni <code>$_GET["…"]</code> recupera il dato con quel nome.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-get">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>L'array $_GET</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>$_GET</code> è un <strong>array associativo</strong> che PHP prepara da solo, prima di eseguire il tuo codice:</p>
+    <ul>
+      <li>le <strong>chiavi</strong> sono i <code>name</code> dei campi del form;</li>
+      <li>i <strong>valori</strong> sono quello che l'utente ha scritto.</li>
+    </ul>
+<pre>&lt;input type="text" name="nome"&gt;   →   $_GET["nome"]</pre>
+    <p>Il testo tra le virgolette deve essere <strong>identico</strong> al <code>name</code>, maiuscole comprese.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-codifica">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Perché + e %C3%B2?</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>In un indirizzo alcuni caratteri non sono ammessi o hanno un significato speciale (spazio, <code>&amp;</code>, <code>?</code>, lettere accentate…). Il browser li <strong>codifica</strong>:</p>
+    <dl class="codici">
+      <dt>+</dt><dd>uno spazio</dd>
+      <dt>%C3%B2</dt><dd>la lettera ò</dd>
+      <dt>%26</dt><dd>il carattere &amp; scritto dall'utente</dd>
+    </dl>
+    <p>PHP li decodifica da solo: in <code>$_GET</code> trovi di nuovo <code>Niccolò Rossi</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-file">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2 id="pop-file-titolo"></h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <pre id="pop-file-contenuto"></pre>
+    <p id="pop-file-nota"></p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-http">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>HTTP</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Con un form cambia solo il contenuto della richiesta: la forma dei messaggi resta quella delle tappe precedenti.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-richiesta">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>La richiesta GET</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>È la stessa richiesta <code>GET</code> di una pagina qualunque: i dati sono semplicemente attaccati al percorso, dopo il <code>?</code>. Per questo si vedono nella barra dell'indirizzo e finiscono nella cronologia.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-risposta">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>La risposta</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p>Il corpo contiene l'HTML prodotto da <code>saluta.php</code> con i dati ricevuti. Come nella tappa 2, il codice PHP resta sul server.</p>
+  </div>
+</dialog>
+
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/scena.js"></script>
+<script>
+  /* =====================================================
+     I FILE PRESENTI SUL SERVER
+     ===================================================== */
+  const FILE_SUL_SERVER = {
+    "form.html":
+`<!-- dentro il <body> di form.html -->
+<form action="saluta.php" method="get">
+  Nome:   <input type="text" name="nome">
+  Classe: <input type="text" name="classe">
+  <input type="submit" value="Invia">
+</form>`,
+    "saluta.php":
+`<?php
+  $nome = $_GET["nome"];
+  $classe = $_GET["classe"];
+  echo "<p>Ciao $nome!</p>";
+  echo "<p>Classe $classe</p>";
+?>`
+  };
+
+  const PAGINA_404 =
+`<h1>404 – Pagina non trovata</h1>
+<p>Il file richiesto non esiste
+su questo server.</p>`;
+
+  // Impedisce che il testo scritto dall'utente venga interpretato come HTML
+  function testoSicuro(t) {
+    return t.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  const barra = document.getElementById("percorso-file");
+  const campoNome = document.getElementById("campo-nome");
+  const campoClasse = document.getElementById("campo-classe");
+  let indirizzoConDati = "";   // quello che la barra mostra dopo l'invio
+
+  /* =====================================================
+     COSTRUZIONE DEI PASSI
+     origine: "form" (dati dal form) oppure "url" (scritti a mano nella barra)
+     file:    il file richiesto
+     dati:    elenco di coppie [chiave, valore]
+     ===================================================== */
+  function creaScenario(origine, file, dati) {
+    const esiste = (file === "saluta.php");
+    const query = new URLSearchParams(dati).toString();          // es. nome=Luca&classe=4A
+    const percorso = file + (query ? "?" + query : "");
+    const richiesta = "GET /" + percorso;
+    indirizzoConDati = percorso;
+
+    const valore = k => { const d = dati.find(c => c[0] === k); return d ? d[1] : null; };
+    const nome = valore("nome"), classe = valore("classe");
+    const codificato = dati.some(c => encodeURIComponent(c[1]) !== c[1]) ? "si" : "no";
+
+    let ricorda = "get";
+    if (!esiste) ricorda = "errore404";
+    else if (nome === null || classe === null) ricorda = "manca";
+    else if (nome === "" || classe === "") ricorda = "vuoto";
+
+    // --- passi ---
+    const passi = [];
+    if (origine === "form") {
+      // Passo riassuntivo con mini-animazione (circa 1,3 s): richiesta → risposta → compare il form
+      passi.push({ didascalia: "Il browser chiede <code>form.html</code> e il server la spedisce così com'è, come nella tappa 1: il form compare sullo schermo.",
+        stato: { file: "form.html" },
+        sequenza: [
+          { stato: { browser: "vuota", file: "" }, attivo: "rete", durata: 1000,
+            pacchetto: { corsia: "richiesta", da: "browser", a: "server", etichetta: "GET /form.html" } },
+          { stato: { browser: "vuota", file: "form.html" }, attivo: "rete", durata: 1000,
+            pacchetto: { corsia: "risposta", da: "server", a: "browser", etichetta: "form.html" } }
+        ] });
+      passi.push({ didascalia: istruzione || "Compila il form e premi <strong>Invia</strong>, oppure premi <strong>▶ Riproduci</strong>.",
+        attivo: "browser", stato: { file: "" } });
+      passi.push({ didascalia: "Premuto Invia, il browser legge il <strong>codice del form</strong>: <code>action</code> = a chi mandare i dati, <code>method=\"get\"</code> = mettili nell'indirizzo.",
+        attivo: "browser", stato: { browser: "codice", codice: "metodo" } });
+      passi.push({ didascalia: "Per ogni campo prende il <code>name</code> e il valore scritto e li aggiunge all'indirizzo: <code>name=valore</code>, uniti da <code>&amp;</code>.",
+        attivo: "browser", stato: { codice: "campi", url: "dati" } });
+    } else {
+      passi.push({ didascalia: istruzione || "Hai scritto i dati <strong>direttamente nella barra</strong>, senza usare il form. Premi <strong>▶ Riproduci</strong>.",
+        attivo: "browser" });
+    }
+    passi.push({ didascalia: "La richiesta parte: i dati viaggiano <strong>dentro l'indirizzo</strong>, visibili a tutti.",
+      attivo: "rete", stato: { richiesta: "attiva", browser: "attesa", url: "dati" },
+      pacchetto: { corsia: "richiesta", da: "browser", a: "server", etichetta: richiesta } });
+
+    if (!esiste) {
+      passi.push({ didascalia: "Il web server cerca <code>" + testoSicuro(file) + "</code>… ma non c'è!",
+        attivo: "server", stato: { richiesta: "vista", file: "mancante" } });
+      passi.push({ didascalia: "Il server risponde con il codice <strong>404 Not Found</strong>.",
+        attivo: "server", stato: { risposta: "attiva" },
+        pacchetto: { corsia: "risposta", su: "server", etichetta: "404 Not Found" } });
+      passi.push({ didascalia: "La risposta viaggia in rete fino al browser.", attivo: "rete",
+        pacchetto: { corsia: "risposta", da: "server", a: "browser", etichetta: "404 Not Found" } });
+      passi.push({ didascalia: "Il browser mostra la pagina di errore.", attivo: "browser",
+        stato: { risposta: "vista", browser: "errore404", finale: "si" } });
+    } else {
+      passi.push({ didascalia: "Il server passa <code>saluta.php</code> a PHP con i dati, che finiscono nell'array <strong><code>$_GET</code></strong>: le chiavi sono i <code>name</code> dei campi.",
+        attivo: "server", stato: { richiesta: "vista", file: "saluta.php", php: "get" } });
+      passi.push({ didascalia: (nome === null || classe === null)
+          ? "PHP esegue il codice: ma un dato <strong>non esiste</strong> in <code>$_GET</code>! PHP segnala un Warning e continua."
+          : "PHP esegue il codice: ogni <code>$_GET[\"…\"]</code> recupera il valore scritto nel campo con quel <code>name</code>.",
+        attivo: "server", stato: { php: "esegue" } });
+      passi.push({ didascalia: "Al posto del codice resta solo l'<strong>output</strong>: l'HTML con i dati dell'utente.",
+        attivo: "server", stato: { php: "prodotto" } });
+      passi.push({ didascalia: "Il server prepara la risposta: codice <strong>200 OK</strong> e la pagina prodotta.",
+        attivo: "server", stato: { risposta: "attiva" },
+        pacchetto: { corsia: "risposta", su: "server", etichetta: "200 OK" } });
+      passi.push({ didascalia: "La risposta viaggia in rete fino al browser.", attivo: "rete",
+        pacchetto: { corsia: "risposta", da: "server", a: "browser", etichetta: "200 OK" } });
+      passi.push({ didascalia: "Il browser mostra la risposta. Guarda la barra: <strong>i dati sono ancora lì</strong>, nell'indirizzo.",
+        attivo: "browser", stato: { risposta: "vista", browser: "saluto", finale: "si" } });
+    }
+
+    // --- testi ---
+    const mostraValore = v => v === null ? "⚠ non esiste" : '"' + v + '"';
+    const arrayGet = dati.length
+      ? dati.map(c => '$_GET["' + c[0] + '"]  →  "' + c[1] + '"').join("\n")
+      : "$_GET è vuoto: nessun dato";
+    const avvisi = [];
+    if (nome === null) avvisi.push('Warning: Undefined array key "nome" … on line 2');
+    if (classe === null) avvisi.push('Warning: Undefined array key "classe" … on line 3');
+    const riga1 = "<p>Ciao " + (nome ?? "") + "!</p>";
+    const riga2 = "<p>Classe " + (classe ?? "") + "</p>";
+    const output = avvisi.map(a => "<b>" + a.replace(":", "</b>:")).join("<br>\n") + (avvisi.length ? "<br>\n" : "") + riga1 + "\n" + riga2;
+
+    const dettaglioEsito = !esiste ? "· pagina di errore mostrata"
+      : (avvisi.length ? "· la pagina, ma con un Warning in cima" : "· la pagina con il saluto") +
+        " — e nella barra c'è ancora saluta.php" + (query ? "?" + query : "");
+
+    return {
+      chiave: origine + ":" + percorso,          // identifica il caso (menu di fine)
+      caso: origine === "form" ? (nome || "(vuoto)") + ", " + (classe || "(vuoto)") : percorso,
+      statoIniziale: {
+        browser: "form", richiesta: "nascosta", risposta: "nascosta",
+        url: origine === "form" ? "form" : (attesaUrl !== null ? "attesa" : "dati"),
+        file: "", finale: "no", php: "attesa", ricorda: ricorda, codificato: codificato, codice: "",
+        avviso: avvisi.length ? "si" : "no",
+        mancaNome: nome === null ? "si" : "no", mancaClasse: classe === null ? "si" : "no"
+      },
+      testi: {
+        riga: "GET /" + percorso + " HTTP/1.1",
+        stato: "HTTP/1.1 " + (esiste ? "200 OK" : "404 Not Found"),
+        corpo: esiste ? output : PAGINA_404,
+        cercato: file + "? Non c'è!",
+        "array-get": arrayGet,
+        "v-nome": mostraValore(nome),
+        "v-classe": mostraValore(classe),
+        output: output,
+        saluto1: "Ciao " + (nome ?? "") + "!",
+        saluto2: "Classe " + (classe ?? ""),
+        "avviso-breve": avvisi.join(" · "),
+        "u-nome": new URLSearchParams([["nome", nome ?? ""]]).toString(),
+        "u-classe": "&" + new URLSearchParams([["classe", classe ?? ""]]).toString(),
+        "url-completo": "www.scuola.it/" + percorso,
+        "esito-codice": esiste ? "200 OK" : "404 Not Found",
+        "esito-dettaglio": dettaglioEsito
+      },
+      passi: passi
+    };
+  }
+
+  /* =====================================================
+     AVVIO E INTERAZIONI
+     ===================================================== */
+  // I valori usati dalla simulazione: quelli scritti dall'utente oppure,
+  // se non ha scritto nulla, quelli predefiniti (compilati in automatico)
+  const PREDEFINITI = ["Luca", "4A"];
+  let valoriUtente = null;
+  let origineAttuale = "form";
+  let timerScrittura = [];
+
+  /* Richieste del menu di fine simulazione: allo studente si chiede di compilare
+     il form (o di scrivere l'indirizzo) con certi valori. Finché non lo fa,
+     il form è vuoto e mostra i valori richiesti come suggerimento; se preme ▶
+     senza scrivere, i valori richiesti compaiono da soli. */
+  let istruzione = null;          // didascalia del passo "compila il form" (o "scrivi l'indirizzo")
+  let attesaForm = false;         // si aspetta che lo studente compili il form
+  let attesaUrl = null;           // indirizzo che lo studente deve scrivere nella barra
+  const SUGGERIMENTO_BARRA = barra.placeholder;
+
+  function suggerisciCampi(valori) {
+    [[campoNome, 0], [campoClasse, 1]].forEach(function ([campo, i]) {
+      campo.placeholder = valori ? (valori[i] === "" ? "(vuoto)" : valori[i]) : "";
+      campo.classList.toggle("con-suggerimento", Boolean(valori));
+    });
+  }
+  function suggerisciBarra(testo) {
+    barra.placeholder = testo === null ? SUGGERIMENTO_BARRA : testo;
+    barra.parentElement.classList.toggle("con-suggerimento", testo !== null);
+  }
+  function annullaRichieste() {
+    istruzione = null;
+    attesaForm = false;
+    attesaUrl = null;
+    suggerisciCampi(null);
+    suggerisciBarra(null);
+  }
+
+  function datiDalForm() {
+    const v = valoriUtente || PREDEFINITI;
+    return [["nome", v[0]], ["classe", v[1]]];
+  }
+
+  function imposta(campo, valore) { if (campo.value !== valore) campo.value = valore; }
+
+  // Passo 1: form vuoto. Passo 2: si compila da solo (lettera per lettera).
+  function aggiornaCampi(n) {
+    timerScrittura.forEach(clearTimeout);
+    timerScrittura = [];
+    if (origineAttuale !== "form") return;
+    if (attesaForm && n <= 1) return;   // il form lo compila lo studente
+    if (valoriUtente) { imposta(campoNome, valoriUtente[0]); imposta(campoClasse, valoriUtente[1]); return; }
+    if (n === 0) { imposta(campoNome, ""); imposta(campoClasse, ""); return; }
+    if (n === 1 && campoNome.value === "") {
+      let t = 150;
+      [[campoNome, PREDEFINITI[0]], [campoClasse, PREDEFINITI[1]]].forEach(function ([campo, testo]) {
+        for (let i = 1; i <= testo.length; i++) {
+          timerScrittura.push(setTimeout(() => { campo.value = testo.slice(0, i); }, t));
+          t += 90;
+        }
+        t += 150;
+      });
+      return;
+    }
+    imposta(campoNome, PREDEFINITI[0]);
+    imposta(campoClasse, PREDEFINITI[1]);
+  }
+
+  // parti: false = resta al passo 0; un numero = parte in automatico da quel passo
+  function mostraForm(parti) {
+    const dati = datiDalForm();
+    origineAttuale = "form";
+    Scena.mostra("richiesta", creaScenario("form", "saluta.php", dati), parti);
+  }
+
+  // Legge un indirizzo scritto a mano: "saluta.php?nome=Zorro"
+  function mostraIndirizzo(scritto, parti) {
+    const pulito = scritto.trim().replace(/^(https?:\/\/)?www\.scuola\.it/i, "").replace(/^\/+/, "");
+    const [file, query] = pulito.split(/\?(.*)/s);
+    if (file === "form.html" || file === "") { mostraForm(false); return; }
+    const dati = Array.from(new URLSearchParams(query || ""));
+    origineAttuale = "url";
+    Scena.mostra("richiesta", creaScenario("url", file, dati), parti);
+  }
+
+  Scena.avvia({
+    scenari: { richiesta: creaScenario("form", "saluta.php", datiDalForm()) },
+    // La barra mostra form.html finché i dati non partono, poi l'indirizzo con i dati
+    alPasso: function (n, stato) {
+      // partiti i dati, le richieste del menu sono soddisfatte
+      if ((attesaForm && n >= 2) || (attesaUrl !== null && n >= 1)) annullaRichieste();
+      aggiornaCampi(n);
+      if (attesaUrl !== null) return;                  // la barra aspetta che lo studente scriva
+      if (document.activeElement === barra) return;   // non disturbare chi sta scrivendo
+      barra.value = (stato.url === "dati" || stato.url === "attesa") ? indirizzoConDati : "form.html";
+    }
+  });
+
+  // Scrivendo nel form, la scena torna al passo "compila" (il form è già arrivato)
+  [campoNome, campoClasse].forEach(c => c.addEventListener("input", function () {
+    if (attesaUrl !== null) annullaRichieste();       // ha scelto il form invece della barra
+    valoriUtente = [campoNome.value, campoClasse.value];
+    mostraForm(false);
+    Scena.vai(1);
+  }));
+
+  // Invia = parte la richiesta
+  document.getElementById("form-demo").addEventListener("submit", function (e) {
+    e.preventDefault();
+    mostraForm(2);   // Invia: si parte da "il browser guarda il codice del form"
+    document.activeElement.blur();
+  });
+
+  // Invio nella barra dell'indirizzo = richiesta scritta a mano
+  barra.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const scritto = (barra.value === "" && attesaUrl !== null) ? attesaUrl : barra.value;
+      annullaRichieste();
+      barra.blur();
+      mostraIndirizzo(scritto, true);
+    }
+  });
+
+  /* ---------- Schede del menu di fine simulazione ---------- */
+  function versoLaScena(campo) {
+    document.querySelector(".scena").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (campo) campo.focus({ preventScroll: true });
+  }
+  const valoreCodice = v => "<code>" + testoSicuro(v) + "</code>";
+
+  // Si chiede di compilare il form: la scena va al passo "compila", in pausa
+  function chiediForm(nome, classe) {
+    annullaRichieste();
+    attesaForm = true;
+    valoriUtente = [nome, classe];          // se lo studente preme ▶ senza scrivere
+    istruzione = "Nel form " + (nome === ""
+      ? "lascia <strong>vuoto</strong> il nome e scrivi " + valoreCodice(classe) + " come classe"
+      : "scrivi " + valoreCodice(nome) + " come nome e " + valoreCodice(classe) + " come classe") +
+      ", poi premi <strong>Invia</strong>.";
+    campoNome.value = ""; campoClasse.value = "";
+    suggerisciCampi([nome, classe]);
+    mostraForm(false);
+    Scena.vai(1);
+    versoLaScena(nome === "" ? campoClasse : campoNome);
+  }
+  document.querySelectorAll("[data-chiedi-form]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const [n, c] = b.dataset.chiediForm.split("|");
+      chiediForm(n, c);
+    });
+  });
+
+  // Form libero: campi vuoti, nessun suggerimento
+  document.querySelectorAll("[data-compila-tu]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      annullaRichieste();
+      attesaForm = true;
+      valoriUtente = ["", ""];
+      istruzione = "Compila il form con i dati che vuoi, poi premi <strong>Invia</strong>.";
+      campoNome.value = ""; campoClasse.value = "";
+      mostraForm(false);
+      Scena.vai(1);
+      versoLaScena(campoNome);
+    });
+  });
+
+  // Si chiede di scrivere l'indirizzo nella barra: la barra si svuota
+  document.querySelectorAll("[data-chiedi-url]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const indirizzo = b.dataset.chiediUrl;
+      annullaRichieste();
+      istruzione = "Questa volta niente form: nella barra degli indirizzi scrivi " + valoreCodice(indirizzo) +
+                   " e premi <strong>Invio</strong>.";
+      attesaUrl = indirizzo;
+      barra.value = "";
+      campoNome.value = ""; campoClasse.value = "";   // il form questa volta non serve
+      suggerisciBarra(indirizzo);
+      mostraIndirizzo(indirizzo, false);
+      versoLaScena(barra);
+    });
+  });
+
+  // "Torna all'esempio di partenza": il form con i valori iniziali
+  document.querySelectorAll("[data-torna-partenza]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      annullaRichieste();
+      valoriUtente = null;
+      mostraForm(false);
+      versoLaScena();
+    });
+  });
+
+  // Cliccando un file nella cartella del server se ne vede il contenuto
+  document.querySelectorAll("[data-file]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      const nome = b.dataset.file;
+      document.getElementById("pop-file-titolo").textContent = "Il file " + nome + " sul server";
+      document.getElementById("pop-file-contenuto").textContent = FILE_SUL_SERVER[nome];
+      document.getElementById("pop-file-nota").textContent = nome === "form.html"
+        ? "Guarda i name dei campi: diventeranno le chiavi di $_GET."
+        : "Ogni $_GET[\"…\"] usa lo stesso nome scritto nel name del campo.";
+      document.getElementById("pop-file").showModal();
+    });
+  });
+</script>
+</body>
+</html>

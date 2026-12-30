@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="assets/css/stile.css">
+</head>
+<body>
+
+<!-- ===== Popup di approfondimento ===== -->
+<dialog class="popup" id="pop-1">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>Prima una SELECT</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>UPDATE</code> e <code>DELETE</code> cambiano i dati davvero, e MySQL <strong>non chiede conferma</strong>. Prima di eseguirli conviene provare la stessa condizione con una <code>SELECT</code>:</p>
+    <pre>SELECT * FROM Libri
+WHERE AnnoPubblicazione &lt; 2000;</pre>
+    <p>Le righe che si vedono sono quelle che verranno toccate. Se vanno bene, si cambia l'inizio della query e si lascia lo stesso <code>WHERE</code>.</p>
+  </div>
+</dialog>
+
+<dialog class="popup" id="pop-2">
+  <div class="popup-corpo">
+    <div class="popup-testa"><h2>DELETE elimina righe intere</h2><button class="chiudi" data-chiudi aria-label="Chiudi">×</button></div>
+    <p><code>DELETE</code> elimina <strong>tutta la riga</strong>, per questo non si scrivono le colonne. Per svuotare un solo campo si usa <code>UPDATE</code>:</p>
+    <pre>UPDATE Libri
+SET Prezzo = NULL
+WHERE ISBN = '978-1234567890';</pre>
+  </div>
+</dialog>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/dati.js"></script>
+<script src="assets/js/interprete.js"></script>
+<script src="assets/js/comune.js"></script>
+<script src="assets/js/motore.js"></script>
+<script>
+  Esempio.pagina({
+    db: "libreria",
+    concetti: [{ popup: "pop-1", testo: `Prima una SELECT` }, { popup: "pop-2", testo: `Riga o valore?` }],
+    teoria: ["dml"], vedi: ["chiave-esterna.html", "select.html"],
+    casi: [
+    {
+      id: "base",
+      sql: `UPDATE Libri
+SET Prezzo = Prezzo * «@p:80» / 100
+WHERE AnnoPubblicazione < «@anno:2000»;`,
+      ricorda: `
+        <p>Il <code>WHERE</code> sceglie le righe, poi il <code>SET</code> cambia <strong>solo quelle</strong>. Nella formula <code>Prezzo</code> è il valore di prima.</p>`
+    },
+    {
+      id: "senza-where",
+      nome: `Dimentico il WHERE`,
+      nota: `<code>UPDATE</code> su tutta la tabella`,
+      frase: `Lo sconto era solo per i libri vecchi, ma manca il <code>WHERE</code>. Quante righe cambieranno? Premi <strong>▶</strong>.`,
+      sql: `UPDATE Libri
+SET Prezzo = Prezzo * 80 / 100;`,
+      ricorda: `
+        <p>Senza <code>WHERE</code> la modifica vale per <strong>tutta la tabella</strong>. MySQL non dà errore e non chiede conferma.</p>`
+    },
+    {
+      id: "delete",
+      nome: `Elimina i libri vecchi`,
+      nota: `<code>DELETE FROM … WHERE …</code>`,
+      frase: `Ora si eliminano le righe. Che cosa succede al libro senza anno? Premi <strong>▶</strong>.`,
+      sql: `DELETE FROM Libri
+WHERE AnnoPubblicazione < «@anno:2000»;`,
+      ricorda: `
+        <p><code>DELETE</code> elimina le righe che rispettano la condizione, <strong>tutte intere</strong>. Il libro con l'anno <code>NULL</code> resta: la sua condizione non è vera.</p>`
+    },
+    {
+      id: "chiave",
+      nome: `Una riga precisa`,
+      nota: `due colonne, e la chiave primaria nel <code>WHERE</code>`,
+      frase: `Si modifica un solo libro, scelto con la sua chiave primaria. Premi <strong>▶</strong>.`,
+      sql: `UPDATE Libri
+SET AnnoPubblicazione = «@anno:2012», Prezzo = «@prezzo:9.90»
+WHERE ISBN = '978-2728293031';`,
+      ricorda: `
+        <p>Con la <strong>chiave primaria</strong> nel <code>WHERE</code> si tocca al massimo <strong>una riga</strong>: è il modo più sicuro per modificare un dato preciso.</p>
+        <p>Nel <code>SET</code> più colonne si separano con la <strong>virgola</strong>, non con <code>AND</code>.</p>`
+    }
+    ]
+  });
+</script>
+</body>
+</html>
