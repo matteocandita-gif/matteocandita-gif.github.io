@@ -1,4 +1,4 @@
-# Dietro le quinte
+# Informatica animata
 
 Siti dimostrativi di informatica per la scuola superiore: simulazioni e animazioni passo per passo, tutte in HTML, CSS e JavaScript.
 
